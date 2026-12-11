@@ -1,0 +1,4 @@
+cut -b3-
+# Interpreter for 'openvpn group list <group>' (display terminal of 'openvpn list <group>'):
+# the listing arrives as comment lines, the pin takes the leading '# ' off.
+# A display, never run.

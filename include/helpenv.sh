@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # helpenv.sh - Documentation access for environment variables + interpreter sugar
 #
 # Surfaces the documentation that lives in template/environment/<VAR> (and the
@@ -89,7 +94,7 @@ _helpenv2() {
   case "$layer" in
     local)    label=".env/local/$var (override)" ;;
     default)  label=".env/default/$var (default)" ;;
-    template) label="template/environment/$var (template)" ;;
+    template) label="template/environment/$var (template only: not in this database, no run reads it)" ;;
   esac
 
   echo "# Source: $label"

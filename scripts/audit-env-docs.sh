@@ -1,9 +1,14 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # audit-env-docs.sh -- which environment variables does each function use,
 # and does its #@help block document them (@env tag or literal mention)?
 #
 # Usage: sh scripts/audit-env-docs.sh <PREFIX> <file.sh> [...]
-#   PREFIX   variable prefix, e.g. ELEBAKE or VPN_SWITCH
+#   PREFIX   variable prefix, e.g. VPN_SWITCH
 #
 # Output, one line per finding:
 #   MISSING <file> <function> <VAR>     used but not documented
@@ -18,7 +23,7 @@ shift
 
 # engine plumbing + centrally documented globals
 WHITELIST="CONTEXT_SCRIPT CONTEXT_BOOTSTRAPPED CONTEXT_EXIT_BITS CONTEXT_CALL \
-CONTEXT_COMMAND BASE ROOT INIT_DIR_CONFIG FUNCTION_OVERRIDE \
+CONTEXT_COMMAND BASE ROOT INIT_DIR_CONFIG \
 TRACE_FILE TRACE_DEPTH LIBDIR"
 
 awk -v prefix="$PREFIX" -v wl="$WHITELIST" '

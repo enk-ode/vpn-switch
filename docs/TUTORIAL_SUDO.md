@@ -83,15 +83,15 @@ These run the generated phase scripts that bring interfaces up and down. They
 
 ```bash
 # WireGuard
-vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_connect1    'sudo sh'
-vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_disconnect1 'sudo sh'
+vpn-switch setintp wireguard_connect1    'sudo sh'
+vpn-switch setintp wireguard_disconnect1 'sudo sh'
 
 # OpenVPN
-vpn-switch setenv VPN_SWITCH_INTERPRETER_openvpn_connect1    'sudo sh'
-vpn-switch setenv VPN_SWITCH_INTERPRETER_openvpn_disconnect1 'sudo sh'
+vpn-switch setintp openvpn_connect1    'sudo sh'
+vpn-switch setintp openvpn_disconnect1 'sudo sh'
 
 # Session resume (executes a session's cached connect.sh)
-vpn-switch setenv VPN_SWITCH_INTERPRETER_session_connect 'sudo sh'
+vpn-switch setintp session_connect 'sudo sh'
 ```
 
 `sudo sh | cut -b3-` is also valid — the `cut -b3-` strips the defensive
@@ -103,8 +103,8 @@ hash prefix).
 These read kernel state that's only visible to root on most systems:
 
 ```bash
-vpn-switch setenv VPN_SWITCH_INTERPRETER_status0             'sudo sh'
-vpn-switch setenv VPN_SWITCH_INTERPRETER_phases_inspect0     'sudo sh'
+vpn-switch setintp status0             'sudo sh'
+vpn-switch setintp phases_inspect0     'sudo sh'
 ```
 
 The enumerate commands (`openvpn enumerate`, `wireguard enumerate`) are not in
@@ -252,10 +252,10 @@ drwx------ 1 user user ... /home/user/.vpn-switch/db
 
 ```bash
 vpn-switch setenv VPN_SWITCH_TERMINAL_INTERPRETER             'sh'
-vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_connect1    'sudo sh'
-vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_disconnect1 'sudo sh'
-vpn-switch setenv VPN_SWITCH_INTERPRETER_session_connect       'sudo sh'
-vpn-switch setenv VPN_SWITCH_INTERPRETER_status0               'sudo sh'
+vpn-switch setintp wireguard_connect1    'sudo sh'
+vpn-switch setintp wireguard_disconnect1 'sudo sh'
+vpn-switch setintp session_connect       'sudo sh'
+vpn-switch setintp status0               'sudo sh'
 ```
 
 **sudoers (FreeBSD):**
@@ -449,7 +449,7 @@ To get full `status`/`inspect` info as a non-root user (especially on
 Linux), escalate the interpreter:
 
 ```console
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_status0 'sudo sh'
+$ vpn-switch setintp status0 'sudo sh'
 ```
 
 ### `vpn-switch status` says `Disconnected` even though the VPN is up
@@ -487,7 +487,7 @@ Some sudo configurations print `[sudo] password for user:` even with
 `NOPASSWD`. Suppress via `-n`:
 
 ```console
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_connect1 'sudo -n sh'
+$ vpn-switch setintp wireguard_connect1 'sudo -n sh'
 ```
 
 `-n` makes sudo fail rather than prompt — useful for non-interactive use,

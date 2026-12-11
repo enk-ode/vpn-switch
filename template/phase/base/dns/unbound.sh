@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # Unbound - DNS backend using Unbound recursive resolver
 #
 # Available context variables (expanded at generation time):

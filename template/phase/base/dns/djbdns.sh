@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # djbdns (dnscache) - DNS backend using Daniel J. Bernstein's DNS cache
 #
 # Available context variables (expanded at generation time):

@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # FreeBSD Packet Filter (PF) - Default firewall backend
 #
 # Available context variables (expanded at generation time):
@@ -7,8 +12,8 @@
 #   $interface   - Network interface (wg0, tun0, etc.)
 
 # Update PF macros for interface
-cat > /etc/pf.macros/interfaces <<PFEOF
-ext_if = "${VPN_SWITCH_EXT_IF:-em0}"
+cat > "$VPN_SWITCH_INTERFACES_MACRO" <<PFEOF
+ext_if = "$VPN_SWITCH_EXT_IF"
 vpn_if = "$interface"
 PFEOF
 

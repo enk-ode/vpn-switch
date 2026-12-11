@@ -1,3 +1,9 @@
+#!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # help.sh - Dynamically loaded help module
 #
 # Source of truth for the generated help system. The help text is assembled
@@ -216,8 +222,7 @@ help_render() {
       cand("word","environment",pre); cand("word","profile",pre); cand("word","phases",pre) }
     # complete_pass: match every usage against the typed words from index
     # "from" on and collect the candidates at the cursor. ctxname names the
-    # placeholder whose typed word travels along as context (unused here,
-    # elebake passes "stage" for per-stage media).
+    # placeholder whose typed word travels along as context (unused here).
     function complete_pass(from, n, literalonly,   p, k, ok, i, j, ctx, nm, parts, a, np){
       for (p in cu) {
         k=tokens(cu[p], tok); ok=1; ctx=""

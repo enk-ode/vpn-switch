@@ -1,6 +1,9 @@
 # Quick Start Tutorial
 
 This tutorial walks through installing and using vpn-switch on a fresh system.
+New to VPNs with a kill switch? Read
+[TUTORIAL_BIG_PICTURE.md](TUTORIAL_BIG_PICTURE.md) first: what to prepare and
+in which order to build.
 
 **Tested on:** FreeBSD 15.1-RELEASE, Debian 12
 
@@ -124,9 +127,9 @@ Run the connect and disconnect scripts under `sudo` (these are the privileged
 network operations):
 
 ```console
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_connect1 "sudo sh"
+$ vpn-switch setintp wireguard_connect1 "sudo sh"
 # Set VPN_SWITCH_INTERPRETER_wireguard_connect1 (effective next command)
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_disconnect1 "sudo sh"
+$ vpn-switch setintp wireguard_disconnect1 "sudo sh"
 # Set VPN_SWITCH_INTERPRETER_wireguard_disconnect1 (effective next command)
 ```
 
@@ -367,8 +370,8 @@ $ export VPN_SWITCH_BASE="$HOME/.vpn-switch/db"
 Ensure both the connect and disconnect interpreters use sudo:
 
 ```console
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_connect1 "sudo sh"
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_disconnect1 "sudo sh"
+$ vpn-switch setintp wireguard_connect1 "sudo sh"
+$ vpn-switch setintp wireguard_disconnect1 "sudo sh"
 ```
 
 ### Wrong commands executed (e.g. ifconfig on Linux)

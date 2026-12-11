@@ -1,0 +1,33 @@
+strip
+# VPN_SWITCH_HOOKS_openvpn - command directives in an OpenVPN config
+#
+# What the patch does with the directives that start a command, or widen
+# what may be started, when a session is started (and in the output of
+# 'openvpn patch'):
+#
+#   strip  every such line is taken out of the session copy and named on
+#          stderr
+#   keep   the lines pass through; openvpn runs their commands as root
+#          before it drops its rights
+#
+# The directives (openvpn(8) 2.7): auth-user-pass-verify, client-connect,
+# client-crresponse, client-disconnect, ipchange, learn-address, route-up,
+# route-pre-down, tls-verify, tls-crypt-v2-verify, iproute, plugin,
+# script-security, config (a second file the patch never reads), and
+# dns-updown with a command of its own.
+#
+# Default: strip
+#
+# Rationale: a provider file is someone else's text. What a connection
+# needs around the tunnel (firewall, DNS) is the business of the phases,
+# written on this machine.
+#
+# Behavior:
+#   - up and down are taken out in either case (DNS and routes belong to
+#     the phases); one that does not name a resolv script is named on
+#     stderr
+#   - dns-updown disable and dns-updown force are no commands and stay;
+#     VPN_SWITCH_DNS_UPDOWN_openvpn, when set, decides the line anyway
+#   - The imported file is never changed; set keep for a file you wrote
+#     yourself and whose commands you want run
+#   - Any other value is an error at 'start' and at 'openvpn patch'

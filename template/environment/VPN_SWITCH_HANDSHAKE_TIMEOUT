@@ -1,0 +1,15 @@
+20
+# VPN_SWITCH_HANDSHAKE_TIMEOUT - seconds the handshake phase waits
+#
+# How long the connect phase 'handshake' waits for the peer's answer before
+# it takes the connection down again and fails: for WireGuard the first
+# handshake ('wg show <interface> latest-handshakes'), for OpenVPN the
+# address the server's reply puts on the tunnel device.
+#
+# Default: 20
+#
+# Behavior:
+#   - Read only when 'handshake' is in VPN_SWITCH_PHASES_CONNECT; the
+#     default list does not name it:
+#       vpn-switch setenv VPN_SWITCH_PHASES_CONNECT "firewall vpn handshake dns"
+#   - A value that is not a number of seconds fails the phase

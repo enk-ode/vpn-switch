@@ -58,7 +58,7 @@ interpreter to `cat` to see what a command **would** do without running it.
 
 ```bash
 # Inspect what 'start' resolves to (don't execute)
-vpn-switch setenv VPN_SWITCH_INTERPRETER_start0 cat
+vpn-switch setintp start0 cat
 vpn-switch start
 #   "$VPN_SWITCH_CONTEXT_SCRIPT" wireguard start wg-privacy.conf
 ```
@@ -77,9 +77,9 @@ vpn-switch start
 Inspect any step by setting that function's interpreter to `cat`:
 
 ```bash
-vpn-switch setenv VPN_SWITCH_INTERPRETER_start0 cat            # generic start
-vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_start0 cat  # protocol start
-vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_connect1 cat # connect → shell
+vpn-switch setintp start0 cat            # generic start
+vpn-switch setintp wireguard_start0 cat  # protocol start
+vpn-switch setintp wireguard_connect1 cat # connect → shell
 ```
 
 Interpreter variables resolve most-specific first: `VPN_SWITCH_INTERPRETER_<func><arity>`
@@ -188,6 +188,12 @@ dispatches (combinator rewrites, batch steps) inherit `VPN_SWITCH_TRACE_FILE` an
 the **same** trace file, indented by call depth — you get the whole rewrite chain in one file.
 The PID in the filename is the vpn-switch process, **not** a VPN session PID; to find the trace
 for a command you ran, match the function name and timestamp, not the session.
+
+The day's directory and the pair belong to the owner of the database, whoever runs: a
+call as root (`sudo`, a cron job, the service) hands them back, so the owner's next call
+of the day writes its own pair beside them. A directory the caller cannot write is said
+once per call (`# Warning: <dir> is not writable for <user>: no log and no trace of this
+run`); the command itself runs.
 
 ### Anatomy of a trace
 
@@ -306,7 +312,7 @@ A combinator (`__f`) must output a vpn-switch command. If it prints an error str
 the combinator interpreter tries to execute that text and fails:
 
 ```bash
-vpn-switch setenv VPN_SWITCH_INTERPRETER_start0 cat
+vpn-switch setintp start0 cat
 vpn-switch start
 #   Error: start: no VPN protocols found ...   ← architectural violation
 ```
@@ -317,7 +323,7 @@ Fix: have the combinator emit the error-handling command instead, e.g.
 ### `$VPN_SWITCH_CONTEXT_SCRIPT` expanded too early
 
 ```bash
-vpn-switch setenv VPN_SWITCH_INTERPRETER_import cat
+vpn-switch setintp import1 cat
 vpn-switch import config.conf
 #   "/home/user/git/vpn-switch/vpn-switch.sh" wireguard import "config.conf"
 ```
@@ -351,7 +357,7 @@ vpn-switch setenv VAR value
 vpn-switch unsetenv VAR
 
 # Command inspection
-vpn-switch setenv VPN_SWITCH_INTERPRETER_<func> cat  # dry-run a function
+vpn-switch setintp <func> cat  # dry-run a function
 vpn-switch <command>                                 # see what it would do
 
 # Logs and traces

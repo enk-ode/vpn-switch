@@ -6,6 +6,64 @@ All notable changes to vpn-switch are documented here. The format is based on
 
 ## [Unreleased] — towards 1.0.0
 
+- FreeBSD: the package carries nothing of a machine. The devd rule names no
+  interface (`service vpn_switch linkup <interface>`, the service acts only
+  for `vpn_switch_ifname`); `gmake install` no longer writes
+  `etc/rc.conf.d/vpn_switch` -- user, database and uplink are set with
+  `sysrc -f`. An existing file is left alone.
+- Firewall connect phase: a file that cannot be written fails the phase
+  before pf is reloaded (it used to report success); pfctl's message is
+  shown; the macro file is `VPN_SWITCH_INTERFACES_MACRO`; the phase
+  templates read their variables without a fallback.
+- docs/TUTORIAL_BIG_PICTURE.md: the page before all others for someone
+  new to a VPN with a kill switch. The way back first, the six states of
+  a machine, the firewall planned in words, a practice database, one
+  piece at a time, and the loop of `inspect`, going back and asking;
+  per system a pointer to its own manual. The quickstart, the firewall
+  and the inspect tutorial point at it.
+- The firewall tutorial and its picture use invented example networks.
+- New connect phase `handshake` (WireGuard and OpenVPN): `start` used to
+  succeed when `wg-quick up` or the OpenVPN daemon did, whether or not the
+  peer answered. With `VPN_SWITCH_PHASES_CONNECT "firewall vpn handshake
+  dns"` the phase waits `VPN_SWITCH_HANDSHAKE_TIMEOUT` seconds (default 20)
+  for the first WireGuard handshake, or for the address on OpenVPN's tunnel
+  device; without it the session's disconnect script runs and `start`
+  fails. Not in the default list yet.
+- `pf.conf.example` beside the pf backend's starter files
+  (`template/phase/base/firewall/pf/`): a default-block ruleset for a
+  workstation, with the tables and the macro file the firewall phase
+  fills; TUTORIAL_FIREWALL.md shows how to install and adapt it,
+  TUTORIAL_INSPECT.md how to find a fault from `validate` and `inspect`
+  output together with an assistant. SECURITY.md states the trust
+  assumptions.
+- A WireGuard file's command lines no longer run: `wg-quick` executes
+  `PreUp`/`PostUp`/`PreDown`/`PostDown` as root, and until now the patch
+  took out only the ones that call resolvconf. The new variable
+  `VPN_SWITCH_HOOKS_wireguard` (`strip`, the default, or `keep`) takes
+  every such line out of the session copy and names it on stderr. **A
+  database that relied on a provider file's PostUp line sets `keep`.**
+- The same for OpenVPN: `VPN_SWITCH_HOOKS_openvpn` (`strip`, the default,
+  or `keep`) takes `route-up`, `tls-verify`, `plugin`, `script-security`
+  and the other directives that start a command out of the session copy
+  and names them on stderr; `up` and `down` go in either case, as before.
+  **A database whose OpenVPN file needs such a directive sets `keep`.**
+- OpenVPN patch: one program (`template/awk/openvpn-patch.awk`) for
+  `openvpn patch <config>` and for the session; there were two. Fixed with
+  it: the session copy never got the credentials file
+  (`VPN_SWITCH_CREDENTIALS_openvpn` reached only the preview, so a bare
+  `auth-user-pass` prompted in a daemon), an existing `dev` line stayed
+  beside the appended one, and the preview named another PID file than
+  the session.
+- Dual-stack WireGuard files on a host without IPv6: the new variable
+  `VPN_SWITCH_IPV6_wireguard` (`keep`, the default, or `strip`) says what
+  the patch does with the IPv6 elements of `Address` and `DNS`. `strip`
+  takes them out of the session copy, names each one on stderr, drops a
+  DNS line left empty and refuses a file whose only address is IPv6;
+  `AllowedIPs` is never changed. The imported file stays the provider's, so
+  the choice can change without a new import. The preview (`wireguard
+  patch`) and the session patch of `start` are one program now
+  (`template/awk/wireguard-patch.awk`). Databases from before the variable
+  need `vpn-switch env sync` once.
 - The credentials file of OpenVPN documented end to end: the pin
   `VPN_SWITCH_CREDENTIALS_openvpn` in the manual's ENVIRONMENT and EXAMPLES,
   `@env` on `openvpn start` and `openvpn patch`, and a tutorial

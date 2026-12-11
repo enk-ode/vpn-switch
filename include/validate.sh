@@ -1,3 +1,9 @@
+#!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # validate.sh - Dynamically loaded validate module
 # Source of truth (hand-edited). See docs/HELP_TEMPLATE_SPEC.md for #@help blocks.
 

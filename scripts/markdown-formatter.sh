@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # markdown-formatter.sh - Format output as markdown elements
 # Each function reads from stdin and outputs formatted markdown
 

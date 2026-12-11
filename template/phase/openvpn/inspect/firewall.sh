@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # OpenVPN firewall inspect - Diagnostic output for firewall configuration
 # Variables are expanded at execution time (not generation time)
 

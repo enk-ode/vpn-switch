@@ -6,8 +6,7 @@
 # servers until the VPN egress exists.
 #
 # Runs vpn-switch as the user whose database holds the sessions (set at
-# install time from the user running 'sudo gmake install'), so files under
-# the database keep their owner. That user needs passwordless sudo for the
+# by the admin with sysrc), so files under the database keep their owner. That user needs passwordless sudo for the
 # connect steps (wg-quick, pfctl, resolvconf), see docs/INSTALL.md.
 #
 # PROVIDE: vpn_switch
@@ -15,17 +14,17 @@
 # BEFORE:  ntpdate ntpd openntpd LOGIN
 # KEYWORD: shutdown
 #
-# /etc/rc.conf or /usr/local/etc/rc.conf.d/vpn_switch (written by the installer):
+# /etc/rc.conf or /usr/local/etc/rc.conf.d/vpn_switch (the admin's, sysrc -f):
 #   vpn_switch_enable="YES"
-#   vpn_switch_user="brj"                        # owner of the database
+#   vpn_switch_user="alice"                      # owner of the database
 #   vpn_switch_base="/home/<user>/.vpn-switch/db"   # VPN_SWITCH_BASE for that user
 #   vpn_switch_ifname="lagg0"                    # uplink to wait for
 #   vpn_switch_wait="30"                         # seconds to wait for link + address
 #   vpn_switch_session=""                        # saved session; empty = 'default'
 #
-# The devd rule /usr/local/etc/devd/vpn_switch.conf calls 'linkup' when the
-# uplink reports LINK_UP (cable back, lagg failover) - a no-op while a session
-# is already connected. At boot the uplink's LINK_UP is queued before devd
+# The devd rule /usr/local/etc/devd/vpn_switch.conf calls 'linkup <interface>'
+# when any interface reports LINK_UP; the service acts only for its uplink
+# (cable back, lagg failover) - a no-op while a session is already connected. At boot the uplink's LINK_UP is queued before devd
 # runs, so devd fires 'linkup' long before rc reaches this script -- before
 # pf, before the routes: 'linkup' therefore does nothing until 'start' has
 # run once this boot (/var/run/vpn_switch.started; /var/run is cleaned at
@@ -128,9 +127,11 @@ vpn_switch_start() {
 	fi
 }
 
-# linkup: the devd hook - only when enabled, only after the boot's own
-# start (pf and the routes are in place by then), quiet when connected
+# linkup <interface>: the devd hook - only for the uplink, only when enabled,
+# only after the boot's own start (pf and the routes are in place by then),
+# quiet when connected
 vpn_switch_linkup() {
+	[ "$1" = "$vpn_switch_ifname" ] || return 0
 	checkyesno vpn_switch_enable || return 0
 	[ -f "$vpn_switch_started" ] || return 0
 	connected && return 0
@@ -148,4 +149,4 @@ vpn_switch_status() {
 	run_as_user "$vpn_switch_command" status
 }
 
-run_rc_command "$1"
+run_rc_command "$@"

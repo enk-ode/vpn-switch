@@ -1,10 +1,16 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # Firewall phase for OpenVPN connection
 # Configures PF packet filter with VPN DNS and remote endpoints
 #
 # Environment:
-#   VPN_SWITCH_EXT_IF  external interface the PF rules anchor on
-#   (details: vpn-switch helpenv VPN_SWITCH_EXT_IF)
+#   VPN_SWITCH_EXT_IF            external interface the PF rules anchor on
+#   VPN_SWITCH_INTERFACES_MACRO  file the interface macros are written to
+#   (details: vpn-switch helpenv <VAR>)
 
 # Unpack context variables (for generation-time expansion)
 eval "$VPN_SWITCH_CONTEXT_CONNECT"
@@ -34,6 +40,14 @@ verify_firewall() {
             ;;
     esac
 }
+
+write_firewall_file() {
+    local tmp
+    tmp=$(mktemp) || return 1
+    cat > "$tmp" || { rm -f "$tmp"; return 1; }
+    $install -m 0644 -o root -g wheel "$tmp" "$1" || { rm -f "$tmp"; return 1; }
+    rm -f "$tmp"
+}
 EOF
         ;;
 
@@ -46,37 +60,29 @@ EOF
         ;;
 
     execute)
-        # Variables like $VPN_DNS_SERVER expanded at generation time (from context)
+        for name in VPN_SWITCH_EXT_IF VPN_SWITCH_INTERFACES_MACRO; do
+            eval "value=\$$name"
+            [ -n "$value" ] && continue
+            printf 'echo "ERROR: %s is not set" >&2\nverify_firewall execute 1\n' "$name"
+            exit 0
+        done
         cat <<EOF
 echo "==> Phase: firewall (execute)" >&2
 
-# Update PF macros for interface
-tmp=\$(mktemp)
-cat > "\$tmp" <<PFEOF
-ext_if = "${VPN_SWITCH_EXT_IF:-em0}"
+write_firewall_file "$VPN_SWITCH_INTERFACES_MACRO" <<'PFEOF' || verify_firewall execute 1
+ext_if = "$VPN_SWITCH_EXT_IF"
 vpn_if = "$VPN_INTERFACE"
 PFEOF
-\$install -m 0644 -o root -g wheel "\$tmp" /etc/pf.macros/interfaces
-rm "\$tmp"
 
-# Update PF table for VPN DNS
-tmp=\$(mktemp)
-cat > "\$tmp" <<PFEOF
+write_firewall_file /etc/pf.tables/vpn_dns <<'PFEOF' || verify_firewall execute 1
 $VPN_DNS_SERVER
 PFEOF
-\$install -m 0644 -o root -g wheel "\$tmp" /etc/pf.tables/vpn_dns
-rm "\$tmp"
 
-# Update PF table for VPN remotes
-tmp=\$(mktemp)
-cat > "\$tmp" <<PFEOF
+write_firewall_file /etc/pf.tables/vpn_remotes <<'PFEOF' || verify_firewall execute 1
 $VPN_REMOTE_IPS
 PFEOF
-\$install -m 0644 -o root -g wheel "\$tmp" /etc/pf.tables/vpn_remotes
-rm "\$tmp"
 
-# Reload PF configuration (uses \$pfctl from prologue)
-\$pfctl -f /etc/pf.conf 2>/dev/null
+\$pfctl -f /etc/pf.conf
 verify_firewall execute \$?
 EOF
         ;;

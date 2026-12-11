@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 #
 # Copyright (c) 2026 Dr. Johannes Brügmann
-# vpn-switch openpgp - OpenPGP (GnuPG) attest-key registry (ported from elebake).
+# vpn-switch openpgp - OpenPGP (GnuPG) attest-key registry.
 #
 # The key backend. Used to ATTEST a dump and a bundle's MANIFEST
 # (detached GPG signature). openpgp/<name>/ holds only the key reference

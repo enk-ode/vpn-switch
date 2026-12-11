@@ -1,4 +1,6 @@
-tar -cf - -C "$b" -I /dev/stdin | gzip -n > "$a"
+tar -cf "$a.tar" -C "$b" -I /dev/stdin && gzip -n < "$a.tar" > "$a"; r=$?; rm -f "$a.tar"; test "$r" -eq 0
+# No pipe: a pipeline answers with the status of gzip, and a tar that
+# failed would leave an empty archive behind a success.
 # The packing template for 'bundle' on OpenBSD: its tar reads the file list
 # with -I <file>, not -T; the list on stdin is /dev/stdin. The ownership
 # stays as recorded (no owner options).

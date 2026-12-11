@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # FreeBSD IP Firewall (IPFW) - Alternative firewall backend
 #
 # Available context variables (expanded at generation time):

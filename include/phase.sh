@@ -1,5 +1,9 @@
 #!/bin/sh
 #
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # phase.sh -- the phase scripts of a connection: the spec, the backend and
 # script resolution, the lifting of a simple phase into a verify/prepare/
 # execute/inspect script, the copy and sync of the phase templates.

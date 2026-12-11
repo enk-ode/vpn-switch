@@ -1,5 +1,9 @@
 #!/bin/sh
 #
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # bundle-and-test-remote.sh - Bundle vpn-switch and test on remote Debian host
 #
 # Usage: ./bundle-and-test-remote.sh

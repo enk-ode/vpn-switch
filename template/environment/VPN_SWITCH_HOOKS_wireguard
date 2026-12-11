@@ -1,0 +1,22 @@
+strip
+# VPN_SWITCH_HOOKS_wireguard - command lines in a WireGuard config
+#
+# What the patch does with the lines PreUp, PostUp, PreDown and PostDown
+# when a session is started (and in the output of 'wireguard patch'):
+#
+#   strip  every such line is taken out of the session copy and named on
+#          stderr
+#   keep   the lines pass through; wg-quick runs each of them as root
+#
+# Default: strip
+#
+# Rationale: a provider file is someone else's text, and wg-quick runs
+# these lines with root's rights. What a connection needs around the tunnel
+# (firewall, DNS) is the business of the phases, written on this machine.
+#
+# Behavior:
+#   - PostUp/PostDown lines that call resolvconf are taken out in either
+#     case, silently: DNS belongs to the DNS phase
+#   - The imported file is never changed; set keep for a file you wrote
+#     yourself and whose lines you want run
+#   - Any other value is an error at 'start' and at 'wireguard patch'

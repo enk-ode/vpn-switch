@@ -3,7 +3,7 @@
 # SPDX-License-Identifier: BSD-2-Clause
 #
 # Copyright (c) 2026 Dr. Johannes Brügmann
-# vpn-switch archive - the export/import pair, ported from elebake: a dump
+# vpn-switch archive - the export/import pair: a dump
 # and a bundle that travel apart, bound by a seal and signed with one
 # OpenPGP key; on arrival the signer is pinned, the seal checked, the
 # bundle's MANIFEST verified, a receipt filed and the serial raised before
@@ -546,7 +546,7 @@ __bundle_collection_inside1() {
 }
 #@help _bundle_pack2
 # @command bundle pack <collection> <archive>
-# @summary Act terminal: the packing script -- the archive's directory, $a and $b for the VPN_SWITCH_ARCHIVER template, the template in a group (a pipeline's heredoc would attach to its LAST command) fed the database-relative file list of the collection plus MANIFEST and MANIFEST.asc beside it; the archive is 0600
+# @summary Act terminal: the packing script -- the archive's directory, $a and $b for the VPN_SWITCH_ARCHIVER template, the template in a group (a pipeline's heredoc would attach to its LAST command) fed the database-relative file list of the collection plus MANIFEST and MANIFEST.asc beside it; written under umask 077, the archive is 0600; a template that fails stops the script
 # @group   database
 # @internal
 # @env     VPN_SWITCH_ARCHIVER  the packing template; $a is the archive, $b the base directory
@@ -560,7 +560,8 @@ _bundle_pack2() {
         printf '%s\n' "$MODIFY_DIR_CREATE '$(dirname "$2")'"
         printf "a='%s'\n" "$2"
         printf "b='%s'\n" "$VPN_SWITCH_BASE"
-        printf '%s\n' "{ $VPN_SWITCH_ARCHIVER ; } <<'VSBUNDLE'"
+        printf '%s\n' "umask 077"
+        printf '%s\n' "{ $VPN_SWITCH_ARCHIVER ; } <<'VSBUNDLE' || exit 1"
         grep -v '^#' "$1" 2>/dev/null | grep . | sed 's|^"\$VPN_SWITCH_ARCHIVE_BASE"/||'
         printf '%s\n' "${mrel#./}MANIFEST"
         printf '%s\n' "${mrel#./}MANIFEST.asc"
@@ -781,7 +782,7 @@ __extract_destination_empty1() {
 }
 #@help _extract_unpack2
 # @command extract unpack <archive> <destination>
-# @summary Act terminal: the unpacking script -- the destination directory, $a and $d for the VPN_SWITCH_EXTRACTOR template, the template
+# @summary Act terminal: the unpacking script -- the destination directory, $a and $d for the VPN_SWITCH_EXTRACTOR template, then the template; a template that fails stops the script
 # @group   database
 # @internal
 # @env     VPN_SWITCH_EXTRACTOR  the unpacking template; $a is the archive, $d the destination
@@ -791,7 +792,7 @@ _extract_unpack2() {
         printf '%s\n' "$MODIFY_DIR_CREATE '$2'"
         printf "a='%s'\n" "$1"
         printf "d='%s'\n" "$2"
-        printf '%s\n' "$VPN_SWITCH_EXTRACTOR"
+        printf '%s\n' "{ $VPN_SWITCH_EXTRACTOR ; } || exit 1"
         emit_note "extracted $1 -> $2"
 }
 #@help __import2

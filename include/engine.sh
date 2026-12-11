@@ -1,3 +1,8 @@
+#!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
 
 
 # q <value> -- Q is the single-quoted value: every ' as '\''. Pure shell;
@@ -33,9 +38,7 @@ sq() {
 # (to_function_call, outside-in), process_arguments / run_env / the exit
 # arithmetic, interpreter resolution, the environment cascade, the batch
 # ring, the trace and log layer, the error and log terminals, main. Sourced
-# first by vpn-switch.sh, before every module; never lazy-loaded. Moved
-# verbatim -- the suites are the net; the reconciliation with elvboot's
-# engine (step 2) follows behind them.
+# first by vpn-switch.sh, before every module; never lazy-loaded.
 #
 trace_log() {
   if [ -z "${VPN_SWITCH_TRACE_FILE:-}" ]; then
@@ -393,7 +396,7 @@ to_function_call() {
   # concatenated prefix (curr_next), resolve there first; the arity match of
   # the shorter name (STEP 2) is the fallback. So 'filter full a b' binds
   # filter_full/2 even though filter/3 exists, and 'bundle readable x' binds
-  # bundle_readable/1 beside bundle/2 (the rule elebake's resolver follows).
+  # bundle_readable/1 beside bundle/2.
   if [ -n "$next" ]; then
     local filtered_longer="" longer_call=""
     for line in $filtered; do
@@ -470,6 +473,21 @@ to_function_call() {
     echo "usage"
     return 0
   fi
+}
+
+# resolve_call WORDS... - the call for a command line: to_function_call's
+# answer, and for a line no anchor takes an error terminal that names the
+# line. No words at all is 'help'. The words of the unknown line reach the
+# error's shell text, so every character outside the plain alphabet is a '?'.
+resolve_call() {
+  local call="" words=""
+  [ $# -gt 0 ] || set -- help
+  call=$(to_function_call "$ANCHOR_FUNCTIONS" "$@")
+  if [ "$call" = usage ]; then
+    words=$(printf '%s' "$*" | tr -c 'A-Za-z0-9 _.,:/@=+-' '?')
+    call="_error2 $(sq "unknown command: $words") $(sq "no such command, or a known command with the wrong number of arguments -- 'help' lists the commands")"
+  fi
+  printf '%s\n' "$call"
 }
 
 # _env_resolve_file <var_name> [location]
@@ -809,7 +827,7 @@ follow_symlinks_safe() {
 # Used by both wireguard and openvpn modules during config patching.
 #
 # ---------------------------------------------------------------------------
-# Helpers the export/import pair needs (ported from elebake): a note a
+# Helpers the export/import pair needs: a note a
 # generated script prints at run time, a database path rebased for a dump,
 # the extra files of a key record as import lines, the record-name and
 # key-id predicates (silent: yes or no), and the hash of a file on a
@@ -929,9 +947,10 @@ produce_with_exit() {
 	trace_log "|" "produce_with_exit" "ENTRY: VPN_SWITCH_CONTEXT_CALL='$VPN_SWITCH_CONTEXT_CALL'"
 
 	set +e  # Temporarily disable errexit to capture exit code
-	# Close stdin to prevent reading from inherited pipes (nested pipeline issue)
+	# The generator inherits the caller's stdin: a form that takes its input
+	# from stdin reads it here. The batch runner gives its lines none.
 	# Stderr flows naturally (not captured) to allow LOG_FILE redirections to work
-	dispatch </dev/null > "$stdout_file"
+	dispatch > "$stdout_file"
 	local dispatch_exit=$?
 	trace_log "|" "produce_with_exit" "dispatch returned: $dispatch_exit before set -e"
 	set -e  # Re-enable errexit
@@ -1266,7 +1285,7 @@ combine_exit_codes() {
 
 process_arguments() {
   # Resolve function call first (needed for module loading and execution)
-  local resolved_call=$(to_function_call "$ANCHOR_FUNCTIONS" "$@")
+  local resolved_call=$(resolve_call "$@")
   export VPN_SWITCH_CONTEXT_CALL="$resolved_call"
 
   # Dynamic module loading: deterministic function-to-module lookup
@@ -1330,12 +1349,26 @@ process_arguments() {
     $MODIFY_FILE_PERMS 0750 "$VPN_SWITCH_BASE/.tmp" 2>>"$LOG_FILE" || true
   fi
 
+  # The day's directory, its log and its trace belong to the owner of the
+  # database, whoever runs (root under sudo makes the first call of many a
+  # day); a directory the caller cannot write is said once, at the top
+  # level, not answered with a silent /dev/null.
+  local log_day="$log_base/.log/$log_date"
+  if [ "$log_retention" -gt 0 ] || [ "$trace_retention" -gt 0 ]; then
+    if [ -d "$log_day" ] && [ -w "$log_day" ]; then
+      owner_keep "$log_day"
+    elif [ "${VPN_SWITCH_TRACE_DEPTH:-0}" = 0 ]; then
+      echo "# Warning: $log_day is not writable for $(id -un): no log and no trace of this run" >&2
+    fi
+  fi
+
   # Setup LOG_FILE (if not already set and retention > 0)
   # Treat /dev/null as "not set" since it's the default value
   if { [ -z "${LOG_FILE:-}" ] || [ "$LOG_FILE" = "/dev/null" ]; } && [ "$log_retention" -gt 0 ]; then
     # Only use real log file if directory exists and is writable (graceful degradation)
-    if [ -d "$log_base/.log/$log_date" ] && [ -w "$log_base/.log/$log_date" ]; then
-      export LOG_FILE="$log_base/.log/$log_date/${log_timestamp}_${func_name}.log"
+    if [ -d "$log_day" ] && [ -w "$log_day" ]; then
+      export LOG_FILE="$log_day/${log_timestamp}_${func_name}.log"
+      : >> "$LOG_FILE" && owner_keep "$LOG_FILE"
     else
       export LOG_FILE="/dev/null"
     fi
@@ -1348,8 +1381,9 @@ process_arguments() {
   # If user hasn't explicitly set VPN_SWITCH_TRACE_FILE, create it in database's .log/ directory
   if [ -z "${VPN_SWITCH_TRACE_FILE:-}" ] && [ "$trace_retention" -gt 0 ]; then
     # Only use real trace file if directory exists and is writable (graceful degradation)
-    if [ -d "$log_base/.log/$log_date" ] && [ -w "$log_base/.log/$log_date" ]; then
-      export VPN_SWITCH_TRACE_FILE="$log_base/.log/$log_date/${log_timestamp}_${func_name}.trace"
+    if [ -d "$log_day" ] && [ -w "$log_day" ]; then
+      export VPN_SWITCH_TRACE_FILE="$log_day/${log_timestamp}_${func_name}.trace"
+      : >> "$VPN_SWITCH_TRACE_FILE" && owner_keep "$VPN_SWITCH_TRACE_FILE"
     else
       unset VPN_SWITCH_TRACE_FILE
     fi
@@ -1625,104 +1659,6 @@ _log3() {
 #-----------------------------------------------------------------------------
 
 #-----------------------------------------------------------------------------
-# Usage / Help
-#-----------------------------------------------------------------------------
-
-usage() {
-  # Helper to output colored or plain text based on VPN_SWITCH_DISPLAY_ANSI
-  local c_reset="" c_heading="" c_cmd="" c_gray=""
-
-  if [ "${VPN_SWITCH_DISPLAY_ANSI:-0}" = "1" ]; then
-    c_reset="$COLOR_RESET"
-    c_heading="$COLOR_BLUE"
-    c_cmd="$COLOR_CYAN"
-    c_gray="$COLOR_GRAY"
-  fi
-
-  printf '%b\n' "$(cat <<EOF
-${c_heading}vpn-switch v2.0${c_reset} - Manage VPN connections
-
-${c_heading}Usage:${c_reset}
-  ${c_cmd}vpn-switch wireguard start <category>${c_reset}   Start VPN with category
-  ${c_cmd}vpn-switch stop${c_reset}                         Stop all VPN connections
-  ${c_cmd}vpn-switch status${c_reset}                       Show VPN status
-  ${c_cmd}vpn-switch help${c_reset}                         Show this help
-
-${c_heading}Session Management:${c_reset}
-  ${c_cmd}vpn-switch session list${c_reset}                 List active sessions
-  ${c_cmd}vpn-switch session show [PID]${c_reset}           Show session connect script
-  ${c_cmd}vpn-switch session start [name|PID]${c_reset}     Resume saved session
-  ${c_cmd}vpn-switch session stop [name|PID]${c_reset}      Stop active session
-  ${c_cmd}vpn-switch session save [name]${c_reset}          Save current session
-  ${c_cmd}vpn-switch session remove <PID>${c_reset}         Remove stale session
-  ${c_cmd}vpn-switch session clean${c_reset}                Clean stale symlinks
-
-  ${c_gray}Note: Sessions are stored in .session/ (metadata) and session/ (named links)${c_reset}
-
-${c_heading}Config Management:${c_reset}
-  ${c_cmd}vpn-switch wireguard list [category]${c_reset}    List configs and categories
-  ${c_cmd}vpn-switch wireguard add <category> [config]${c_reset}  Add config to category
-  ${c_cmd}vpn-switch wireguard link <alias> <target>${c_reset}    Create symlink
-  ${c_cmd}vpn-switch wireguard remove <name>${c_reset}      Remove config or link
-  ${c_cmd}vpn-switch wireguard import <file>${c_reset}      Import config file
-  ${c_cmd}vpn-switch wireguard info <category>${c_reset}    Show category information
-  ${c_cmd}vpn-switch wireguard patch <config>${c_reset}     Show patched config
-  ${c_cmd}vpn-switch wireguard validate${c_reset}           Validate configurations
-  ${c_cmd}vpn-switch wireguard clean${c_reset}              Generate cleanup commands
-
-${c_heading}Database Management:${c_reset}
-  ${c_cmd}vpn-switch bootstrap <basedir> <profile>${c_reset} Bootstrap new database
-  ${c_cmd}vpn-switch dump [> file]${c_reset}                Dump database to stdout/file
-  ${c_cmd}vpn-switch export <strategy> <dump> <bundle>${c_reset} The signed pair that moves the database (redacted|full|minimized)
-  ${c_cmd}vpn-switch import <dump> <bundle>${c_reset}       Verify the pair, file the receipt, replay
-  ${c_cmd}vpn-switch restore <dump>${c_reset}               Replay a signed dump whose files are here
-  ${c_cmd}vpn-switch openpgp add <name> <keyid>${c_reset}   Register the attest key (pin: VPN_SWITCH_ARCHIVE_ATTEST_KEY)
-  ${c_cmd}vpn-switch provenance list${c_reset}              The export serial and the receipts
-  ${c_cmd}vpn-switch batch <file>${c_reset}                 Execute commands from file
-
-  ${c_gray}Note: a dump names its files; the bundle carries them. Only a dump signed by the pinned key replays${c_reset}
-
-${c_heading}Environment Management:${c_reset}
-  ${c_cmd}vpn-switch setenv <var> <value>${c_reset}        Set environment variable
-  ${c_cmd}vpn-switch getenv <var>${c_reset}                Get environment variable value
-  ${c_cmd}vpn-switch unsetenv <var>${c_reset}              Unset environment variable
-
-  ${c_gray}Note: Changes are written to .env/local/ and take effect next command${c_reset}
-
-${c_heading}Examples:${c_reset}
-  ${c_cmd}vpn-switch wireguard start privacy${c_reset}      ${c_gray}# Start VPN from privacy category${c_reset}
-  ${c_cmd}vpn-switch session save work${c_reset}            ${c_gray}# Save current session as 'work'${c_reset}
-  ${c_cmd}vpn-switch session start work${c_reset}           ${c_gray}# Resume 'work' session${c_reset}
-  ${c_cmd}vpn-switch export full ~/b/vs.sh ~/b/vs.tar.gz${c_reset} ${c_gray}# The signed pair: dump + bundle${c_reset}
-  ${c_cmd}vpn-switch import ~/b/vs.sh ~/b/vs.tar.gz${c_reset} ${c_gray}# Into a fresh database, the key pinned${c_reset}
-  ${c_cmd}vpn-switch setenv VPN_SWITCH_DISPLAY_ANSI 1${c_reset}  ${c_gray}# Enable colored output${c_reset}
-  ${c_cmd}vpn-switch getenv VPN_SWITCH_BASE${c_reset}       ${c_gray}# Show base directory${c_reset}
-  ${c_cmd}vpn-switch wireguard validate${c_reset}           ${c_gray}# Check for broken links${c_reset}
-  ${c_cmd}vpn-switch stop${c_reset}                         ${c_gray}# Stop VPN${c_reset}
-
-${c_heading}Environment:${c_reset}
-  ${c_cmd}VPN_SWITCH_BASE${c_reset}          Base directory (must exist, default: /usr/local/etc/vpn-switch)
-  ${c_cmd}VPN_SWITCH_DISPLAY_ANSI${c_reset}  Colored output (0=off, 1=on)
-
-  ${c_gray}Note: Commands displayed instead of executed? This is the safety-first design.${c_reset}
-        ${c_gray}See '${c_cmd}vpn-switch help environment${c_reset}${c_gray}' for details on auto-execution mode.${c_reset}
-
-${c_heading}For detailed help:${c_reset}
-  ${c_cmd}vpn-switch help environment${c_reset}     Environment system and safety-first design
-  ${c_cmd}vpn-switch help profile${c_reset}         Profile system and installation
-  ${c_cmd}vpn-switch wireguard help${c_reset}       Show WireGuard command help
-  ${c_cmd}vpn-switch session help${c_reset}         Show session management help
-  See README.md for complete documentation
-
-${c_heading}Your call:${c_reset}
-  ${c_cmd}env VPN_SWITCH_BASE=\$VPN_SWITCH_BASE \$CMDLINE_ARGUMENTS${c_reset}
-
-EOF
-)" >&2 # workaround for my IDE "
-  return 0
-}
-
-#-----------------------------------------------------------------------------
 # Environment Sanity Check
 #-----------------------------------------------------------------------------
 
@@ -1763,8 +1699,6 @@ environment_sanity_check() {
   fi
 }
 
-# shellcheck disable=SC2034  # CMDLINE_ARGUMENTS preserved for usage() to display original command
-CMDLINE_ARGUMENTS="$@"
 
 #-----------------------------------------------------------------------------
 # Top-Level Bootstrap - Load Environment Once
@@ -1854,7 +1788,7 @@ main() {
     # environment via CACHE_ENV_ARGS (no .env files available yet)
 
     # Resolve function call first (needed for module loading)
-    local resolved_call=$(to_function_call "$ANCHOR_FUNCTIONS" "$@")
+    local resolved_call=$(resolve_call "$@")
     export VPN_SWITCH_CONTEXT_CALL="$resolved_call"
 
     # Dynamic module loading: deterministic function-to-module lookup

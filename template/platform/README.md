@@ -10,6 +10,12 @@ vpn-switch loads the file the `default` symlink points to:
 
 - FreeBSD: `default -> freebsd.sh`
 - Linux:   `default -> linux.sh`
+- Alpine:  `default -> alpine.sh`
+- OpenBSD: `default -> openbsd.sh`
+
+A checkout carries `default -> freebsd.sh`. On any other system the first
+step is `gmake platform`; without it the tool and its suites run with the
+commands of FreeBSD.
 
 Set it with `gmake platform` (derived from `uname`), or by hand:
 
@@ -47,7 +53,7 @@ symlink at it, and verify with
 
 ## Files
 
-- `freebsd.sh`, `linux.sh` — platform command definitions (freebsd is the reference)
-- `freebsd.mk`, `linux.mk` — install hooks (rc.d / systemd)
-- `freebsd/`, `linux/` — service files installed per platform
+- `freebsd.sh`, `linux.sh`, `alpine.sh`, `openbsd.sh` — platform command definitions (freebsd is the reference)
+- `freebsd.mk`, `linux.mk`, `alpine.mk`, `openbsd.mk` — install hooks (rc.d / systemd / openrc)
+- `freebsd/`, `linux/`, `alpine/`, `openbsd/` — service files and environment templates per platform
 - `default` — symlink to the active platform

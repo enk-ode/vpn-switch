@@ -1,5 +1,5 @@
 sh
-# Interpreter for _session_populate2 - Session metadata creation
+# Interpreter for _session_populate3 - Session metadata creation
 #
 # This function creates session metadata files (protocol, interface, started).
 # It MUST execute to create the files, so interpreter is always 'sh'.

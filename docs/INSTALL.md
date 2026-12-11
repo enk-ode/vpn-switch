@@ -172,23 +172,22 @@ The installer drops `vpn_switch` in `$(PREFIX)/etc/rc.d/` and a devd rule in
 session** up at boot — before `ntpd`/`openntpd`, which matters when the
 firewall lets nothing but the tunnel out and the time daemons could not even
 resolve their servers — and again whenever the uplink reports `LINK_UP`
-(cable back, lagg failover). Starting is idempotent: while a session is
+(cable back, lagg failover). The rule names no interface: devd tells the
+service which interface came up, and the service acts only for its uplink. Starting is idempotent: while a session is
 connected, both paths do nothing.
 
 The service runs vpn-switch **as the user whose database holds the
-sessions**, so files under the database keep their owner. That user is derived
-from `sudo gmake install` (`SUDO_USER`) and written, together with the
-database and the uplink, to `$(PREFIX)/etc/rc.conf.d/vpn_switch` — only when
-that file does not exist yet, so edits survive reinstalls:
+sessions**, so files under the database keep their owner. That user, the
+database and the uplink belong to the machine: neither the installer nor the
+package writes them. Set them with sysrc(8), into a file of the service's own:
 
 ```sh
-vpn_switch_user="brj"
-vpn_switch_base="/home/<user>/.vpn-switch/db"
-vpn_switch_ifname="lagg0"
+sysrc -f /usr/local/etc/rc.conf.d/vpn_switch vpn_switch_user=alice \
+    vpn_switch_base=/home/alice/.vpn-switch/db vpn_switch_ifname=em0
 ```
 
-Override at install time (`sudo gmake install VPN_SWITCH_RC_USER=alice
-VPN_SWITCH_RC_IFNAME=em0`) or edit the file. Optional: `vpn_switch_session`
+Without them the service runs as root, takes root's `~/.vpn-switch/db` and
+waits for `lagg0`. Optional: `vpn_switch_session`
 (a saved session other than `default`), `vpn_switch_wait` (seconds to wait for
 link and address, default 30). Then:
 

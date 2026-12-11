@@ -53,7 +53,7 @@ pseudo-protocols (`session`, `environment` by default), and emits one
 
 ```bash
 # stop0 is the mangled name of ___stop0 (underscores stripped, arity kept)
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_stop0 cat
+$ vpn-switch setintp stop0 cat
 $ vpn-switch stop
 "$VPN_SWITCH_CONTEXT_SCRIPT" openvpn stop
 "$VPN_SWITCH_CONTEXT_SCRIPT" wireguard stop
@@ -76,7 +76,7 @@ session emits a disconnect command for that session's interface. With no active
 OpenVPN session it emits a single `log` command instead.
 
 ```bash
-$ vpn-switch setenv VPN_SWITCH_INTERPRETER_openvpn_stop0 cat
+$ vpn-switch setintp openvpn_stop0 cat
 $ vpn-switch openvpn stop
 "$VPN_SWITCH_CONTEXT_SCRIPT" openvpn disconnect tun0
 ```

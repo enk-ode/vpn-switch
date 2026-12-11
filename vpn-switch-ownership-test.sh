@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # vpn-switch Ownership Reconciliation Unit Tests
 #
 # Deterministic, function-level tests for the interface-ownership logic added to

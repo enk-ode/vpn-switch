@@ -1,0 +1,54 @@
+# pf.conf.example -- a workstation whose traffic leaves through the tunnel
+# or not at all.
+#
+# The kill switch is this file: it is loaded at boot and holds whether
+# vpn-switch runs or not. vpn-switch supplies only what changes with a
+# connection -- the firewall phase (backend pf) writes the three files
+# named below and reloads the ruleset:
+#
+#   /etc/pf.macros/interfaces   ext_if (the uplink), vpn_if (the tunnel)
+#   /etc/pf.tables/vpn_remotes  the tunnel servers of the started config
+#   /etc/pf.tables/vpn_dns      the tunnel's DNS server
+#
+# Before the first start the three files must exist (copy the ones beside
+# this example: macros/interfaces, tables/vpn_remotes, tables/vpn_dns) and
+# ext_if must name your uplink (vpn-switch setenv VPN_SWITCH_EXT_IF <name>).
+# Check, then load:  pfctl -nf /etc/pf.conf && pfctl -f /etc/pf.conf
+# How to extend it: docs/TUTORIAL_FIREWALL.md.
+
+# ---- what vpn-switch fills ----
+include "/etc/pf.macros/interfaces"
+table <vpn_remotes> persist file "/etc/pf.tables/vpn_remotes"
+table <vpn_dns>     persist file "/etc/pf.tables/vpn_dns"
+
+# ---- options ----
+set skip on lo
+set block-policy drop
+scrub in all fragment reassemble
+
+# ---- the uplink: only what a tunnel needs ----
+# An address for the uplink (DHCP)
+pass out quick on $ext_if proto udp from any port 68 to any port 67 keep state
+pass in  quick on $ext_if proto udp from any port 67 to any port 68 keep state
+
+# No name is asked outside the tunnel
+block out log quick on $ext_if proto { tcp udp } to any port { 53, 853 }
+
+# The tunnel itself: to the servers of the started config, on the ports
+# your provider uses (WireGuard 51820/udp, OpenVPN 1194/udp or 443/tcp)
+pass out quick on $ext_if proto udp to <vpn_remotes> port { 51820, 1194 } keep state
+pass out quick on $ext_if proto tcp to <vpn_remotes> port { 443, 1194 } keep state
+
+# ---- the kill switch: nothing else leaves or enters on the uplink ----
+block out log on $ext_if inet
+block out log on $ext_if inet6
+block in  log on $ext_if
+
+# ---- the tunnel ----
+# Names only from the tunnel's own resolver
+pass  out quick on $vpn_if proto { tcp udp } to <vpn_dns> port 53 keep state
+block out quick on $vpn_if proto { tcp udp } to any port 53
+
+# Everything else leaves through the tunnel; nothing is accepted from it
+pass out quick on $vpn_if inet from ($vpn_if) to any keep state
+block in log on $vpn_if

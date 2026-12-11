@@ -4,9 +4,7 @@
 #
 # Copyright (c) 2026 Dr. Johannes Brügmann
 #
-# vpn-switch-binary.sh -- vpn-switch in ONE process. The runner of elvboot's
-# elebake-binary.sh, mechanically: the same three modes, the same override,
-# the names of this engine (VPN_SWITCH_*, vpn-switch.sh, main).
+# vpn-switch-binary.sh -- vpn-switch in ONE process: three modes, one override.
 #
 #   sh vpn-switch-binary.sh  <database> <command> [args...]   run the command
 #   sh vpn-switch-binary.sh  <database> batch <file>          run a batch or dump
@@ -32,10 +30,9 @@
 #      pin gets the file on stdin through run_env. Then combine_exit_codes,
 #      the engine's, with the same arguments.
 #
-# Where this engine differs from elvboot's, the override says so in one
-# line each: the resolution is to_function_call (printed, a capture), the
-# pin is lookup_interpreter (a pipe), combine_exit_codes takes three
-# arguments, there is no command alias.
+# The override in short: the resolution is resolve_call (printed, a
+# capture), the pin is lookup_interpreter (a pipe), combine_exit_codes
+# takes three arguments, there is no command alias.
 #
 # Three modes, chosen by the name this file is called by:
 #   vpn-switch-binary.sh      -- INTERPRET: acts run at once, in a subshell.
@@ -150,7 +147,7 @@ elv_act() {
 process_arguments() {
         local bits="${VPN_SWITCH_CONTEXT_EXIT_BITS:-0}" call name pe ce=0 PIN
         local file="$VPN_SWITCH_BASE/.tmp/elv.$$.$ELV_DEPTH"
-        call=$(to_function_call "$ANCHOR_FUNCTIONS" "$@"); name=${call%% *}
+        call=$(resolve_call "$@"); name=${call%% *}
         export VPN_SWITCH_CONTEXT_CALL="$call"
         ELV_DEPTH=$((ELV_DEPTH + 1))
         dispatch < /dev/null > "$file"; pe=$?

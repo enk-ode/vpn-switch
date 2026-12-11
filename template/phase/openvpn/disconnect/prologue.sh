@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # OpenVPN disconnection prologue generator
 # Outputs the header and context for disconnect.sh (or variable definitions for inspect)
 #
@@ -24,9 +29,9 @@ output_variables() {
 # Commands (hardcoded from VPN_SWITCH_* variables at generation time)
 EOF
   cat <<EOF
-pfctl="${VPN_SWITCH_PFCTL:-pfctl}"
+pfctl="$VPN_SWITCH_PFCTL"
 openvpn="$VPN_SWITCH_BINARY_openvpn"
-install="${VPN_SWITCH_INSTALL:-/usr/bin/install}"
+install="$VPN_SWITCH_INSTALL"
 
 # Standard context
 session_dir="$VPN_SESSION_DIR"
@@ -44,7 +49,7 @@ fi
 
 # Disconnect mode: generate full disconnect.sh header
 # Resolve shell path for shebang (supports both relative and absolute paths)
-script_shell=$(command -v "${VPN_SWITCH_SCRIPT_SHELL:-sh}" 2>/dev/null || echo "${VPN_SWITCH_SCRIPT_SHELL:-sh}")
+script_shell=$(command -v "$VPN_SWITCH_SCRIPT_SHELL" 2>/dev/null || echo "$VPN_SWITCH_SCRIPT_SHELL")
 
 cat <<EOF
 #!${script_shell}

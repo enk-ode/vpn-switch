@@ -1,0 +1,2 @@
+sh
+# Interpreter for the 'note' terminal, pinned to 'sh': the line reaches the caller on stderr when the batch runs.

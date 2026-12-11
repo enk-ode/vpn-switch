@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # generate-help-manpage.sh - Regenerate the COMMANDS region of docs/vpn-switch.1.md
 # from the #@help doc-block corpus, via help_render's "manpage" back-end.
 #

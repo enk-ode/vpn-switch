@@ -230,6 +230,32 @@ VPN_SWITCH_INTERFACE_wireguard       # WireGuard interface (default: wg0)
 VPN_SWITCH_INTERFACE_openvpn         # OpenVPN interface (default: tun0)
 ```
 
+### Handshake phase (not in the default list)
+```bash
+VPN_SWITCH_PHASES_CONNECT="firewall vpn handshake dns"   # start fails and takes the
+                                     # connection down when the peer does not answer
+VPN_SWITCH_HANDSHAKE_TIMEOUT         # seconds to wait (default: 20)
+```
+
+### WireGuard command lines
+```bash
+VPN_SWITCH_HOOKS_wireguard           # strip (default) or keep: the PreUp/PostUp/
+                                     # PreDown/PostDown lines of a config
+```
+
+### OpenVPN command directives
+```bash
+VPN_SWITCH_HOOKS_openvpn             # strip (default) or keep: route-up, tls-verify,
+                                     # plugin, script-security and the like in a
+                                     # config; up and down go in either case
+```
+
+### WireGuard IPv6
+```bash
+VPN_SWITCH_IPV6_wireguard            # keep (default) or strip: the IPv6 elements
+                                     # of Address and DNS in the patched config
+```
+
 ### WireGuard Keepalive
 ```bash
 VPN_SWITCH_KEEPALIVE_wireguard       # PersistentKeepalive injected into patched

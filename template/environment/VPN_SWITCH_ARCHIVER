@@ -1,4 +1,6 @@
-tar -cf - -C "$b" -T - | gzip -n > "$a"
+tar -cf "$a.tar" -C "$b" -T - && gzip -n < "$a.tar" > "$a"; r=$?; rm -f "$a.tar"; test "$r" -eq 0
+# No pipe: a pipeline answers with the status of gzip, and a tar that
+# failed would leave an empty archive behind a success.
 # The packing template for 'bundle' -- the portable form (busybox, GNU and bsdtar);
 # a platform with ownership options of its own carries its variant under
 # template/platform/<os>/environment/. $a is the archive, $b the base

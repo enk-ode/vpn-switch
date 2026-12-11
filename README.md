@@ -68,6 +68,7 @@ vpn-switch session switch home                              # or: stop + resume 
 
 **Start here:**
 - [INSTALL.md](docs/INSTALL.md) — System-wide installation (FreeBSD + Linux)
+- [TUTORIAL_BIG_PICTURE.md](docs/TUTORIAL_BIG_PICTURE.md) — Before the first command: the concept, the way back, the states to think through, building it in pieces
 - [TUTORIAL_QUICKSTART.md](docs/TUTORIAL_QUICKSTART.md) — From install to first VPN connection
 - [QUICK_REFERENCE.md](QUICK_REFERENCE.md) — One-page command cheatsheet
 
@@ -76,7 +77,9 @@ vpn-switch session switch home                              # or: stop + resume 
 - [TUTORIAL_OPENVPN.md](docs/TUTORIAL_OPENVPN.md) — OpenVPN with a credentials file: no prompt, rotation, what travels
 - [TUTORIAL_SUDO.md](docs/TUTORIAL_SUDO.md) — Per-function privilege escalation
 - [TUTORIAL_MIGRATION.md](docs/TUTORIAL_MIGRATION.md) — export/import: the signed pair that moves the database
+- [TUTORIAL_FIREWALL.md](docs/TUTORIAL_FIREWALL.md) — The kill switch is your pf.conf: the example ruleset and how to adapt it
 - [TUTORIAL_TROUBLESHOOTING.md](docs/TUTORIAL_TROUBLESHOOTING.md) — `vpn-switch validate` and beyond
+- [TUTORIAL_INSPECT.md](docs/TUTORIAL_INSPECT.md) — Finding a fault with an assistant: collect with `inspect`, hand over, change one thing
 
 **Understand the design:**
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md) — Combinator pattern, dispatch, interpreters
@@ -84,6 +87,7 @@ vpn-switch session switch home                              # or: stop + resume 
 
 **Debug & contribute:**
 - [DEBUGGING_GUIDE.md](docs/DEBUGGING_GUIDE.md) — Three-pillar debugging methodology
+- [DEVELOPER_GUIDE.md](docs/DEVELOPER_GUIDE.md) — The connected way through the engine: names, the three classes and how to choose one, the runners, pins, traces, tests
 - [EXTENDING.md](docs/EXTENDING.md) — Add a platform or protocol (Alpine + OpenBSD walkthroughs)
 - [COMMIT_CHECKLIST.md](COMMIT_CHECKLIST.md) — Definition of done
 - [CONTRIBUTING.md](CONTRIBUTING.md) — Issues, pull requests, and project stance

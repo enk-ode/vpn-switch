@@ -2,12 +2,12 @@ cut -b3-
 # Interpreter for 'vpn-switch wireguard list' command
 # Terminal function that outputs listing of configs and categories directly to user
 #
-# Default value: "cat"
+# Default value: "cut -b3-"
 #   Outputs directory listing directly to stdout (no execution needed)
 #   Shows configuration files and category directories
 #
 # This is a terminal/display function - it should NOT execute commands.
-# Use 'cat' to send output directly to the user without interpretation.
+# The listing arrives as comment lines; the pin takes the leading '# ' off.
 #
 # Example output:
 #   === WireGuard Configurations ===

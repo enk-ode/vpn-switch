@@ -179,7 +179,7 @@ metadata. Save, resume, inspect and reconcile them.
 :   Stop active sessions (all, or only \<from\>), then resume the target session
 
 **session save [\<name\>]**
-:   Save the most-recent session under a name for later resumption
+:   Save the most-recent session (the link 'latest') under a name for later resumption. Without a name the name is default, and that one carries weight: the rc.d service starts the default session at boot and restores it when the connection drops
 
 **session clean**
 :   Remove stale session symlinks and orphaned sessions
@@ -291,8 +291,8 @@ signed pair (dump + bundle) that moves it to another machine.
 **dump**
 :   Export the database as an executable shell script: the export serial read here, then 'dump \<serial\>' -- the header (version, date, serial), the environment prologue, the keys, every protocol, the sessions, the receipts, the environment epilogue. Import lines reference base elements against "$VPN_SWITCH_ARCHIVE_BASE"; 'export' pairs the dump with the bundle that carries them
 
-**batch \<file\>**
-:   Execute a file of vpn-switch commands line by line
+**batch [\<file\>]**
+:   Execute vpn-switch commands line by line, from a file or, without one, from stdin ('vpn-switch dump \| vpn-switch batch')
 
 **env sync**
 :   Refresh environment defaults in .env/default/ from source templates
@@ -355,7 +355,7 @@ this database exports and the signer a receiver expects (pinned).
 Read and change vpn-switch environment variables.
 
 **environment refresh**
-:   The environment as a new call finds it: at generation time VPN_SWITCH_CACHE_ENV_ARGS and VPN_SWITCH_CONTEXT_BOOTSTRAPPED are unset and the cache file removed; then 'environment cache off' and 'environment cache on' -- the cache rebuilt from .env/, the calls after it load it afresh. A dump places it after the setenv lines of its prologue and of its epilogue
+:   The environment as a new call finds it: at generation time VPN_SWITCH_CACHE_ENV_ARGS and VPN_SWITCH_CONTEXT_BOOTSTRAPPED are unset; the lines are 'environment cache off' and 'environment cache on' -- the cache rebuilt from .env/ when they run, the calls after them look their pins up afresh. A dump places it after the setenv lines of its prologue and of its epilogue
 
 **environment cache [on\|off\|status]**
 :   Manage the cached-environment optimisation
@@ -364,7 +364,7 @@ Read and change vpn-switch environment variables.
 :   Set a vpn-switch environment variable (writes to .env/local/)
 
 **getenv \<VAR\>**
-:   Print the effective value of a variable with its source
+:   Print the value of a variable (stdout) with its source (stderr): the database's override, else its default, else the template's line -- and that last one is no value in force: a variable outside the database's profile is read by no run, the source line says so
 
 **unsetenv \<VAR\>**
 :   Remove a variable from .env/local/
@@ -376,13 +376,16 @@ Read and change vpn-switch environment variables.
 :   Show env-var documentation (value + docs); with no argument, list all
 
 **setintp \<fn\> \<value\>**
-:   Set an interpreter (shortcut for setenv of the resolved interpreter var)
+:   Pin a function's interpreter: setenv VPN_SWITCH_INTERPRETER_\<fn\> \<value\> -- sugar for the pin's name, nothing more; a class default is set with setenv by its own name
 
 **getintp \<fn\>**
-:   Show an interpreter (shortcut for getenv of the resolved interpreter var)
+:   Show a function's pinned interpreter: getenv VPN_SWITCH_INTERPRETER_\<fn\>
+
+**unsetintp \<fn\>**
+:   Drop a function's local interpreter pin: unsetenv VPN_SWITCH_INTERPRETER_\<fn\>; the default of the profile applies again
 
 **helpintp \<fn\> [\<location\>]**
-:   Show docs for an interpreter variable (class default or per-function)
+:   Show the documentation of a function's interpreter pin: helpenv VPN_SWITCH_INTERPRETER_\<fn\>
 
 **environment inspect**
 :   Show the environment resolution chain (default -\> local -\> cache)
@@ -462,6 +465,43 @@ Inspect current state and check health.
     password), rewrite the file and reconnect. Default: (empty).
     See **TUTORIAL_OPENVPN.md**.
 
+**VPN_SWITCH_HANDSHAKE_TIMEOUT**
+:   Seconds the connect phase **handshake** waits for the peer's answer
+    (WireGuard: the first handshake; OpenVPN: the address on the tunnel
+    device) before it runs the session's disconnect script and fails.
+    Read only when **handshake** is in **VPN_SWITCH_PHASES_CONNECT**
+    (e.g. "firewall vpn handshake dns"); the default list does not name
+    it. Default: **20**.
+
+**VPN_SWITCH_HOOKS_openvpn**
+:   What the patch does with the directives of an OpenVPN config that
+    start a command or widen what may be started (**route-up**,
+    **route-pre-down**, **ipchange**, **tls-verify**,
+    **tls-crypt-v2-verify**, **auth-user-pass-verify**,
+    **client-connect**, **client-crresponse**, **client-disconnect**,
+    **learn-address**, **iproute**, **plugin**, **script-security**,
+    **config**, and **dns-updown** with a command of its own): **strip**
+    takes them out of the session copy and names each one on stderr,
+    **keep** passes them through. **up** and **down** go in either case
+    (DNS and routes belong to the phases). Default: **strip**. Any other
+    value is an error.
+
+**VPN_SWITCH_HOOKS_wireguard**
+:   What the patch does with the **PreUp**, **PostUp**, **PreDown** and
+    **PostDown** lines of a WireGuard config, which **wg-quick** runs as
+    root: **strip** takes them out of the session copy and names each one
+    on stderr, **keep** passes them through. Lines that call resolvconf
+    go in either case (DNS belongs to the DNS phase). Default: **strip**.
+    Any other value is an error.
+
+**VPN_SWITCH_IPV6_wireguard**
+:   What the patch does with the IPv6 elements of **Address** and **DNS**
+    in a WireGuard config: **keep** passes them through, **strip** takes
+    them out of the session copy and names each one on stderr (a host
+    without IPv6 cannot bring up an interface with an IPv6 address).
+    **AllowedIPs** is never changed. The imported file stays the
+    provider's. Default: **keep**. Any other value is an error.
+
 **VPN_SWITCH_KEEPALIVE_wireguard**
 :   PersistentKeepalive (seconds) injected into patched WireGuard configs
     that do not set one themselves; an explicit value in the config always
@@ -471,10 +511,6 @@ Inspect current state and check health.
 **VPN_SWITCH_RETENTION_DAYS_LOG**, **VPN_SWITCH_RETENTION_DAYS_TRACE**
 :   Days to retain log/trace files. Default: 1. Set to 0 to disable logging.
     Higher values useful during debugging.
-
-**VPN_SWITCH_FUNCTION_OVERRIDE**
-:   Path to a shell file sourced after core modules. Allows replacing any
-    function (test mocks, local customisations). See **ARCHITECTURE.md**.
 
 # FILES
 

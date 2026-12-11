@@ -1,0 +1,51 @@
+@startnwdiag firewall-network
+' The zones of TUTORIAL_FIREWALL.md, "A host with guest networks".
+' Render: plantuml -tsvg docs/firewall-network.puml
+nwdiag {
+  internet [shape = cloud, description = "Internet"];
+  internet -- provider;
+  provider [description = "tunnel server\n<vpn_remotes>"];
+
+  network tunnel {
+    description = "vpn_if (wg0 / tun0)\nthe only way out"
+    address = "10.2.0.0/24"
+    color = "#d5f0d5"
+    provider [address = "10.2.0.1\n<vpn_dns>"];
+    host [address = "10.2.0.2"];
+  }
+
+  network uplink {
+    description = "ext_if = lagg0: your own network\nkill switch: block by default"
+    address = "192.168.50.0/24"
+    color = "#f6d5d5"
+    router [address = ".1", description = "home router"];
+    printer [address = ".20", description = "printer\n(named exception)"];
+    host [address = "lagg0 (DHCP):\nigc0 or wlan0", description = "host\npf + vpn-switch"];
+  }
+
+  network bridge0 {
+    description = "bridge0: guests that may\ntalk to each other"
+    address = "10.20.0.0/24"
+    color = "#d5e3f6"
+    host [address = ".100"];
+    guest_a [address = ".101", description = "guest a"];
+    guest_b [address = ".102", description = "guest b"];
+  }
+
+  network bridge1 {
+    description = "bridge1: guests kept apart"
+    address = "10.20.1.0/24"
+    color = "#d5e3f6"
+    host [address = ".100"];
+    guest_c [address = ".101", description = "guest c"];
+  }
+
+  network bridge99 {
+    description = "bridge99: takes connections,\nstarts none, no way out"
+    address = "10.20.99.0/24"
+    color = "#eeeeee"
+    host [address = ".100"];
+    store [address = ".101", description = "database"];
+  }
+}
+@endnwdiag

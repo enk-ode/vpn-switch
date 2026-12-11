@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # OpenVPN inspect prologue - Variable definitions for inspect mode
 # Outputs only variable definitions (no shebang, no isolation in output)
 
@@ -10,9 +15,9 @@ cat <<'EOF'
 # Commands (hardcoded from VPN_SWITCH_* variables at generation time)
 EOF
 cat <<EOF
-pfctl="${VPN_SWITCH_PFCTL:-pfctl}"
+pfctl="$VPN_SWITCH_PFCTL"
 openvpn="$VPN_SWITCH_BINARY_openvpn"
-install="${VPN_SWITCH_INSTALL:-/usr/bin/install}"
+install="$VPN_SWITCH_INSTALL"
 ifconfig_cmd="$EXAMINE_NETWORK_INTERFACE_EXISTS"
 
 # Standard context

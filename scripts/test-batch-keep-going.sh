@@ -1,5 +1,9 @@
 #!/bin/sh
 #
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # test-batch-keep-going.sh - Architecture tests for batch combinator KEEP_GOING behavior
 #
 # Tests that batch combinators properly respect VPN_SWITCH_BATCH_KEEP_GOING flag

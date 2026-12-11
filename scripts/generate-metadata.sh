@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # Generate function metadata for vpn-switch.sh
 # Extracts terminal and combinator functions and injects into script
 #
@@ -98,7 +103,6 @@ MODULE_MAPPING=$(echo "$MODULE_MAPPING" | sed 's/^ *//; s/ *$//')
 # Generate metadata block
 cat > "$TEMP_FILE" <<EOF
 # === AUTO-GENERATED METADATA (make metadata) ===
-# Generated: $(date '+%Y-%m-%d %H:%M:%S')
 # Terminal functions (single underscore): output shell commands
 # Combinator functions (double underscore): output single vpn-switch command
 # Batch-combinator functions (triple underscore): output multiple vpn-switch commands
@@ -118,9 +122,10 @@ if grep -q '^# === AUTO-GENERATED METADATA' "$SCRIPT"; then
     sed -i.bak '/^# === AUTO-GENERATED METADATA/,/^# === END AUTO-GENERATED ===/d' "$SCRIPT"
 fi
 
-# Insert metadata after shebang (line 2)
-# FreeBSD sed syntax: insert file after line 2
-sed -i.bak "2r $TEMP_FILE" "$SCRIPT"
+# Insert metadata below the license header (its last line is the copyright
+# line among the first six), so the header stays the head of the file
+at=$(sed -n '1,6{/Copyright (c)/=;}' "$SCRIPT")
+sed -i.bak "${at:-2}r $TEMP_FILE" "$SCRIPT"
 
 # Clean up
 rm -f "$TEMP_FILE" "${SCRIPT}.bak"

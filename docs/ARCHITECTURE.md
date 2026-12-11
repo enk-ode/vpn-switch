@@ -362,9 +362,8 @@ env - PATH="$PATH" $env_args ... VPN_SWITCH_CONTEXT_SCRIPT="$script_path" \
 ```
 
 Consequences: no state leaks between invocations; identical inputs give identical
-outputs; functions can be sourced and called in isolation for testing; and a user
-override file (`VPN_SWITCH_FUNCTION_OVERRIDE`) can be sourced after the core
-script to replace specific functions.
+outputs; and what a function does can be changed without touching it, by the
+pin that names its interpreter (`setintp <fn> <value>`).
 
 ---
 
@@ -446,7 +445,7 @@ unnecessary privilege to management operations.
 Example — privileged connect via sudo:
 
 ```bash
-vpn-switch setenv VPN_SWITCH_INTERPRETER_wireguard_connect "sudo sh"
+vpn-switch setintp wireguard_connect "sudo sh"
 # vpn-switch.sh finds 'sudo' via PATH; connect.sh finds pfctl/wg-quick via VPN_SWITCH_PATH
 ```
 

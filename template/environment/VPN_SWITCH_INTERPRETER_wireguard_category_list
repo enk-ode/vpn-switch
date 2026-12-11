@@ -1,0 +1,4 @@
+cut -b3-
+# Interpreter for 'wireguard category list <category>' (display terminal of 'wireguard list <category>'):
+# the listing arrives as comment lines, the pin takes the leading '# ' off.
+# A display, never run.

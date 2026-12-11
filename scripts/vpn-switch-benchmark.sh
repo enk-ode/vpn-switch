@@ -1,5 +1,9 @@
 #!/bin/sh
 #
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # vpn-switch Performance Benchmark Script
 #
 # Usage: ./vpn-switch-benchmark.sh <profile> <iterations>

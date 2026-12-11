@@ -1,4 +1,9 @@
 #!/bin/sh
+#
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
+#
 # User Template - Guide for creating custom phase backends
 #
 # This template demonstrates how to create custom phase backends for

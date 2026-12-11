@@ -1,18 +1,21 @@
 #!/bin/sh
 #
+# SPDX-License-Identifier: BSD-2-Clause
+#
+# Copyright (c) 2026 Dr. Johannes Brügmann
 # === AUTO-GENERATED METADATA (make metadata) ===
-# Generated: 2026-11-18 17:28:46
 # Terminal functions (single underscore): output shell commands
 # Combinator functions (double underscore): output single vpn-switch command
 # Batch-combinator functions (triple underscore): output multiple vpn-switch commands
-TERMINAL_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _environment_init1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _cat1 _batch2 _printenv0 _env_sync0 _version_sync0 _version0 _link2 _remove1 _status0 _help0 _help1 _help2 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _helpenv0 _helpenv2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save0 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1"
-COMBINATOR_FUNCTIONS="__export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __helpenv1 __setintp2 __getintp1 __unsetintp1 __helpintp1 __helpintp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_add2 __wireguard_help0"
+TERMINAL_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _environment_init1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _batch2 _printenv0 _env_sync0 _version_sync0 _version0 _link2 _remove1 _status0 _help0 _help1 _help2 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _helpenv0 _helpenv2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_group_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_category_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1"
+COMBINATOR_FUNCTIONS="__export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __helpenv1 __setintp2 __getintp1 __unsetintp1 __helpintp1 __helpintp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_list1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_save0 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_list1 __wireguard_add2 __wireguard_help0"
 BATCH_COMBINATOR_FUNCTIONS="___collect0 ___export_pair4 ___restore_v16 ___bundle2 ___seal2 ___seal_verify2 ___extract2 ___import_bootstrap5 ___import_bootstrap6 ___import7 ___attest2 ___attest_verify2 ___bootstrap2 ___environment_refresh0 ___init1 ___dumpenv1 ___dump1 ___batch0 ___sync0 ___list0 ___environment_inspect0 ___inspect0 ___key_import3 ___manifest2 ___manifest_attest2 ___manifest_verify3 ___manifest_match2 ___openpgp_add2 ___openpgp_add3 ___openpgp_dump0 ___openpgp_collect0 ___openvpn_create1 ___openvpn_stop0 ___openvpn_inspect0 ___openvpn_clean0 ___openvpn_dump0 ___phases_sync1 ___phases_sync0 ___provenance_add7 ___provenance_import2 ___provenance_dump0 ___session_stop0 ___session_switch1 ___session_switch2 ___session_dump0 ___session_inspect0 ___session_prepare3 ___stop0 ___validate0 ___wireguard_create1 ___wireguard_inspect0 ___wireguard_stop0 ___wireguard_clean0 ___wireguard_clean1 ___wireguard_dump0"
-ANCHOR_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _environment_init1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _cat1 _batch2 _printenv0 _env_sync0 _version_sync0 _version0 _link2 _remove1 _status0 _help0 _help1 _help2 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _helpenv0 _helpenv2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save0 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1   __export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __helpenv1 __setintp2 __getintp1 __unsetintp1 __helpintp1 __helpintp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_add2 __wireguard_help0   ___collect0 ___export_pair4 ___restore_v16 ___bundle2 ___seal2 ___seal_verify2 ___extract2 ___import_bootstrap5 ___import_bootstrap6 ___import7 ___attest2 ___attest_verify2 ___bootstrap2 ___environment_refresh0 ___init1 ___dumpenv1 ___dump1 ___batch0 ___sync0 ___list0 ___environment_inspect0 ___inspect0 ___key_import3 ___manifest2 ___manifest_attest2 ___manifest_verify3 ___manifest_match2 ___openpgp_add2 ___openpgp_add3 ___openpgp_dump0 ___openpgp_collect0 ___openvpn_create1 ___openvpn_stop0 ___openvpn_inspect0 ___openvpn_clean0 ___openvpn_dump0 ___phases_sync1 ___phases_sync0 ___provenance_add7 ___provenance_import2 ___provenance_dump0 ___session_stop0 ___session_switch1 ___session_switch2 ___session_dump0 ___session_inspect0 ___session_prepare3 ___stop0 ___validate0 ___wireguard_create1 ___wireguard_inspect0 ___wireguard_stop0 ___wireguard_clean0 ___wireguard_clean1 ___wireguard_dump0"
+ANCHOR_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _environment_init1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _batch2 _printenv0 _env_sync0 _version_sync0 _version0 _link2 _remove1 _status0 _help0 _help1 _help2 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _helpenv0 _helpenv2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_group_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_category_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1   __export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __helpenv1 __setintp2 __getintp1 __unsetintp1 __helpintp1 __helpintp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_list1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_save0 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_list1 __wireguard_add2 __wireguard_help0   ___collect0 ___export_pair4 ___restore_v16 ___bundle2 ___seal2 ___seal_verify2 ___extract2 ___import_bootstrap5 ___import_bootstrap6 ___import7 ___attest2 ___attest_verify2 ___bootstrap2 ___environment_refresh0 ___init1 ___dumpenv1 ___dump1 ___batch0 ___sync0 ___list0 ___environment_inspect0 ___inspect0 ___key_import3 ___manifest2 ___manifest_attest2 ___manifest_verify3 ___manifest_match2 ___openpgp_add2 ___openpgp_add3 ___openpgp_dump0 ___openpgp_collect0 ___openvpn_create1 ___openvpn_stop0 ___openvpn_inspect0 ___openvpn_clean0 ___openvpn_dump0 ___phases_sync1 ___phases_sync0 ___provenance_add7 ___provenance_import2 ___provenance_dump0 ___session_stop0 ___session_switch1 ___session_switch2 ___session_dump0 ___session_inspect0 ___session_prepare3 ___stop0 ___validate0 ___wireguard_create1 ___wireguard_inspect0 ___wireguard_stop0 ___wireguard_clean0 ___wireguard_clean1 ___wireguard_dump0"
 # Function-to-module mapping (format: "func:module.sh func:module.sh ...")
 # Used by process_arguments() for deterministic module loading
-FUNCTION_MODULES="___collect0:archive.sh _wireguard_collect0:archive.sh _openvpn_collect0:archive.sh __export3:archive.sh __export2:archive.sh __export_redacted2:archive.sh __export_full2:archive.sh __export_minimized2:archive.sh __export_pair3:archive.sh _export_fresh1:archive.sh ___export_pair4:archive.sh _dump_header1:archive.sh __dump_readable1:archive.sh __archive_key_pinned0:archive.sh __restore1:archive.sh __restore2:archive.sh __restore_v12:archive.sh __restore_v13:archive.sh __restore_v14:archive.sh __restore_v15:archive.sh ___restore_v16:archive.sh _restore_prune2:archive.sh __restore3:archive.sh __restore_serial_admissible3:archive.sh __restore_base_exists1:archive.sh __restore_replay2:archive.sh __filter2:archive.sh __filter_default2:archive.sh __filter3:archive.sh __filter_redacted2:archive.sh __filter_full2:archive.sh __filter_minimized2:archive.sh _filter_write3:archive.sh ___bundle2:archive.sh __collection_readable1:archive.sh __archiver_set0:archive.sh __bundle_archive_absolute1:archive.sh __bundle_manifest_beside1:archive.sh __bundle_collection_inside1:archive.sh _bundle_pack2:archive.sh ___seal2:archive.sh __bundle_readable1:archive.sh __seal_absent1:archive.sh __attest_absent1:archive.sh _seal_write2:archive.sh ___seal_verify2:archive.sh __seal_present1:archive.sh __seal_matches2:archive.sh __incoming_clear1:archive.sh _incoming_remove1:archive.sh ___extract2:archive.sh __extractor_set0:archive.sh __extract_destination_absolute1:archive.sh __extract_destination_empty1:archive.sh _extract_unpack2:archive.sh __import2:archive.sh __import_bootstrap2:archive.sh ___import_bootstrap5:archive.sh ___import_bootstrap6:archive.sh __import3:archive.sh __import4:archive.sh __import5:archive.sh __import6:archive.sh ___import7:archive.sh ___attest2:attest.sh __attest_file_exists1:attest.sh __openpgp_record_complete1:attest.sh _attest_sign2:attest.sh ___attest_verify2:attest.sh __attest_signer_pinned2:attest.sh __bootstrap1:database.sh ___bootstrap2:database.sh _lift1:database.sh _database_init0:database.sh _environment_init1:database.sh ___environment_refresh0:database.sh __environment_cache0:database.sh _environment_cache1:database.sh _lift3:database.sh __phases_lift1:database.sh ___init1:database.sh __init0:database.sh _setenv2:database.sh _getenv1:database.sh _unsetenv1:database.sh ___dumpenv1:database.sh __dump0:database.sh ___dump1:database.sh _cat1:database.sh ___batch0:database.sh __batch1:database.sh _batch2:database.sh _printenv0:database.sh ___sync0:database.sh _env_sync0:database.sh _version_sync0:database.sh _version0:database.sh __import1:database.sh ___list0:database.sh _link2:database.sh _remove1:database.sh _status0:help.sh _help0:help.sh _help1:help.sh _help2:help.sh _complete0:help.sh _complete1:help.sh _complete2:help.sh _complete3:help.sh _complete4:help.sh _complete5:help.sh _complete6:help.sh _complete7:help.sh _complete8:help.sh _complete9:help.sh _helpenv0:helpenv.sh __helpenv1:helpenv.sh _helpenv2:helpenv.sh __setintp2:helpenv.sh __getintp1:helpenv.sh __unsetintp1:helpenv.sh __helpintp1:helpenv.sh __helpintp2:helpenv.sh _database_enumerate0:inspect.sh ___environment_inspect0:inspect.sh _system_inspect0:inspect.sh _logs_inspect0:inspect.sh _phases_inspect0:inspect.sh _summary_inspect0:inspect.sh _prologue_inspect0:inspect.sh ___inspect0:inspect.sh __key_name_valid1:keys.sh ___key_import3:keys.sh __base_element_exists1:keys.sh _key_import_copy3:keys.sh _key_collect_files2:keys.sh __key_record_exists2:keys.sh ___manifest2:manifest.sh __manifest_named1:manifest.sh __manifest_entries_hashable1:manifest.sh _manifest_write2:manifest.sh ___manifest_attest2:manifest.sh ___manifest_verify3:manifest.sh ___manifest_match2:manifest.sh __manifest_readable1:manifest.sh __manifest_base_exists1:manifest.sh __manifest_tree_matches2:manifest.sh ___openpgp_add2:openpgp.sh ___openpgp_add3:openpgp.sh __openpgp_keyid_valid1:openpgp.sh _openpgp_record2:openpgp.sh _openpgp_record3:openpgp.sh _openpgp_prerequisites0:openpgp.sh ___openpgp_dump0:openpgp.sh __openpgp_import2:openpgp.sh ___openpgp_collect0:openpgp.sh __openpgp_collect1:openpgp.sh __openvpn_start0:openvpn.sh __openvpn_start1:openvpn.sh ___openvpn_create1:openvpn.sh _openvpn_patch2:openvpn.sh _openvpn_configure1:openvpn.sh _openvpn_connect1:openvpn.sh ___openvpn_stop0:openvpn.sh __openvpn_stop1:openvpn.sh _openvpn_disconnect1:openvpn.sh _openvpn_patch1:openvpn.sh ___openvpn_inspect0:openvpn.sh _openvpn_enumerate0:openvpn.sh _openvpn_import1:openvpn.sh _openvpn_list0:openvpn.sh _openvpn_list1:openvpn.sh _openvpn_add1:openvpn.sh __openvpn_add2:openvpn.sh _openvpn_add3:openvpn.sh _openvpn_link2:openvpn.sh _openvpn_remove1:openvpn.sh _openvpn_remove2:openvpn.sh _openvpn_validate0:openvpn.sh ___openvpn_clean0:openvpn.sh _openvpn_info1:openvpn.sh ___openvpn_dump0:openvpn.sh __openvpn_help0:openvpn.sh _phases_copy0:phase.sh ___phases_sync1:phase.sh ___phases_sync0:phase.sh __provenance_serial0:provenance.sh _provenance_serial1:provenance.sh __provenance_add2:provenance.sh __provenance_add3:provenance.sh __provenance_add4:provenance.sh __provenance_add5:provenance.sh __provenance_add6:provenance.sh ___provenance_add7:provenance.sh __provenance_bundle_readable1:provenance.sh __provenance_receipt5:provenance.sh __provenance_receipt_same3:provenance.sh _provenance_file5:provenance.sh ___provenance_import2:provenance.sh __provenance_id_valid1:provenance.sh __provenance_import_place2:provenance.sh _provenance_import_copy2:provenance.sh ___provenance_dump0:provenance.sh _provenance_collect0:provenance.sh __provenance_list0:provenance.sh _provenance_list1:provenance.sh __session_disconnect1:session.sh ___session_stop0:session.sh __session_stop1:session.sh _session_list0:session.sh __session_show0:session.sh _session_show1:session.sh _session_remove1:session.sh __session_start0:session.sh __session_start1:session.sh ___session_switch1:session.sh ___session_switch2:session.sh _session_connect1:session.sh _session_save0:session.sh _session_save1:session.sh _session_clean0:session.sh _session_refresh0:session.sh _session_validate0:session.sh ___session_dump0:session.sh __session_help0:session.sh ___session_inspect0:session.sh _session_enumerate0:session.sh _session_describe0:session.sh _session_create1:session.sh __session_exists1:session.sh __session_conflicts2:session.sh _interface_destroy1:session.sh __interface_check1:session.sh ___session_prepare3:session.sh _session_populate3:session.sh ___stop0:session.sh __stop1:session.sh __start1:session.sh __start0:session.sh _logs_validate0:validate.sh _logs_clean0:validate.sh _phases_validate0:validate.sh _database_validate0:validate.sh _binaries_validate0:validate.sh _network_validate0:validate.sh _permissions_validate0:validate.sh _environment_validate0:validate.sh _install_validate0:validate.sh _version_validate0:validate.sh _sudo_validate0:validate.sh ___validate0:validate.sh __wireguard_start0:wireguard.sh __wireguard_start1:wireguard.sh ___wireguard_create1:wireguard.sh _wireguard_patch2:wireguard.sh _wireguard_configure1:wireguard.sh _wireguard_connect1:wireguard.sh _wireguard_disconnect1:wireguard.sh ___wireguard_inspect0:wireguard.sh _wireguard_enumerate0:wireguard.sh ___wireguard_stop0:wireguard.sh __wireguard_stop1:wireguard.sh _wireguard_import1:wireguard.sh _wireguard_list0:wireguard.sh _wireguard_list1:wireguard.sh _wireguard_add1:wireguard.sh __wireguard_add2:wireguard.sh _wireguard_add3:wireguard.sh _wireguard_link2:wireguard.sh _wireguard_remove1:wireguard.sh _wireguard_remove2:wireguard.sh _wireguard_validate0:wireguard.sh ___wireguard_clean0:wireguard.sh ___wireguard_clean1:wireguard.sh _wireguard_patch1:wireguard.sh _wireguard_info1:wireguard.sh ___wireguard_dump0:wireguard.sh __wireguard_help0:wireguard.sh"
+FUNCTION_MODULES="___collect0:archive.sh _wireguard_collect0:archive.sh _openvpn_collect0:archive.sh __export3:archive.sh __export2:archive.sh __export_redacted2:archive.sh __export_full2:archive.sh __export_minimized2:archive.sh __export_pair3:archive.sh _export_fresh1:archive.sh ___export_pair4:archive.sh _dump_header1:archive.sh __dump_readable1:archive.sh __archive_key_pinned0:archive.sh __restore1:archive.sh __restore2:archive.sh __restore_v12:archive.sh __restore_v13:archive.sh __restore_v14:archive.sh __restore_v15:archive.sh ___restore_v16:archive.sh _restore_prune2:archive.sh __restore3:archive.sh __restore_serial_admissible3:archive.sh __restore_base_exists1:archive.sh __restore_replay2:archive.sh __filter2:archive.sh __filter_default2:archive.sh __filter3:archive.sh __filter_redacted2:archive.sh __filter_full2:archive.sh __filter_minimized2:archive.sh _filter_write3:archive.sh ___bundle2:archive.sh __collection_readable1:archive.sh __archiver_set0:archive.sh __bundle_archive_absolute1:archive.sh __bundle_manifest_beside1:archive.sh __bundle_collection_inside1:archive.sh _bundle_pack2:archive.sh ___seal2:archive.sh __bundle_readable1:archive.sh __seal_absent1:archive.sh __attest_absent1:archive.sh _seal_write2:archive.sh ___seal_verify2:archive.sh __seal_present1:archive.sh __seal_matches2:archive.sh __incoming_clear1:archive.sh _incoming_remove1:archive.sh ___extract2:archive.sh __extractor_set0:archive.sh __extract_destination_absolute1:archive.sh __extract_destination_empty1:archive.sh _extract_unpack2:archive.sh __import2:archive.sh __import_bootstrap2:archive.sh ___import_bootstrap5:archive.sh ___import_bootstrap6:archive.sh __import3:archive.sh __import4:archive.sh __import5:archive.sh __import6:archive.sh ___import7:archive.sh ___attest2:attest.sh __attest_file_exists1:attest.sh __openpgp_record_complete1:attest.sh _attest_sign2:attest.sh ___attest_verify2:attest.sh __attest_signer_pinned2:attest.sh __bootstrap1:database.sh ___bootstrap2:database.sh _lift1:database.sh _database_init0:database.sh _environment_init1:database.sh ___environment_refresh0:database.sh __environment_cache0:database.sh _environment_cache1:database.sh _lift3:database.sh __phases_lift1:database.sh ___init1:database.sh __init0:database.sh _setenv2:database.sh _getenv1:database.sh _unsetenv1:database.sh ___dumpenv1:database.sh __dump0:database.sh ___dump1:database.sh ___batch0:database.sh __batch1:database.sh _batch2:database.sh _printenv0:database.sh ___sync0:database.sh _env_sync0:database.sh _version_sync0:database.sh _version0:database.sh __import1:database.sh ___list0:database.sh _link2:database.sh _remove1:database.sh _status0:help.sh _help0:help.sh _help1:help.sh _help2:help.sh _complete0:help.sh _complete1:help.sh _complete2:help.sh _complete3:help.sh _complete4:help.sh _complete5:help.sh _complete6:help.sh _complete7:help.sh _complete8:help.sh _complete9:help.sh _helpenv0:helpenv.sh __helpenv1:helpenv.sh _helpenv2:helpenv.sh __setintp2:helpenv.sh __getintp1:helpenv.sh __unsetintp1:helpenv.sh __helpintp1:helpenv.sh __helpintp2:helpenv.sh _database_enumerate0:inspect.sh ___environment_inspect0:inspect.sh _system_inspect0:inspect.sh _logs_inspect0:inspect.sh _phases_inspect0:inspect.sh _summary_inspect0:inspect.sh _prologue_inspect0:inspect.sh ___inspect0:inspect.sh __key_name_valid1:keys.sh ___key_import3:keys.sh __base_element_exists1:keys.sh _key_import_copy3:keys.sh _key_collect_files2:keys.sh __key_record_exists2:keys.sh ___manifest2:manifest.sh __manifest_named1:manifest.sh __manifest_entries_hashable1:manifest.sh _manifest_write2:manifest.sh ___manifest_attest2:manifest.sh ___manifest_verify3:manifest.sh ___manifest_match2:manifest.sh __manifest_readable1:manifest.sh __manifest_base_exists1:manifest.sh __manifest_tree_matches2:manifest.sh ___openpgp_add2:openpgp.sh ___openpgp_add3:openpgp.sh __openpgp_keyid_valid1:openpgp.sh _openpgp_record2:openpgp.sh _openpgp_record3:openpgp.sh _openpgp_prerequisites0:openpgp.sh ___openpgp_dump0:openpgp.sh __openpgp_import2:openpgp.sh ___openpgp_collect0:openpgp.sh __openpgp_collect1:openpgp.sh __openvpn_start0:openvpn.sh __openvpn_start1:openvpn.sh ___openvpn_create1:openvpn.sh _openvpn_patch2:openvpn.sh _openvpn_configure1:openvpn.sh _openvpn_connect1:openvpn.sh ___openvpn_stop0:openvpn.sh __openvpn_stop1:openvpn.sh _openvpn_disconnect1:openvpn.sh _openvpn_patch1:openvpn.sh ___openvpn_inspect0:openvpn.sh _openvpn_enumerate0:openvpn.sh _openvpn_import1:openvpn.sh _openvpn_list0:openvpn.sh __openvpn_list1:openvpn.sh _openvpn_group_list1:openvpn.sh _openvpn_add1:openvpn.sh __openvpn_add2:openvpn.sh _openvpn_add3:openvpn.sh _openvpn_link2:openvpn.sh _openvpn_remove1:openvpn.sh _openvpn_remove2:openvpn.sh _openvpn_validate0:openvpn.sh ___openvpn_clean0:openvpn.sh _openvpn_info1:openvpn.sh ___openvpn_dump0:openvpn.sh __openvpn_help0:openvpn.sh _phases_copy0:phase.sh ___phases_sync1:phase.sh ___phases_sync0:phase.sh __provenance_serial0:provenance.sh _provenance_serial1:provenance.sh __provenance_add2:provenance.sh __provenance_add3:provenance.sh __provenance_add4:provenance.sh __provenance_add5:provenance.sh __provenance_add6:provenance.sh ___provenance_add7:provenance.sh __provenance_bundle_readable1:provenance.sh __provenance_receipt5:provenance.sh __provenance_receipt_same3:provenance.sh _provenance_file5:provenance.sh ___provenance_import2:provenance.sh __provenance_id_valid1:provenance.sh __provenance_import_place2:provenance.sh _provenance_import_copy2:provenance.sh ___provenance_dump0:provenance.sh _provenance_collect0:provenance.sh __provenance_list0:provenance.sh _provenance_list1:provenance.sh __session_disconnect1:session.sh ___session_stop0:session.sh __session_stop1:session.sh _session_list0:session.sh __session_show0:session.sh _session_show1:session.sh _session_remove1:session.sh __session_start0:session.sh __session_start1:session.sh ___session_switch1:session.sh ___session_switch2:session.sh _session_connect1:session.sh __session_save0:session.sh _session_save1:session.sh _session_clean0:session.sh _session_refresh0:session.sh _session_validate0:session.sh ___session_dump0:session.sh __session_help0:session.sh ___session_inspect0:session.sh _session_enumerate0:session.sh _session_describe0:session.sh _session_create1:session.sh __session_exists1:session.sh __session_conflicts2:session.sh _interface_destroy1:session.sh __interface_check1:session.sh ___session_prepare3:session.sh _session_populate3:session.sh ___stop0:session.sh __stop1:session.sh __start1:session.sh __start0:session.sh _logs_validate0:validate.sh _logs_clean0:validate.sh _phases_validate0:validate.sh _database_validate0:validate.sh _binaries_validate0:validate.sh _network_validate0:validate.sh _permissions_validate0:validate.sh _environment_validate0:validate.sh _install_validate0:validate.sh _version_validate0:validate.sh _sudo_validate0:validate.sh ___validate0:validate.sh __wireguard_start0:wireguard.sh __wireguard_start1:wireguard.sh ___wireguard_create1:wireguard.sh _wireguard_patch2:wireguard.sh _wireguard_configure1:wireguard.sh _wireguard_connect1:wireguard.sh _wireguard_disconnect1:wireguard.sh ___wireguard_inspect0:wireguard.sh _wireguard_enumerate0:wireguard.sh ___wireguard_stop0:wireguard.sh __wireguard_stop1:wireguard.sh _wireguard_import1:wireguard.sh _wireguard_list0:wireguard.sh __wireguard_list1:wireguard.sh _wireguard_category_list1:wireguard.sh _wireguard_add1:wireguard.sh __wireguard_add2:wireguard.sh _wireguard_add3:wireguard.sh _wireguard_link2:wireguard.sh _wireguard_remove1:wireguard.sh _wireguard_remove2:wireguard.sh _wireguard_validate0:wireguard.sh ___wireguard_clean0:wireguard.sh ___wireguard_clean1:wireguard.sh _wireguard_patch1:wireguard.sh _wireguard_info1:wireguard.sh ___wireguard_dump0:wireguard.sh __wireguard_help0:wireguard.sh"
 # === END AUTO-GENERATED ===
+#
 # vpn-switch Unit Test Suite - Formalized Edition
 #
 # Principles:
@@ -53,7 +56,7 @@ TEST_SCRIPT="./vpn-switch.sh"
 #   ./vpn-switch-unit-test.sh all test_session_list test_session_show
 # Options (before the positional args): --maxprocs N runs the top-level
 # test functions in parallel (xargs -P N, each in its own suite process and
-# sandbox); default 1 = the classic sequential run. (Ported from elebake.)
+# sandbox); default 1 = the classic sequential run.
 MAXPROCS=1
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -62,6 +65,10 @@ while [ $# -gt 0 ]; do
     *) break ;;
   esac
 done
+
+# OpenBSD's default login class stops a user at 128 processes, fewer than
+# the suite forks; the hard limit (256) is the user's own to take.
+case "$(uname -s)" in OpenBSD) ulimit -p "$(ulimit -H -p)" 2>/dev/null || true ;; esac
 
 TEST_PROFILE="${1:-minimal}"
 [ $# -ge 1 ] && shift
@@ -181,10 +188,22 @@ test_header() {
   fi
 }
 
+# agents_reap - end the gpg agents of this process's test keyrings; the EXIT
+# trap runs it on every way out, a signal included, so that an aborted run
+# leaves no gpg-agent or scdaemon behind
+agents_reap() {
+  local gh
+  for gh in /tmp/vsut-gh-$$-*; do
+    [ -d "$gh" ] || continue
+    GNUPGHOME="$gh" gpgconf --kill all 2>/dev/null || true
+    rm -rf "$gh"
+  done
+}
+trap agents_reap EXIT
+trap 'exit 1' INT TERM HUP
+
 # test_summary - Print test summary
 test_summary() {
-  local gh
-  for gh in /tmp/vsut-gh-$$-*; do [ -d "$gh" ] && GNUPGHOME="$gh" gpgconf --kill all 2>/dev/null && rm -rf "$gh"; done
   local test_functions=$TESTS_RUN
   local assertions_passed=$TESTS_PASSED
   local assertions_failed=$TESTS_FAILED
@@ -334,12 +353,22 @@ setup_session_test_mocks() {
 # Creates: $TEST_DIR/.env/local/VPN_SWITCH_INTERPRETER_<function>
 #
 # Usage:
-#   set_function_interpreter "wireguard_connect" "cat"
-#   set_function_interpreter "session_list" "sh"
+#   set_function_interpreter "wireguard_connect1" "cat"
+#   set_function_interpreter "session_list0" "sh"
 #
 set_function_interpreter() {
   local func_name="$1"
   local interpreter="$2"
+
+  # A pin without the arity loses against a pin with it, whatever the layer:
+  # a test that names the short form while the profile carries the long one
+  # would change nothing and run the real act. Refuse it.
+  case "$func_name" in *[0-9]) ;; *)
+    if ls "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_${func_name}"[0-9] > /dev/null 2>&1; then
+      printf '%bERROR:%b pin %s is shadowed by %s -- name the arity\n' "$COLOR_RED" "$COLOR_RESET" "$func_name" "$(cd "$TEST_DIR/.env/default" && ls "VPN_SWITCH_INTERPRETER_${func_name}"[0-9] | tr '\n' ' ')"
+      exit 1
+    fi ;;
+  esac
 
   # Use setenv to configure interpreter (black-box approach)
   run_vpn_switch setenv "VPN_SWITCH_INTERPRETER_${func_name}" "$interpreter" > /dev/null 2>&1
@@ -407,15 +436,20 @@ run_vpn_switch() {
   # - VPN_SWITCH_BASE: where the database lives
   # - VPN_SWITCH_DISPLAY_ANSI: disable colors for grep parsing
   # Note: Log/trace files are automatically managed by retention settings
+  # The exit code is the engine's: the output goes to the file first and is
+  # shown from there (a pipe into tee would hand back tee's 0).
+  local rc=0
   VPN_SWITCH_BASE="$TEST_DIR" \
   VPN_SWITCH_DISPLAY_ANSI=0 \
-  "$TEST_SCRIPT" "$@" 2>&1 | tee "$output_file"
+  "$TEST_SCRIPT" "$@" > "$output_file" 2>&1 || rc=$?
+  cat "$output_file"
+  return "$rc"
 }
 
 # unit_attest_key <record> -- a throwaway OpenPGP key in a home short enough
 # for gpg-agent's socket, registered in the test database and pinned as the
 # archive attest key. Sets UNIT_GNUPGHOME and UNIT_FPR; returns 1 (and
-# passes with a note) when gpg is absent. (Ported from elebake.)
+# passes with a note) when gpg is absent.
 unit_attest_key() {
   command -v gpg > /dev/null 2>&1 || { pass "gpg absent -- signing checks skipped"; return 1; }
   UNIT_GNUPGHOME="/tmp/vsut-gh-$$-$TESTS_RUN"
@@ -463,7 +497,7 @@ test_export_import_pair() {
      && run_vpn_switch dump 2>/dev/null | grep -q 'wireguard import "\$VPN_SWITCH_ARCHIVE_BASE/wireguard/ch-zrh-01.conf"'; then
     pass "the dump carries the format version and names its base elements against the archive base"
   else
-    fail "dump header/paths wrong: $(run_vpn_switch dump 2>/dev/null | grep -n 'Version\|wireguard import')"
+    fail "dump header/paths wrong: $(run_vpn_switch dump 2>/dev/null | grep -nE 'Version|wireguard import')"
   fi
   o=$(run_vpn_switch export full "$out/vs.sh" "$out/vs.tar.gz" 2>&1) || true
   if [ -f "$out/vs.sh" ] && [ -f "$out/vs.sh.asc" ] && [ -f "$out/vs.tar.gz" ] \
@@ -535,7 +569,7 @@ test_export_import_pair() {
      && [ "$(cat "$fresh"/provenance/*/signer 2>/dev/null)" = "$UNIT_FPR" ]; then
     pass "import bootstrap: the database made with the dump's profile, the signer pinned under the dump's record name, the dump replayed, the receipt filed"
   else
-    fail "import bootstrap: $(printf '%s\n' "$o" | grep -i error | head -3 | tr '\n' ' ') $(ls "$fresh" 2>&1 | tr '\n' ' ')"
+    fail "import bootstrap: $(printf '%s\n' "$o" | grep -i -E 'error|cannot' | head -3 | tr '\n' ' ') $(ls "$fresh" 2>&1 | tr '\n' ' ')"
   fi
   sed '/^# Profile:/d' "$out/vs.sh" > "$out/noprofile.sh"; cp "$out/vs.sh.asc" "$out/noprofile.sh.asc"
   o=$(VPN_SWITCH_BASE="$fresh-2" VPN_SWITCH_DISPLAY_ANSI=0 "$TEST_SCRIPT" import "$out/noprofile.sh" "$out/vs.tar.gz" 2>&1) || true
@@ -578,6 +612,13 @@ test_export_import_pair() {
     pass "a second export into the same paths succeeds -- the earlier signature is void, not an obstacle"
   else
     fail "second export: $(printf '%s\n' "$o" | grep -i 'error' | head -2 | tr '\n' ' ')"
+  fi
+  run_vpn_switch setenv VPN_SWITCH_ARCHIVER 'tar --no-such-option -cf "$a.tar" -C "$b" && gzip -n < "$a.tar" > "$a"; r=$?; rm -f "$a.tar"; test "$r" -eq 0' > /dev/null 2>&1
+  if ! o=$(run_vpn_switch export full "$out/bad.sh" "$out/bad.tar.gz" 2>&1) && [ ! -f "$out/bad.tar.gz" ] && [ ! -f "$out/bad.tar.gz.tar" ] \
+     && ! grep -q '^# Bundle: sha256=' "$out/bad.sh" 2>/dev/null; then
+    pass "an archiver that fails stops the export: no bundle, no seal"
+  else
+    fail "failed archiver passed: $(ls "$out" | tr '\n' ' ') $(printf '%s\n' "$o" | tail -3 | tr '\n' ' ')"
   fi
   rm -rf "$UNIT_GNUPGHOME"
 }
@@ -851,7 +892,9 @@ test_wireguard_add_category() {
   test_setup
 
   # Enable execution for wireguard add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Run add command (actually execute it!)
   run_vpn_switch wireguard add test-streaming >/dev/null 2>&1
@@ -887,23 +930,7 @@ test_wireguard_link_create() {
   set_function_interpreter "wireguard_import1" "sh"
   set_function_interpreter "wireguard_link2" "sh"
 
-  # First, import a config file to link to
-  local test_config="$TEST_BASE_DIR/wg-TEST-RS-1.conf"
-  cat > "$test_config" <<'EOF'
-[Interface]
-PrivateKey = test_key_for_link
-Address = 10.2.0.3/32
-DNS = 10.2.0.1
-
-[Peer]
-PublicKey = test_public_key_for_link
-AllowedIPs = 0.0.0.0/0
-Endpoint = 5.6.7.8:51820
-EOF
-  chmod 0600 "$test_config"
-
-  # Import the config file first
-  run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
+  # wg-TEST-RS-1.conf is part of the fixture (test_setup)
 
   # Now create the link
   run_vpn_switch wireguard link test-link wg-TEST-RS-1.conf >/dev/null 2>&1
@@ -926,9 +953,6 @@ EOF
       fail "Symlink target incorrect: got '$link_target', expected './wg-TEST-RS-1.conf'"
     fi
   fi
-
-  # Cleanup
-  rm -f "$test_config"
 }
 
 # TEST 6: WireGuard list - display configs and categories
@@ -940,7 +964,9 @@ test_wireguard_list() {
 
   # Enable execution for wireguard import and add (narrow overrides)
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Add some test data to make the list more interesting
   # Import a config
@@ -991,6 +1017,20 @@ EOF
 
   # Cleanup
   rm -f "$test_config"
+
+  local rc=0 cat_out=""
+  cat_out=$(run_vpn_switch wireguard list privacy 2>&1) || rc=$?
+  if [ "$rc" -eq 0 ] && printf '%s\n' "$cat_out" | grep -q '^=== Links in wireguard/privacy ===$'; then
+    pass "wireguard list <category> shows the category, the comment prefix taken off"
+  else
+    fail "wireguard list privacy: rc=$rc $(printf '%s\n' "$cat_out" | head -3 | tr '\n' '|')"
+  fi
+  rc=0; cat_out=$(run_vpn_switch wireguard list nosuch 2>&1) || rc=$?
+  if [ "$rc" -eq 1 ] && printf '%s\n' "$cat_out" | grep -q '^# Error: Category not found: nosuch$' && ! printf '%s\n' "$cat_out" | grep -qE '^intf|^it 1'; then
+    pass "wireguard list <unknown> is one whole error line, exit 1"
+  else
+    fail "wireguard list nosuch: rc=$rc $(printf '%s\n' "$cat_out" | head -3 | tr '\n' '|')"
+  fi
 }
 
 # TEST 7: WireGuard validate - check configuration integrity
@@ -1028,27 +1068,15 @@ test_wireguard_info() {
   test_setup
 
   # Enable execution for wireguard add and import (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
 
-  # Import a config and link it to the category
-  local test_config="$TEST_BASE_DIR/wg-TEST-CH-1.conf"
-  cat > "$test_config" <<'EOF'
-[Interface]
-PrivateKey = test_key_ch1
-Address = 10.2.0.5/32
-DNS = 10.2.0.1
-
-[Peer]
-PublicKey = test_public_key_ch1
-AllowedIPs = 0.0.0.0/0
-Endpoint = 13.14.15.16:51820
-EOF
-  chmod 0600 "$test_config"
-  run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
+  # wg-TEST-CH-1.conf is part of the fixture (test_setup)
 
   # Link config to privacy category (category, target, alias)
   run_vpn_switch wireguard add privacy wg-TEST-CH-1.conf ch1 >/dev/null 2>&1
@@ -1087,9 +1115,6 @@ EOF
     fail "Contents not shown properly"
     printf '%s\n' "Output: $output"
   fi
-
-  # Cleanup
-  rm -f "$test_config"
 }
 
 # TEST 9: WireGuard start - create session and connect
@@ -1105,27 +1130,15 @@ test_wireguard_start_basic() {
   local test_interface="wg_test${test_id}"
 
   # Enable execution for wireguard add and import (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
 
-  # Import a config and link it to the category
-  local test_config="$TEST_BASE_DIR/wg-TEST-DE-1.conf"
-  cat > "$test_config" <<'EOF'
-[Interface]
-PrivateKey = test_key_de1
-Address = 10.2.0.6/32
-DNS = 10.2.0.1
-
-[Peer]
-PublicKey = test_public_key_de1
-AllowedIPs = 0.0.0.0/0
-Endpoint = 17.18.19.20:51820
-EOF
-  chmod 0600 "$test_config"
-  run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
+  # wg-TEST-DE-1.conf is part of the fixture (test_setup)
   run_vpn_switch wireguard add privacy wg-TEST-DE-1.conf de1 >/dev/null 2>&1
 
   # Run start command
@@ -1231,11 +1244,10 @@ EOF
   fi
 
   # Cleanup: Stop the VPN session to avoid interfering with subsequent tests
-  set_function_interpreter "wireguard_stop" "sh"
+  set_function_interpreter "wireguard_stop0" "sh"
+  set_function_interpreter "wireguard_stop1" "sh"
   run_vpn_switch wireguard stop >/dev/null 2>&1
 
-  # Cleanup
-  rm -f "$test_config"
 }
 
 # TEST 10: WireGuard connect - resume existing session
@@ -1251,7 +1263,9 @@ test_wireguard_connect_resume() {
   local test_interface="wg_test${test_id}"
 
   # Enable execution for wireguard add and import (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create privacy category and config (same setup as start test)
@@ -1337,9 +1351,12 @@ test_wireguard_stop_basic() {
   setup_session_test_mocks
 
   # Enable execution for wireguard add, import, and session stop (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_stop" "sh"
+  set_function_interpreter "wireguard_stop0" "sh"
+  set_function_interpreter "wireguard_stop1" "sh"
 
   # _batch2 outputs informational messages, not shell commands - override to 'cat'
   # Use arity-specific override (batch2) to avoid affecting combinators (__batch0, __batch1)
@@ -1419,7 +1436,9 @@ test_session_list() {
   setup_session_test_mocks
 
   # Enable execution for wireguard add and import (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create active session using public API (black-box testing)
@@ -1583,7 +1602,9 @@ test_session_show() {
   setup_session_test_mocks
 
   # Enable execution for wireguard add and import (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create session using public API (black-box testing)
@@ -1671,7 +1692,9 @@ test_session_show_by_name() {
   setup_session_test_mocks
 
   # Enable execution for the API calls we'll drive
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
   set_function_interpreter "session_save" "sh"
 
@@ -1752,7 +1775,9 @@ test_session_remove() {
 
   # Enable execution for session remove, wireguard add and import (narrow overrides)
   set_function_interpreter "session_remove" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Manually create ONLY the stale session (dead process) for testing stale removal
@@ -2231,7 +2256,9 @@ test_wireguard_remove_config_in_use() {
 
   # Enable execution for wireguard import and add (narrow overrides)
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Import a test config that we'll mark as "in use"
   local test_config="$TEST_BASE_DIR/wg-TEST-RM-1.conf"
@@ -2299,7 +2326,9 @@ test_wireguard_remove_config_with_refs() {
 
   # Enable execution for wireguard import, add, link (narrow overrides)
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_link2" "sh"
 
   # Import a test config
@@ -2424,7 +2453,9 @@ test_wireguard_remove_category_link() {
 
   # Enable execution for wireguard import, add, remove (narrow overrides)
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_remove" "sh"
 
   # Import a config
@@ -2489,7 +2520,9 @@ test_wireguard_clean_no_broken() {
   override_for_command_inspection "wireguard_clean"
 
   # Enable execution for wireguard add (to ensure category exists)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Create privacy category to ensure there's something to scan
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
@@ -2576,7 +2609,9 @@ test_wireguard_clean_broken_category_link() {
   override_for_command_inspection "wireguard_clean"
 
   # Enable execution for wireguard add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
@@ -2624,7 +2659,9 @@ test_wireguard_clean_category_no_broken() {
   override_for_command_inspection "wireguard_clean"
 
   # Enable execution for wireguard add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
@@ -2658,7 +2695,9 @@ test_wireguard_clean_category_with_broken() {
   override_for_command_inspection "wireguard_clean"
 
   # Enable execution for wireguard add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
@@ -2747,7 +2786,9 @@ test_wireguard_validate_broken_category_symlink() {
   test_setup
 
   # Enable execution for wireguard add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
@@ -3154,7 +3195,9 @@ test_wireguard_add_category_conflict() {
   test_setup
 
   # Enable execution for wireguard add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # First, create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
@@ -3188,7 +3231,9 @@ test_wireguard_add_link_arity2() {
 
   # Enable execution for wireguard import and add (narrow overrides)
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Import a config first
   local test_config="$TEST_BASE_DIR/wg-TEST-AR2-1.conf"
@@ -3234,7 +3279,9 @@ test_wireguard_add_link_arity3() {
 
   # Enable execution for wireguard import and add (narrow overrides)
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Import a config first
   local test_config="$TEST_BASE_DIR/wg-TEST-AR3-1.conf"
@@ -3287,7 +3334,9 @@ test_wireguard_add_link_conflict() {
 
   # Enable execution for wireguard import and add (narrow overrides)
   set_function_interpreter "wireguard_import1" "sh"
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Import a config
   local test_config="$TEST_BASE_DIR/wg-TEST-CONF-1.conf"
@@ -3409,7 +3458,9 @@ test_error_broken_symlink() {
   test_setup
 
   # Enable execution for wireguard add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
 
   # Create privacy category
   run_vpn_switch wireguard add privacy >/dev/null 2>&1
@@ -3439,20 +3490,35 @@ test_error_broken_symlink() {
 
 # TEST 17: Error handling - invalid command
 test_error_invalid_command() {
-  test_header "error handling - invalid command shows usage" "test_error_invalid_command"
+  test_header "error handling - an unknown command and a wrong number of arguments end in two error lines that name the line, exit 1" "test_error_invalid_command"
 
   # Create exclusive database for this test
   test_setup
 
-  # Try to run invalid command
-  local output=$(run_vpn_switch invalid_command_xyz123 2>&1 || true)
-
-  # Verify usage or help displayed
-  if printf '%s\n' "$output" | grep -qiE "usage|help|unknown"; then
-    pass "Usage/help shown for invalid command"
+  local output="" rc=0
+  output=$(run_vpn_switch invalid_command_xyz123 2>&1) || rc=$?
+  if [ "$rc" -eq 1 ] && [ "$(printf '%s\n' "$output" | grep -c .)" = 2 ] && printf '%s\n' "$output" | sed -n 1p | grep -q 'Error:.* unknown command: invalid_command_xyz123$' && ! printf '%s\n' "$output" | grep -q 'Function name without underscore prefix'; then
+    pass "an unknown command: the error line names it, a second line points to help, nothing else, exit 1"
   else
-    fail "No usage/help for invalid command"
-    printf '%s\n' "Output: $output"
+    fail "unknown command: rc=$rc $(printf '%s\n' "$output" | head -4 | tr '\n' '|')"
+  fi
+  rc=0; output=$(run_vpn_switch wireguard list a b c d 2>&1) || rc=$?
+  if [ "$rc" -eq 1 ] && printf '%s\n' "$output" | sed -n 1p | grep -q 'unknown command: wireguard list a b c d$'; then
+    pass "a known command with the wrong number of arguments is named with its words"
+  else
+    fail "wrong arity: rc=$rc $(printf '%s\n' "$output" | head -4 | tr '\n' '|')"
+  fi
+  rc=0; output=$(run_vpn_switch 'x$(touch '"$TEST_DIR"'/injected)`id`' 2>&1) || rc=$?
+  if [ "$rc" -eq 1 ] && [ ! -e "$TEST_DIR/injected" ] && printf '%s\n' "$output" | sed -n 1p | grep -q 'unknown command: x??touch '; then
+    pass "the words of an unknown line never run: shell characters reach the error line as ?"
+  else
+    fail "injection: rc=$rc $(printf '%s\n' "$output" | head -3 | tr '\n' '|')"
+  fi
+  rc=0; output=$(run_vpn_switch 2>&1) || rc=$?
+  if [ "$rc" -eq 0 ] && printf '%s\n' "$output" | grep -q 'Commands are grouped below'; then
+    pass "no words at all is help, exit 0"
+  else
+    fail "no words: rc=$rc $(printf '%s\n' "$output" | head -3 | tr '\n' '|')"
   fi
 }
 
@@ -3469,7 +3535,9 @@ test_edge_duplicate_instance_prevention() {
   local test_interface="wg_test${test_id}"
 
   # Enable execution for wireguard add and import (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create privacy category and config
@@ -3546,7 +3614,9 @@ test_edge_stale_session_cleanup() {
   setup_session_test_mocks
 
   # Enable execution for wireguard add and import (narrow overrides)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create privacy category and config
@@ -3614,7 +3684,7 @@ EOF
 test_wireguard_patch_valid() {
   test_header "wireguard patch - displays patched configuration" "test_wireguard_patch_valid"
   test_setup
-  override_for_command_inspection "wireguard_patch"
+  override_for_command_inspection "wireguard_patch1"
 
   # Enable execution for wireguard import (narrow override)
   set_function_interpreter "wireguard_import1" "sh"
@@ -3700,7 +3770,7 @@ test_wireguard_patch_nonexistent() {
 test_wireguard_patch_absolute() {
   test_header "wireguard patch - handles absolute path" "test_wireguard_patch_absolute"
   test_setup
-  override_for_command_inspection "wireguard_patch"
+  override_for_command_inspection "wireguard_patch1"
 
   # Enable execution for wireguard import (narrow override)
   set_function_interpreter "wireguard_import1" "sh"
@@ -3738,7 +3808,7 @@ CONF
 test_wireguard_patch_keepalive() {
   test_header "wireguard patch - PersistentKeepalive injection rules" "test_wireguard_patch_keepalive"
   test_setup
-  override_for_command_inspection "wireguard_patch"
+  override_for_command_inspection "wireguard_patch1"
 
   # Enable execution for wireguard import (narrow override)
   set_function_interpreter "wireguard_import1" "sh"
@@ -3808,13 +3878,229 @@ CONF
   rm -f "$test_config" "$test_config2"
 }
 
+# TEST 53d: the connect phase 'handshake'
+test_wireguard_start_handshake() {
+  test_header "wireguard start - the handshake phase waits for the peer and takes the connection down without it" "test_wireguard_start_handshake"
+  test_setup
+  local test_id=97
+  setup_session_test_mocks "$test_id"
+  local test_interface="wg_test${test_id}"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
+  set_function_interpreter "wireguard_import1" "sh"
+  run_vpn_switch wireguard add privacy >/dev/null 2>&1
+  run_vpn_switch wireguard add privacy wg-TEST-DE-1.conf de1 >/dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_PHASES_CONNECT "firewall vpn handshake dns" >/dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_HANDSHAKE_TIMEOUT 2 >/dev/null 2>&1
+
+  run_vpn_switch wireguard start privacy >/dev/null 2>&1 || true
+  local session_dir=$(ls -1d "$TEST_DIR/.session"/* 2>/dev/null | head -1)
+  local script="$session_dir/connect.sh"
+  if [ -f "$script" ] && sh -n "$script" \
+     && [ "$(grep -nE '^echo "==> Phase: (vpn|handshake|dns) \(execute\)"' "$script" | sed 's/.*Phase: \([a-z]*\) .*/\1/' | tr '\n' ' ')" = "vpn handshake dns " ] \
+     && grep -q '^handshake_timeout="2"$' "$script"; then
+    pass "connect.sh carries the handshake phase between vpn and dns, with the timeout of the database"
+  else
+    fail "connect.sh: $(grep -nE 'Phase:|handshake_timeout=' "$script" 2>&1 | tr '\n' ' ')"
+  fi
+
+  # The phase's own lines, run against a wg that answers as told: the verify
+  # function and the prepare and execute steps cut out of the script, the
+  # session's disconnect.sh replaced by a marker.
+  local box="$TEST_DIR/handshake-box"
+  mkdir -p "$box/bin" "$box/session"
+  printf '%s\n' '#!/bin/sh' 'cat "$WG_ANSWER"' > "$box/bin/wg"
+  chmod 755 "$box/bin/wg"
+  printf '%s\n' 'echo down > "$(dirname "$0")/taken-down"' > "$box/session/disconnect.sh"
+  {
+    printf '%s\n' "session_dir='$box/session'" "interface='$test_interface'"
+    awk '/^# Verify function for handshake phase/ { on = 1 } /^echo "==> Phase: dns/ { on = 0 } on' "$script"
+    printf '%s\n' 'echo reached-the-end'
+  } > "$box/phase.sh"
+
+  printf 'peerkey\t1764690000\n' > "$box/answer"
+  local out="" status=0
+  out=$(PATH="$box/bin:$PATH" WG_ANSWER="$box/answer" sh "$box/phase.sh" 2>&1) || status=$?
+  if [ "$status" -eq 0 ] && printf '%s\n' "$out" | grep -q "reached-the-end" && [ ! -e "$box/session/taken-down" ]; then
+    pass "a peer with a handshake time: the phase passes and the script goes on"
+  else
+    fail "handshake seen (status $status): $out"
+  fi
+
+  printf 'peerkey\t0\n' > "$box/answer"
+  status=0
+  out=$(PATH="$box/bin:$PATH" WG_ANSWER="$box/answer" sh "$box/phase.sh" 2>&1) || status=$?
+  if [ "$status" -ne 0 ] && ! printf '%s\n' "$out" | grep -q "reached-the-end" \
+     && printf '%s\n' "$out" | grep -q "no handshake on $test_interface" && [ -e "$box/session/taken-down" ]; then
+    pass "no handshake within the timeout: disconnect.sh is run and the script ends with an error"
+  else
+    fail "no handshake (status $status): $out"
+  fi
+
+  run_vpn_switch unsetenv VPN_SWITCH_PHASES_CONNECT >/dev/null 2>&1
+  run_vpn_switch unsetenv VPN_SWITCH_HANDSHAKE_TIMEOUT >/dev/null 2>&1
+}
+
+# TEST 53b: wireguard patch - IPv6 elements of Address and DNS
+test_wireguard_patch_ipv6() {
+  test_header "wireguard patch - IPv6 elements kept or stripped as the variable says" "test_wireguard_patch_ipv6"
+  test_setup
+  override_for_command_inspection "wireguard_patch1"
+  set_function_interpreter "wireguard_import1" "sh"
+
+  local test_config="/tmp/wg-TEST-IPV6-1.conf" test_config2="/tmp/wg-TEST-IPV6-2.conf"
+  rm -f "$test_config" "$test_config2"
+  cat > "$test_config" <<'CONF'
+[Interface]
+PrivateKey = test123
+Address = 10.2.0.2/32, 2a07:b944::2:2/128
+DNS = 10.2.0.1, 2a07:b944::2:1
+
+[Peer]
+PublicKey = server123
+AllowedIPs = 0.0.0.0/0, ::/0
+Endpoint = 1.2.3.4:51820
+CONF
+  cat > "$test_config2" <<'CONF'
+[Interface]
+PrivateKey = test123
+Address = 2a07:b944::2:2/128
+DNS = 2a07:b944::2:1
+
+[Peer]
+PublicKey = server123
+AllowedIPs = ::/0
+Endpoint = 1.2.3.4:51820
+CONF
+  chmod 0400 "$test_config" "$test_config2"
+  run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
+  run_vpn_switch wireguard import "$test_config2" >/dev/null 2>&1
+
+  local output=""
+  output=$(run_vpn_switch wireguard patch wg-TEST-IPV6-1.conf 2>/dev/null)
+  if printf '%s\n' "$output" | grep -qx "Address = 10.2.0.2/32, 2a07:b944::2:2/128" \
+     && printf '%s\n' "$output" | grep -qx "DNS = 10.2.0.1, 2a07:b944::2:1"; then
+    pass "keep (the default) passes the dual-stack lists through"
+  else
+    fail "keep changed the lists: $output"
+  fi
+
+  run_vpn_switch setenv VPN_SWITCH_IPV6_wireguard strip >/dev/null 2>&1
+  output=$(run_vpn_switch wireguard patch wg-TEST-IPV6-1.conf 2>&1)
+  if printf '%s\n' "$output" | grep -qx "Address = 10.2.0.2/32" \
+     && printf '%s\n' "$output" | grep -qx "DNS = 10.2.0.1" \
+     && printf '%s\n' "$output" | grep -qx "AllowedIPs = 0.0.0.0/0, ::/0"; then
+    pass "strip takes the IPv6 elements out of Address and DNS and leaves AllowedIPs"
+  else
+    fail "strip: $output"
+  fi
+  if printf '%s\n' "$output" | grep -q "^# wireguard patch: Address 2a07:b944::2:2/128 taken out" \
+     && printf '%s\n' "$output" | grep -q "^# wireguard patch: DNS 2a07:b944::2:1 taken out"; then
+    pass "strip names every element it took out"
+  else
+    fail "strip is silent: $output"
+  fi
+
+  local status=0
+  output=$(run_vpn_switch wireguard patch wg-TEST-IPV6-2.conf 2>&1) || status=$?
+  if [ "$status" -ne 0 ] && printf '%s\n' "$output" | grep -q "no IPv4 address is left" \
+     && ! printf '%s\n' "$output" | grep -q "^\[Peer\]"; then
+    pass "strip refuses a config whose only address is IPv6"
+  else
+    fail "strip on an IPv6-only config (status $status): $output"
+  fi
+
+  run_vpn_switch setenv VPN_SWITCH_IPV6_wireguard sometimes >/dev/null 2>&1
+  output=$(run_vpn_switch wireguard patch wg-TEST-IPV6-1.conf 2>&1) || true
+  if printf '%s\n' "$output" | grep -q "VPN_SWITCH_IPV6_wireguard is 'sometimes' (keep or strip" \
+     && ! printf '%s\n' "$output" | grep -q "PrivateKey"; then
+    pass "a value that is neither keep nor strip is an error, no config printed"
+  else
+    fail "invalid value: $output"
+  fi
+  run_vpn_switch unsetenv VPN_SWITCH_IPV6_wireguard >/dev/null 2>&1
+
+  rm -f "$test_config" "$test_config2"
+}
+
+# TEST 53c: wireguard patch - command lines of the provider's file
+test_wireguard_patch_hooks() {
+  test_header "wireguard patch - command lines taken out unless the database keeps them" "test_wireguard_patch_hooks"
+  test_setup
+  override_for_command_inspection "wireguard_patch1"
+  set_function_interpreter "wireguard_import1" "sh"
+
+  local test_config="/tmp/wg-TEST-HOOKS-1.conf"
+  rm -f "$test_config"
+  cat > "$test_config" <<'CONF'
+[Interface]
+PrivateKey = test123
+Address = 10.2.0.2/32
+PreUp = /bin/sh -c 'id > /tmp/owned'
+  postup = iptables -A FORWARD -i %i -j ACCEPT
+PostUp = resolvconf -a %i
+PreDown = /usr/bin/true
+PostDown = /usr/bin/true
+
+[Peer]
+PublicKey = server123
+AllowedIPs = 0.0.0.0/0
+Endpoint = 1.2.3.4:51820
+CONF
+  chmod 0400 "$test_config"
+  run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
+
+  local output=""
+  output=$(run_vpn_switch wireguard patch wg-TEST-HOOKS-1.conf 2>/dev/null)
+  if ! printf '%s\n' "$output" | grep -qi "^[[:space:]]*\(pre\|post\)\(up\|down\)" \
+     && printf '%s\n' "$output" | grep -qx "Address = 10.2.0.2/32" \
+     && printf '%s\n' "$output" | grep -qx "Endpoint = 1.2.3.4:51820"; then
+    pass "strip (the default) leaves no PreUp/PostUp/PreDown/PostDown line, whatever its case or indent"
+  else
+    fail "strip left a command line: $output"
+  fi
+  output=$(run_vpn_switch wireguard patch wg-TEST-HOOKS-1.conf 2>&1)
+  if [ "$(printf '%s\n' "$output" | grep -c "^# wireguard patch: .* taken out (VPN_SWITCH_HOOKS_wireguard is strip)")" = 4 ] \
+     && printf '%s\n' "$output" | grep -q "PreUp taken out .*: /bin/sh -c 'id > /tmp/owned'" \
+     && ! printf '%s\n' "$output" | grep -q "resolvconf"; then
+    pass "strip names the four lines it took out; the DNS hook goes silently"
+  else
+    fail "strip notes: $output"
+  fi
+
+  run_vpn_switch setenv VPN_SWITCH_HOOKS_wireguard keep >/dev/null 2>&1
+  output=$(run_vpn_switch wireguard patch wg-TEST-HOOKS-1.conf 2>&1)
+  if printf '%s\n' "$output" | grep -qx "PreUp = /bin/sh -c 'id > /tmp/owned'" \
+     && printf '%s\n' "$output" | grep -q "postup = iptables" \
+     && ! printf '%s\n' "$output" | grep -q "resolvconf" \
+     && ! printf '%s\n' "$output" | grep -q "taken out"; then
+    pass "keep passes the command lines through, the DNS hook still goes"
+  else
+    fail "keep: $output"
+  fi
+
+  run_vpn_switch setenv VPN_SWITCH_HOOKS_wireguard maybe >/dev/null 2>&1
+  output=$(run_vpn_switch wireguard patch wg-TEST-HOOKS-1.conf 2>&1) || true
+  if printf '%s\n' "$output" | grep -q "VPN_SWITCH_HOOKS_wireguard is 'maybe' (keep or strip" \
+     && ! printf '%s\n' "$output" | grep -q "PrivateKey"; then
+    pass "a value that is neither keep nor strip is an error, no config printed"
+  else
+    fail "invalid value: $output"
+  fi
+  run_vpn_switch unsetenv VPN_SWITCH_HOOKS_wireguard >/dev/null 2>&1
+  rm -f "$test_config"
+}
+
 # TEST 54: wireguard info - displays category information
 test_wireguard_info_category() {
   test_header "wireguard info - displays category information" "test_wireguard_info_category"
   test_setup
 
   # Enable execution for wireguard import and add (narrow override)
-  set_function_interpreter "wireguard_add" "sh"
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
   set_function_interpreter "wireguard_import1" "sh"
 
   # Create a test config and category
@@ -4212,7 +4498,7 @@ test_protocol_agnostic_list() {
   test_header "list (protocol-agnostic) - delegates to all protocols" "test_protocol_agnostic_list"
   test_setup
 
-  # Leave VPN_SWITCH_INTERPRETER_wireguard_list as default (cat) - we test output
+  # Leave VPN_SWITCH_INTERPRETER_wireguard_list0 as default (cat) - we test output
 
   # Test protocol-agnostic list (combinator delegates to wireguard list)
   local output=$(run_vpn_switch list 2>&1)
@@ -4491,11 +4777,9 @@ test_interpreter_single_underscore() {
   run_vpn_switch setenv "VPN_SWITCH_TERMINAL_INTERPRETER" "echo TERMINAL_FIRED"
 
   # IMPORTANT: Remove function-specific overrides that would block intrinsic classification
-  # The profile may include VPN_SWITCH_INTERPRETER_wireguard_list (arity-less)
-  # and VPN_SWITCH_INTERPRETER_wireguard_list0 (arity-specific), both of which
-  # have higher priority than TERMINAL_INTERPRETER
-  rm -f "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_wireguard_list" \
-        "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_wireguard_list0"
+  # The profile carries VPN_SWITCH_INTERPRETER_wireguard_list0, which has a
+  # higher priority than TERMINAL_INTERPRETER
+  rm -f "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_wireguard_list0"
   run_vpn_switch unsetintp wireguard_list > /dev/null 2>&1
   run_vpn_switch unsetintp wireguard_list0 > /dev/null 2>&1
 
@@ -4573,7 +4857,7 @@ test_interpreter_resolution_priority() {
   run_vpn_switch setenv "VPN_SWITCH_TERMINAL_INTERPRETER" "echo TERMINAL_DEFAULT"
 
   # Now set function-specific override (should take priority)
-  set_function_interpreter "wireguard_list" "echo FUNCTION_SPECIFIC_OVERRIDE"
+  set_function_interpreter "wireguard_list0" "echo FUNCTION_SPECIFIC_OVERRIDE"
 
   # Call wireguard list (single underscore = terminal function)
   local output=$(run_vpn_switch wireguard list 2>&1)
@@ -4736,7 +5020,7 @@ EOF
   run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
 
   # Override interpreter to prevent actual connection
-  override_for_command_inspection "wireguard_connect"
+  override_for_command_inspection "wireguard_connect1"
 
   # Start session (creates .session/<PID>)
   local start_output
@@ -4799,7 +5083,7 @@ EOF
   run_vpn_switch openvpn import "$test_config" >/dev/null 2>&1
 
   # Override interpreter to prevent actual connection
-  override_for_command_inspection "openvpn_connect"
+  override_for_command_inspection "openvpn_connect1"
 
   # Start session (creates .session/<PID>)
   local start_output
@@ -4861,7 +5145,7 @@ EOF
   run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
 
   # Override interpreter to prevent actual connection
-  override_for_command_inspection "wireguard_connect"
+  override_for_command_inspection "wireguard_connect1"
 
   # Start session and save as default
   local start_output
@@ -4881,11 +5165,11 @@ EOF
   rm -f "$TEST_DIR/session/default"
   ln -s "../invalid/config.conf" "$TEST_DIR/session/default"
 
-  # Test: should error with helpful message
-  local output
-  output=$(run_vpn_switch start 2>&1)
+  # Test: should error with helpful message and a nonzero exit code
+  local output="" rc=0
+  output=$(run_vpn_switch start 2>&1) || rc=$?
 
-  if printf '%s\n' "$output" | grep -qE "Error|not found|invalid"; then
+  if printf '%s\n' "$output" | grep -qE "Error|not found|invalid" && [ "$rc" -ne 0 ]; then
     pass "Error detected for invalid default session target"
   else
     fail "Did not detect invalid default session target"
@@ -5307,6 +5591,20 @@ test_openvpn_list() {
   else
     fail "Missing group link in arity-1 list"
   fi
+
+  local rc=0 grp_out=""
+  grp_out=$(run_vpn_switch openvpn list work 2>&1) || rc=$?
+  if [ "$rc" -eq 0 ] && printf '%s\n' "$grp_out" | grep -q '^Group: work$'; then
+    pass "openvpn list <group> shows the group, the comment prefix taken off"
+  else
+    fail "openvpn list work: rc=$rc $(printf '%s\n' "$grp_out" | head -3 | tr '\n' '|')"
+  fi
+  rc=0; grp_out=$(run_vpn_switch openvpn list nosuch 2>&1) || rc=$?
+  if [ "$rc" -eq 1 ] && printf '%s\n' "$grp_out" | grep -q '^# Error: Group not found: nosuch$' && ! printf '%s\n' "$grp_out" | grep -qE '^intf|^it 1'; then
+    pass "openvpn list <unknown> is one whole error line, exit 1"
+  else
+    fail "openvpn list nosuch: rc=$rc $(printf '%s\n' "$grp_out" | head -3 | tr '\n' '|')"
+  fi
 }
 
 test_openvpn_add_group() {
@@ -5315,7 +5613,9 @@ test_openvpn_add_group() {
   test_setup
 
   # Enable execution
-  set_function_interpreter "openvpn_add" "sh"
+  set_function_interpreter "openvpn_add1" "sh"
+  set_function_interpreter "openvpn_add2" "sh"
+  set_function_interpreter "openvpn_add3" "sh"
 
   # Run command
   run_vpn_switch openvpn add work >/dev/null 2>&1
@@ -5346,7 +5646,9 @@ test_openvpn_add_to_group_arity2() {
   touch "$TEST_DIR/openvpn/us-server.ovpn"
 
   # Enable execution
-  set_function_interpreter "openvpn_add" "sh"
+  set_function_interpreter "openvpn_add1" "sh"
+  set_function_interpreter "openvpn_add2" "sh"
+  set_function_interpreter "openvpn_add3" "sh"
 
   # Run command (arity-2: link name = config name minus extension)
   run_vpn_switch openvpn add work us-server.ovpn >/dev/null 2>&1
@@ -5375,7 +5677,9 @@ test_openvpn_add_to_group_arity3() {
   mkdir -p "$TEST_DIR/openvpn/work"
   touch "$TEST_DIR/openvpn/us-server.ovpn"
 
-  set_function_interpreter "openvpn_add" "sh"
+  set_function_interpreter "openvpn_add1" "sh"
+  set_function_interpreter "openvpn_add2" "sh"
+  set_function_interpreter "openvpn_add3" "sh"
 
   # Run with custom alias
   run_vpn_switch openvpn add work us-server.ovpn office >/dev/null 2>&1
@@ -5461,14 +5765,14 @@ test_openvpn_validate() {
   mkdir -p "$TEST_DIR/openvpn/work"
   ln -s "../nonexistent.ovpn" "$TEST_DIR/openvpn/work/broken"
 
-  # Run validate
-  local output=$(run_vpn_switch openvpn validate 2>/dev/null)
+  # Run validate: a broken link is reported and the command fails
+  local output="" rc=0
+  output=$(run_vpn_switch openvpn validate 2>/dev/null) || rc=$?
 
-  # Check for broken link detection
-  if printf '%s\n' "$output" | grep -q "Broken symlink.*work/broken"; then
-    pass "Broken symlink detected"
+  if printf '%s\n' "$output" | grep -q "Broken symlink.*work/broken" && [ "$rc" -ne 0 ]; then
+    pass "Broken symlink detected, exit code nonzero"
   else
-    fail "Broken symlink not detected"
+    fail "Broken symlink not detected or exit 0 (rc=$rc)"
   fi
 
   # Remove broken link and create valid setup
@@ -5478,7 +5782,7 @@ client
 remote test.example.com 1194
 EOF
   chmod 0400 "$TEST_DIR/openvpn/server.ovpn"
-  run_vpn_switch openvpn add work link server.ovpn >/dev/null 2>&1
+  run_vpn_switch openvpn add work server.ovpn link >/dev/null 2>&1
 
   output=$(run_vpn_switch openvpn validate 2>/dev/null)
 
@@ -5576,7 +5880,7 @@ test_openvpn_dump() {
 test_openvpn_patch_valid() {
   test_header "openvpn patch - displays patched configuration" "test_openvpn_patch_valid"
   test_setup
-  override_for_command_inspection "openvpn_patch"
+  override_for_command_inspection "openvpn_patch1"
 
   # Enable execution for openvpn import (narrow override)
   set_function_interpreter "openvpn_import1" "sh"
@@ -5660,7 +5964,7 @@ CONF
 test_openvpn_patch_nonexistent() {
   test_header "openvpn patch - handles nonexistent config" "test_openvpn_patch_nonexistent"
   test_setup
-  override_for_command_inspection "openvpn_patch"
+  override_for_command_inspection "openvpn_patch1"
 
   # Run patch with nonexistent config
   local output=$(run_vpn_switch openvpn patch nonexistent.ovpn 2>&1 || true)
@@ -5677,7 +5981,7 @@ test_openvpn_patch_nonexistent() {
 test_openvpn_patch_absolute() {
   test_header "openvpn patch - handles absolute path" "test_openvpn_patch_absolute"
   test_setup
-  override_for_command_inspection "openvpn_patch"
+  override_for_command_inspection "openvpn_patch1"
 
   # Create config with absolute path
   local test_config="/tmp/us-absolute.ovpn"
@@ -5703,10 +6007,104 @@ CONF
 }
 
 # TEST: openvpn patch - patches bare auth-user-pass with credentials
+test_openvpn_patch_hooks() {
+  test_header "openvpn patch - command directives taken out unless the database keeps them" "test_openvpn_patch_hooks"
+  test_setup
+  override_for_command_inspection "openvpn_patch1"
+  set_function_interpreter "openvpn_import1" "sh"
+
+  local test_config="/tmp/us-hooks-1.ovpn"
+  rm -f "$test_config"
+  cat > "$test_config" <<'CONF'
+client
+dev tun
+remote vpn.example.com 1194
+auth-user-pass
+up /etc/openvpn/update-resolv-conf
+down /usr/local/bin/mine
+  --route-up "/bin/sh -c 'id > /tmp/owned'"
+script-security 2
+plugin /usr/local/lib/x.so
+tls-verify /usr/local/bin/verify
+dns-updown /tmp/updown
+<ca>
+MIIBinsidetheblock
+</ca>
+CONF
+  chmod 0400 "$test_config"
+  run_vpn_switch openvpn import "$test_config" >/dev/null 2>&1
+
+  local output=""
+  output=$(run_vpn_switch openvpn patch us-hooks-1.ovpn 2>&1 | grep -v '^# openvpn patch:')
+  if ! printf '%s\n' "$output" | grep -q "^[[:space:]]*\(--\)\{0,1\}\(up\|down\|route-up\|script-security\|plugin\|tls-verify\|dns-updown\)[[:space:]]" \
+     && printf '%s\n' "$output" | grep -qx "remote vpn.example.com 1194" \
+     && printf '%s\n' "$output" | grep -qx "MIIBinsidetheblock" \
+     && printf '%s\n' "$output" | grep -qx "writepid SESSION_DIR/pid" \
+     && printf '%s\n' "$output" | grep -qx "daemon"; then
+    pass "strip (the default) leaves no command directive; an inline block passes unread"
+  else
+    fail "strip left a command directive: $output"
+  fi
+  output=$(run_vpn_switch openvpn patch us-hooks-1.ovpn 2>&1)
+  if [ "$(printf '%s\n' "$output" | grep -c "^# openvpn patch: .* taken out (VPN_SWITCH_HOOKS_openvpn is strip)")" = 5 ] \
+     && printf '%s\n' "$output" | grep -q "route-up taken out .*: \"/bin/sh -c 'id > /tmp/owned'\"" \
+     && printf '%s\n' "$output" | grep -q "^# openvpn patch: down taken out (up and down belong to the phases): /usr/local/bin/mine" \
+     && ! printf '%s\n' "$output" | grep -q "update-resolv-conf"; then
+    pass "strip names the five lines it took out and the down script; the resolv script goes silently"
+  else
+    fail "strip notes: $output"
+  fi
+
+  run_vpn_switch setenv VPN_SWITCH_HOOKS_openvpn keep >/dev/null 2>&1
+  output=$(run_vpn_switch openvpn patch us-hooks-1.ovpn 2>&1)
+  if printf '%s\n' "$output" | grep -qx "script-security 2" \
+     && printf '%s\n' "$output" | grep -q "route-up \"/bin/sh" \
+     && printf '%s\n' "$output" | grep -qx "dns-updown /tmp/updown" \
+     && ! printf '%s\n' "$output" | grep -q "^up \|^down " \
+     && ! printf '%s\n' "$output" | grep -q "is strip"; then
+    pass "keep passes the command directives through, up and down still go"
+  else
+    fail "keep: $output"
+  fi
+
+  run_vpn_switch setenv VPN_SWITCH_DNS_UPDOWN_openvpn disable >/dev/null 2>&1
+  run_vpn_switch unsetenv VPN_SWITCH_HOOKS_openvpn >/dev/null 2>&1
+  output=$(run_vpn_switch openvpn patch us-hooks-1.ovpn 2>&1)
+  if printf '%s\n' "$output" | grep -qx "dns-updown disable" \
+     && ! printf '%s\n' "$output" | grep -q "dns-updown taken out"; then
+    pass "VPN_SWITCH_DNS_UPDOWN_openvpn decides the dns-updown line under strip"
+  else
+    fail "dns-updown under strip: $output"
+  fi
+  run_vpn_switch unsetenv VPN_SWITCH_DNS_UPDOWN_openvpn >/dev/null 2>&1
+
+  override_for_command_inspection "openvpn_patch2"
+  run_vpn_switch setenv VPN_SWITCH_CREDENTIALS_openvpn "/path/to/credentials.txt" >/dev/null 2>&1
+  output=$(run_vpn_switch openvpn patch 4711 "$test_config" 2>&1)
+  if printf '%s\n' "$output" | grep -q "awk .* -v credentials=\"/path/to/credentials.txt\" .* -v hooks=\"strip\" -f \".*/awk/openvpn-patch.awk\" \"$test_config\" > \".*/.session/4711/.*\\.ovpn\" || exit 1" \
+     && ! printf '%s\n' "$output" | grep -q "sed"; then
+    pass "the session patch is the same program, with the credentials file and the choice"
+  else
+    fail "session patch: $output"
+  fi
+  run_vpn_switch unsetenv VPN_SWITCH_CREDENTIALS_openvpn >/dev/null 2>&1
+
+  run_vpn_switch setenv VPN_SWITCH_HOOKS_openvpn maybe >/dev/null 2>&1
+  output=$(run_vpn_switch openvpn patch us-hooks-1.ovpn 2>&1) || true
+  if printf '%s\n' "$output" | grep -q "VPN_SWITCH_HOOKS_openvpn is 'maybe' (keep or strip" \
+     && ! printf '%s\n' "$output" | grep -q "remote vpn.example.com"; then
+    pass "a value that is neither keep nor strip is an error, no config printed"
+  else
+    fail "invalid value: $output"
+  fi
+  run_vpn_switch unsetenv VPN_SWITCH_HOOKS_openvpn >/dev/null 2>&1
+  rm -f "$test_config"
+}
+
 test_openvpn_patch_credentials_bare() {
   test_header "openvpn patch - patches bare auth-user-pass with credentials" "test_openvpn_patch_credentials_bare"
   test_setup
-  override_for_command_inspection "openvpn_patch"
+  override_for_command_inspection "openvpn_patch1"
 
   # Enable execution for openvpn import
   set_function_interpreter "openvpn_import1" "sh"
@@ -5753,7 +6151,7 @@ CONF
 test_openvpn_patch_credentials_existing() {
   test_header "openvpn patch - preserves existing auth-user-pass path" "test_openvpn_patch_credentials_existing"
   test_setup
-  override_for_command_inspection "openvpn_patch"
+  override_for_command_inspection "openvpn_patch1"
 
   # Enable execution for openvpn import
   set_function_interpreter "openvpn_import1" "sh"
@@ -5789,7 +6187,7 @@ CONF
 test_openvpn_patch_credentials_missing() {
   test_header "openvpn patch - handles config without auth-user-pass" "test_openvpn_patch_credentials_missing"
   test_setup
-  override_for_command_inspection "openvpn_patch"
+  override_for_command_inspection "openvpn_patch1"
 
   # Enable execution for openvpn import
   set_function_interpreter "openvpn_import1" "sh"
@@ -5833,7 +6231,9 @@ test_openvpn_start_basic() {
   local test_interface="tun_test${test_id}"
 
   # Enable execution for openvpn add and import (narrow overrides)
-  set_function_interpreter "openvpn_add" "sh"
+  set_function_interpreter "openvpn_add1" "sh"
+  set_function_interpreter "openvpn_add2" "sh"
+  set_function_interpreter "openvpn_add3" "sh"
   set_function_interpreter "openvpn_import1" "sh"
 
   # Create work category
@@ -6048,7 +6448,9 @@ test_openvpn_clean() {
   override_for_command_inspection "openvpn_clean"
 
   # Enable execution for openvpn add (to create symlinks)
-  set_function_interpreter "openvpn_add" "sh"
+  set_function_interpreter "openvpn_add1" "sh"
+  set_function_interpreter "openvpn_add2" "sh"
+  set_function_interpreter "openvpn_add3" "sh"
 
   # Create a category with a broken symlink
   run_vpn_switch openvpn add broken >/dev/null 2>&1
@@ -6196,17 +6598,19 @@ test_getenv_fallback_chain() {
     fail "Missing .env/default fallback"
   fi
 
-  # Test 3: Variable in template only
-  # VPN_SWITCH_TEMPLATE_DIR is set by bootstrap (points to template/)
-  local template_dir="${VPN_SWITCH_TEMPLATE_DIR:-$(dirname "$0")/template}"
-  echo "template_value" > "$template_dir/environment/TEST_VAR_TEMPLATE"
-  output=$(run_vpn_switch getenv TEST_VAR_TEMPLATE 2>&1)
-  if printf '%s\n' "$output" | grep -q "Source.*template/environment.*template"; then
-    pass "Falls back to template/environment"
+  # Test 3: a variable the profile leaves out lies in the template only --
+  # no run reads it, and the source line must say so (getintp is getenv)
+  run_vpn_switch unsetenv VPN_SWITCH_PF_CONF > /dev/null 2>&1 || true
+  if [ -e "$TEST_DIR/.env/default/VPN_SWITCH_PF_CONF" ]; then
+    pass "profile $TEST_PROFILE carries every template variable -- no template-only case here"
   else
-    fail "Missing template/environment fallback"
+    output=$(run_vpn_switch getenv VPN_SWITCH_PF_CONF 2>&1)
+    if printf '%s\n' "$output" | grep -q "Source: template/environment/VPN_SWITCH_PF_CONF (template only: not in this database, no run reads it -- setenv VPN_SWITCH_PF_CONF <value> puts it in force)"; then
+      pass "a variable in the template only is named as not in force"
+    else
+      fail "template-only source line: $output"
+    fi
   fi
-  rm -f "$template_dir/environment/TEST_VAR_TEMPLATE"
 }
 
 test_unsetenv_existing() {
@@ -6263,7 +6667,7 @@ test_dumpenv_prologue() {
   run_vpn_switch setenv VPN_SWITCH_DISPLAY_ANSI "1" > /dev/null 2>&1
 
   # Epilogue-only variables (function-specific interpreters)
-  run_vpn_switch setenv VPN_SWITCH_INTERPRETER_wireguard_list "cat" > /dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_INTERPRETER_wireguard_list0 "cat" > /dev/null 2>&1
   run_vpn_switch setenv VPN_SWITCH_INTERPRETER_wireguard_import1 "cat" > /dev/null 2>&1
 
   # Run dumpenv prologue
@@ -6284,10 +6688,10 @@ test_dumpenv_prologue() {
   fi
 
   # Should NOT include function-specific interpreters (epilogue-only)
-  if printf '%s\n' "$output" | grep -q "setenv VPN_SWITCH_INTERPRETER_wireguard_list"; then
+  if printf '%s\n' "$output" | grep -q "setenv VPN_SWITCH_INTERPRETER_wireguard_list0"; then
     fail "Prologue incorrectly includes function-specific interpreter"
   else
-    pass "Prologue excludes VPN_SWITCH_INTERPRETER_wireguard_list (epilogue-only)"
+    pass "Prologue excludes VPN_SWITCH_INTERPRETER_wireguard_list0 (epilogue-only)"
   fi
 
   if printf '%s\n' "$output" | grep -q "setenv VPN_SWITCH_INTERPRETER_wireguard_import1"; then
@@ -6305,7 +6709,7 @@ test_dumpenv_epilogue() {
   # Set up test environment variables (same as prologue test)
   run_vpn_switch setenv VPN_SWITCH_TERMINAL_INTERPRETER "cat" > /dev/null 2>&1
   run_vpn_switch setenv VPN_SWITCH_DISPLAY_ANSI "1" > /dev/null 2>&1
-  run_vpn_switch setenv VPN_SWITCH_INTERPRETER_wireguard_list "cat" > /dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_INTERPRETER_wireguard_list0 "cat" > /dev/null 2>&1
   run_vpn_switch setenv VPN_SWITCH_INTERPRETER_wireguard_import1 "cat" > /dev/null 2>&1
 
   # Run dumpenv epilogue
@@ -6325,10 +6729,10 @@ test_dumpenv_epilogue() {
   fi
 
   # Epilogue SHOULD include function-specific interpreters (complete set)
-  if printf '%s\n' "$output" | grep -q "setenv VPN_SWITCH_INTERPRETER_wireguard_list"; then
-    pass "Epilogue includes VPN_SWITCH_INTERPRETER_wireguard_list"
+  if printf '%s\n' "$output" | grep -q "setenv VPN_SWITCH_INTERPRETER_wireguard_list0"; then
+    pass "Epilogue includes VPN_SWITCH_INTERPRETER_wireguard_list0"
   else
-    fail "Epilogue missing VPN_SWITCH_INTERPRETER_wireguard_list"
+    fail "Epilogue missing VPN_SWITCH_INTERPRETER_wireguard_list0"
   fi
 
   if printf '%s\n' "$output" | grep -q "setenv VPN_SWITCH_INTERPRETER_wireguard_import1"; then
@@ -7396,6 +7800,67 @@ test_environment_scan_ignores_stray_files() {
   fi
 }
 
+test_batch_stdin() {
+  test_header "batch without a file: the lines of stdin are the batch"
+  test_setup
+  local out rc
+  out=$(printf '%s\n' '"$VPN_SWITCH_CONTEXT_SCRIPT" setenv VPN_SWITCH_RETENTION_DAYS_LOG 11' '# between' '"$VPN_SWITCH_CONTEXT_SCRIPT" setenv VPN_SWITCH_RETENTION_DAYS_TRACE 12' | VPN_SWITCH_BASE="$TEST_DIR" "$TEST_SCRIPT" batch 2>&1) && rc=0 || rc=$?
+  if [ "$rc" = 0 ] && run_vpn_switch getenv VPN_SWITCH_RETENTION_DAYS_LOG | grep -qx 11 && run_vpn_switch getenv VPN_SWITCH_RETENTION_DAYS_TRACE | grep -qx 12 && printf '%s\n' "$out" | grep -qx '# between'; then
+    pass "every line of stdin ran, a comment passed through, exit 0"
+  else
+    fail "batch from stdin (rc=$rc): $out"
+  fi
+  out=$(VPN_SWITCH_BASE="$TEST_DIR" "$TEST_SCRIPT" batch < /dev/null 2>&1) && rc=0 || rc=$?
+  if [ "$rc" = 0 ] && [ -z "$out" ]; then
+    pass "an empty stdin is an empty batch: nothing, exit 0"
+  else
+    fail "empty stdin (rc=$rc): $out"
+  fi
+  out=$(printf '%s\n' '"$VPN_SWITCH_CONTEXT_SCRIPT" setenv "no name" x' '"$VPN_SWITCH_CONTEXT_SCRIPT" setenv VPN_SWITCH_RETENTION_DAYS_LOG 13' | VPN_SWITCH_BASE="$TEST_DIR" "$TEST_SCRIPT" batch 2>&1) && rc=0 || rc=$?
+  if [ "$rc" != 0 ] && run_vpn_switch getenv VPN_SWITCH_RETENTION_DAYS_LOG | grep -qx 11; then
+    pass "a failing line stops the batch from stdin, the exit says so"
+  else
+    fail "failing line (rc=$rc): $out"
+  fi
+  out=$(printf '%s\n' '"$VPN_SWITCH_CONTEXT_SCRIPT" setenv VPN_SWITCH_RETENTION_DAYS_LOG 14' | run_vpn_switch getenv VPN_SWITCH_RETENTION_DAYS_LOG)
+  if printf '%s\n' "$out" | grep -qx 11; then
+    pass "a command that takes no input leaves stdin alone"
+  else
+    fail "stdin reached a command that takes none: $out"
+  fi
+}
+
+test_log_directory_unwritable_said() {
+  test_header "the day's log directory: the pair of a call is made there; a directory the caller cannot write is said once, the command runs" "test_log_directory_unwritable_said"
+  test_setup
+  local day out rc
+  day="$TEST_DIR/.log/$(date +%Y-%m-%d)"
+  run_vpn_switch version > /dev/null 2>&1
+  if ls "$day" | grep -q '__version0\.log$' && ls "$day" | grep -q '__version0\.trace$'; then
+    pass "a call leaves its log and its trace in the day's directory"
+  else
+    fail "no pair of version in $day: $(ls "$day" 2>&1 | tail -3 | tr '\n' ' ')"
+  fi
+  if [ "$(id -u)" = 0 ]; then
+    pass "root writes every directory -- the refusal is not checked"
+    return 0
+  fi
+  chmod 555 "$day"
+  out=$(run_vpn_switch validate 2>&1) && rc=0 || rc=$?
+  chmod 755 "$day"
+  if [ "$(printf '%s\n' "$out" | grep -c "^# Warning: $day is not writable for ")" = 1 ]; then
+    pass "a batch says once that the directory is not writable"
+  else
+    fail "warning lines: $(printf '%s\n' "$out" | grep -c 'not writable') (rc=$rc)"
+  fi
+  out=$(chmod 555 "$day"; run_vpn_switch version 2>&1; echo "rc=$?"; chmod 755 "$day")
+  if printf '%s\n' "$out" | grep -q '^source: ' && printf '%s\n' "$out" | grep -qx 'rc=0'; then
+    pass "the command itself runs and answers"
+  else
+    fail "version under an unwritable directory: $out"
+  fi
+}
+
 test_batch_ring() {
   test_header "batch ring: the lines of a batch combinator live in the 64 slots, whoever owned the slot before"
   test_setup
@@ -7497,6 +7962,12 @@ EOF
   else
     fail "walkthrough: rc=$rc $(printf '%s\n' "$out" | head -4 | tr '\n' '|')"
   fi
+  out=$(env -u VPN_SWITCH_INCLUDES VPN_SWITCH_LIBDIR="$(dirname "$TEST_SCRIPT")" VPN_SWITCH_BASE="$TEST_DIR" sh -c '. "$VPN_SWITCH_LIBDIR/vpn-switch.sh"; for m in $FUNCTION_MODULES; do type "${m%%:*}" > /dev/null 2>&1 || printf "%s " "${m%%:*}"; done' unit-bin 2>&1)
+  if [ -z "$out" ]; then
+    pass "sourced without an environment, the engine loads every module the metadata names (the list comes from the template)"
+  else
+    fail "functions missing in a start without an environment: $(printf '%s' "$out" | cut -c1-300)"
+  fi
 }
 
 test_version_sync_outputs_copy_and_perms() {
@@ -7572,7 +8043,7 @@ test_version_command_unstamped() {
 # suite process (sequential inside), MAXPROCS at a time via xargs -P; then
 # replay the outputs in list order and print an aggregated summary.
 parallel_main() {
-  local outdir rc=0 t
+  local outdir rc=0 t aborted=""
   outdir=$(mktemp -d "${TMPDIR:-/tmp}/vsw-par.XXXXXX") || exit 1
   echo "vpn-switch Unit Test Suite (parallel, -P $MAXPROCS)"
   echo ""
@@ -7591,6 +8062,7 @@ parallel_main() {
   for t in $tests; do
     cat "$outdir/$t.out" 2>/dev/null
     [ "$(cat "$outdir/$t.rc" 2>/dev/null)" = "0" ] || rc=1
+    grep -q 'Failed Assertions:' "$outdir/$t.out" 2>/dev/null || aborted="$aborted $t"
   done
   echo ""
   echo "========================================"
@@ -7619,6 +8091,7 @@ parallel_main() {
   else
     echo ""
     echo "SOME TESTS FAILED"
+    [ -z "$aborted" ] || echo "Ended without a summary (aborted):$aborted"
     echo "Per-test outputs preserved in: $outdir"
   fi
   return $rc
@@ -7683,6 +8156,7 @@ main() {
 
   # Layer 2: VPN connection operations
   should_run_test test_wireguard_start_basic
+  should_run_test test_wireguard_start_handshake
   should_run_test test_wireguard_connect_resume
   should_run_test test_wireguard_stop_basic
 
@@ -7757,6 +8231,8 @@ main() {
   should_run_test test_wireguard_patch_nonexistent
   should_run_test test_wireguard_patch_absolute
   should_run_test test_wireguard_patch_keepalive
+  should_run_test test_wireguard_patch_ipv6
+  should_run_test test_wireguard_patch_hooks
 
   # Config management: info operations
   should_run_test test_wireguard_info_category
@@ -7784,6 +8260,7 @@ main() {
   should_run_test test_openvpn_patch_valid
   should_run_test test_openvpn_patch_nonexistent
   should_run_test test_openvpn_patch_absolute
+  should_run_test test_openvpn_patch_hooks
   should_run_test test_openvpn_patch_credentials_bare
   should_run_test test_openvpn_patch_credentials_existing
   should_run_test test_openvpn_patch_credentials_missing
@@ -7882,7 +8359,9 @@ main() {
   should_run_test test_version_command_unstamped
   should_run_test test_environment_scan_ignores_stray_files
   should_run_test test_batch_pin_governs_next_line
+  should_run_test test_log_directory_unwritable_said
   should_run_test test_batch_ring
+  should_run_test test_batch_stdin
   should_run_test test_binary_runs_in_one_process
 
   # Print summary

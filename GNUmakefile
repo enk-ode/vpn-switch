@@ -108,6 +108,10 @@ INSTALL     := install
 # 'include' (not '-include'): if the .mk is missing, the build fails loudly
 # with a clear path to the missing file. To port to a new OS, drop in a new
 # .mk and the rest of the Makefile keeps working unchanged.
+# The goal of a bare 'gmake' is named here: the include below brings targets
+# of its own, and without this line the first of them would be the goal.
+.DEFAULT_GOAL := help
+
 include template/platform/$(PLATFORM).mk
 
 #-----------------------------------------------------------------------------

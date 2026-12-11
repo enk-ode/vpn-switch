@@ -1,0 +1,23 @@
+keep
+# VPN_SWITCH_IPV6_wireguard - the IPv6 elements of a WireGuard config
+#
+# What the patch does with the IPv6 elements of the lists Address and DNS
+# when a session is started (and in the output of 'wireguard patch'):
+#
+#   keep   the lists pass through as the provider wrote them
+#   strip  every IPv6 element is taken out and named on stderr; a DNS line
+#          left empty goes, an Address line left empty is an error
+#
+# Default: keep (the provider's file as it is)
+#
+# Rationale: providers ship dual-stack files (Address = 10.2.0.2/32,
+# 2a07:b944::2:2/128). On a host without IPv6 the interface cannot take the
+# IPv6 address and the tunnel does not come up. The imported file stays the
+# provider's; the session copy is what is patched, so the same file serves a
+# host with IPv6 and one without, and the choice can change without a new
+# import.
+#
+# Behavior:
+#   - AllowedIPs is never changed: '::/0' there keeps routing IPv6 into the
+#     tunnel
+#   - Any other value is an error at 'start' and at 'wireguard patch'
