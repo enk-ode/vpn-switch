@@ -532,9 +532,9 @@ vpn-switch inspect            -&gt;  all &lt;object&gt; inspect (batch)
   <dt id="unsetenv"><a class="permalink" href="#unsetenv"><b>unsetenv
     &lt;VAR&gt;</b></a></dt>
   <dd>Remove a variable from .env/local/</dd>
-  <dt id="printenv"><a class="permalink" href="#printenv"><b>printenv
-    [&lt;VAR&gt;]</b></a></dt>
-  <dd>Show all effective environment variables, or just one</dd>
+  <dt id="printenv"><a class="permalink" href="#printenv"><b>printenv</b></a></dt>
+  <dd>Show all effective environment variables, sorted; one variable with its
+      source is `getenv &lt;VAR&gt;'</dd>
   <dt id="helpenv"><a class="permalink" href="#helpenv"><b>helpenv [&lt;name&gt;
     [&lt;location&gt;]]</b></a></dt>
   <dd>Show env-var documentation (value + docs); with no argument, list all</dd>
@@ -567,8 +567,6 @@ vpn-switch inspect            -&gt;  all &lt;object&gt; inspect (batch)
 <h3 class="Ss" id="Diagnostics"><a class="permalink" href="#Diagnostics">Diagnostics</a></h3>
 <p class="Pp">Inspect current state and check health.</p>
 <dl class="Bl-tag">
-  <dt id="status"><a class="permalink" href="#status"><b>status</b></a></dt>
-  <dd>Show a brief status of the active VPN and its interfaces</dd>
   <dt id="inspect"><a class="permalink" href="#inspect"><b>inspect</b></a></dt>
   <dd>Full descriptive state dump (sessions, configs, phases, system)</dd>
   <dt id="openpgp~5"><a class="permalink" href="#openpgp~5"><b>openpgp
@@ -576,6 +574,10 @@ vpn-switch inspect            -&gt;  all &lt;object&gt; inspect (batch)
   <dd>Act terminal: the runtime check of the GnuPG attest toolchain. No card
       requirement here: gpg is card-agnostic (a keyring stub routes to the card
       transparently), and a pure-keyring key needs no card at all</dd>
+  <dt id="status"><a class="permalink" href="#status"><b>status</b></a></dt>
+  <dd>Show a brief status of the active VPN and its interfaces; the line Session
+      names the session that owns the interface: its PID, its saved names, its
+      config, its start</dd>
   <dt id="logs"><a class="permalink" href="#logs"><b>logs validate</b></a></dt>
   <dd>Check for old log files beyond the retention period</dd>
   <dt id="logs~2"><a class="permalink" href="#logs~2"><b>logs clean</b></a></dt>

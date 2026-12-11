@@ -565,6 +565,8 @@ documentation.
   (`test_sync_batch_combinator_output_shape`)
 - A command documents every `VPN_SWITCH_*` variable its body reads with
   an `@env` line. (`test_help_env_documented`)
+- A command line that shows an optional argument has a function for
+  each form. (`test_help_optional_argument_answers`)
 
 ## 9 Generation time and run time
 

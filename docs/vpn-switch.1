@@ -547,8 +547,9 @@ database\(cqs profile is read by no run, the source line says so
 \f[B]unsetenv <VAR>\f[R]
 Remove a variable from .env/local/
 .TP
-\f[B]printenv [<VAR>]\f[R]
-Show all effective environment variables, or just one
+\f[B]printenv\f[R]
+Show all effective environment variables, sorted; one variable with its
+source is `getenv <VAR>'
 .TP
 \f[B]helpenv [<name> [<location>]]\f[R]
 Show env\-var documentation (value + docs); with no argument, list all
@@ -575,9 +576,6 @@ Show the environment resolution chain (default \-> local \-> cache)
 .SS Diagnostics
 Inspect current state and check health.
 .TP
-\f[B]status\f[R]
-Show a brief status of the active VPN and its interfaces
-.TP
 \f[B]inspect\f[R]
 Full descriptive state dump (sessions, configs, phases, system)
 .TP
@@ -585,6 +583,11 @@ Full descriptive state dump (sessions, configs, phases, system)
 Act terminal: the runtime check of the GnuPG attest toolchain.
 No card requirement here: gpg is card\-agnostic (a keyring stub routes
 to the card transparently), and a pure\-keyring key needs no card at all
+.TP
+\f[B]status\f[R]
+Show a brief status of the active VPN and its interfaces; the line
+Session names the session that owns the interface: its PID, its saved
+names, its config, its start
 .TP
 \f[B]logs validate\f[R]
 Check for old log files beyond the retention period

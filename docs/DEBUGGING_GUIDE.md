@@ -25,7 +25,7 @@ Shows the effective environment for a database.
 vpn-switch printenv
 
 # A specific variable (with its source)
-vpn-switch printenv VPN_SWITCH_TERMINAL_INTERPRETER
+vpn-switch getenv VPN_SWITCH_TERMINAL_INTERPRETER
 
 # Compare two databases
 diff <(env VPN_SWITCH_BASE=/data/vpn   vpn-switch printenv) \
@@ -123,7 +123,7 @@ grep -nE '^_+wireguard_add[0-9]' include/wireguard.sh
 ```
 
 If a family command gives mysterious "command not found" errors, check whether a family-level
-interpreter has been set (`printenv VPN_SWITCH_INTERPRETER_wireguard_add`) and switch to
+interpreter has been set (`getintp wireguard_add`) and switch to
 arity-specific overrides.
 
 ### When to use command inspection
@@ -338,7 +338,7 @@ echo '"$VPN_SWITCH_CONTEXT_SCRIPT" wireguard import "config.conf"'
 ### Interpreter misconfiguration
 
 ```bash
-vpn-switch printenv VPN_SWITCH_INTERPRETER_start
+vpn-switch getintp start
 ```
 
 Common cases: a terminal interpreter set to `sh` (executes immediately, no inspection); a
@@ -352,7 +352,7 @@ function-specific override. Fix by unsetting the override or setting the correct
 ```bash
 # Environment
 vpn-switch printenv                                 # all variables
-vpn-switch printenv VAR                              # one variable + source
+vpn-switch getenv VAR                                # one variable + source
 vpn-switch setenv VAR value
 vpn-switch unsetenv VAR
 

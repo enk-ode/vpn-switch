@@ -6,6 +6,11 @@ All notable changes to vpn-switch are documented here. The format is based on
 
 ## [Unreleased] — towards 1.0.0
 
+- `status` names the session that owns the interface: a line `Session:`
+  with its PID, its saved names, its config and its start, as `session
+  list` shows them.
+- `printenv` takes no argument, and its help says so; one variable with
+  its source is `getenv <VAR>`.
 - FreeBSD: the package carries nothing of a machine. The devd rule names no
   interface (`service vpn_switch linkup <interface>`, the service acts only
   for `vpn_switch_ifname`); `gmake install` no longer writes

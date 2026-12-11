@@ -369,8 +369,8 @@ Read and change vpn-switch environment variables.
 **unsetenv \<VAR\>**
 :   Remove a variable from .env/local/
 
-**printenv [\<VAR\>]**
-:   Show all effective environment variables, or just one
+**printenv**
+:   Show all effective environment variables, sorted; one variable with its source is 'getenv \<VAR\>'
 
 **helpenv [\<name\> [\<location\>]]**
 :   Show env-var documentation (value + docs); with no argument, list all
@@ -394,14 +394,14 @@ Read and change vpn-switch environment variables.
 
 Inspect current state and check health.
 
-**status**
-:   Show a brief status of the active VPN and its interfaces
-
 **inspect**
 :   Full descriptive state dump (sessions, configs, phases, system)
 
 **openpgp prerequisites**
 :   Act terminal: the runtime check of the GnuPG attest toolchain. No card requirement here: gpg is card-agnostic (a keyring stub routes to the card transparently), and a pure-keyring key needs no card at all
+
+**status**
+:   Show a brief status of the active VPN and its interfaces; the line Session names the session that owns the interface: its PID, its saved names, its config, its start
 
 **logs validate**
 :   Check for old log files beyond the retention period

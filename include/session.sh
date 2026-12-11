@@ -158,6 +158,87 @@ __session_stop1() {
   echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" session disconnect \"$resolved_pid\""
 }
 
+# session_names - the saved names of a session, joined by commas; '-' when
+# it has none. $1: the session's PID.
+session_names() {
+  local session_proto_dir="$VPN_SWITCH_BASE/session"
+  local link link_name target names=""
+  if [ -d "$session_proto_dir" ]; then
+    for link in "$session_proto_dir"/*; do
+      [ -L "$link" ] || continue
+      link_name=$(basename -- "$link")
+      case "$link_name" in
+        latest|latest-*) continue ;;
+      esac
+      target=$(readlink "$link" 2>>"$LOG_FILE" || echo "")
+      [ "$(basename -- "$target")" = "$1" ] || continue
+      names="${names:+$names,}$link_name"
+    done
+  fi
+  printf '%s\n' "${names:--}"
+}
+
+# session_owner_line - the line of 'status' for the session that owns an
+# interface: PID, saved names, config, start. $1: the interface. Without an
+# owner the line says so.
+session_owner_line() {
+  local link="$VPN_SWITCH_BASE/session/latest-$1"
+  local target pid session_dir original started
+  if [ ! -L "$link" ]; then
+    printf 'Session:   none owns %s\n' "$1"
+    return 0
+  fi
+  target=$(readlink "$link" 2>>"$LOG_FILE" || echo "")
+  pid=$(basename -- "$target")
+  session_dir="$VPN_SWITCH_BASE/.session/$pid"
+  original=$(cat "$session_dir/original" 2>>"$LOG_FILE" || echo "unknown")
+  started=$(cat "$session_dir/started" 2>>"$LOG_FILE" || echo "unknown")
+  printf 'Session:   %s  %s  %s  %s\n' "$pid" "$(session_names "$pid")" "$(basename -- "$original")" "$started"
+}
+
+# status reports only connections owned by THIS database. The
+# session/latest-<iface> ownership symlink is created on connect and removed
+# on disconnect, so it is both DB-scoped (an unrelated wg0/tun0 from another
+# tool or database does not count) and persistent - unlike a wg-quick
+# process, which exits once the kernel interface is up. The generated script
+# confirms that the owned interface exists. Both checks are non-root-readable
+# and avoid busybox-incompatible flags (e.g. pgrep -q). The line Session is
+# read at generation time from the session the symlink points at.
+#@help _status0
+# @command status
+# @summary Show a brief status of the active VPN and its interfaces; the line Session names the session that owns the interface: its PID, its saved names, its config, its start
+# @group   diagnostics
+# @returns VPN status and network interface state
+# @env     VPN_SWITCH_INTERFACE_<proto>  interface name pattern consulted per protocol
+# @example vpn-switch status
+# @see     session list
+#@end
+_status0() {
+  local wireguard_session openvpn_session
+  wireguard_session=$(session_owner_line "$VPN_SWITCH_INTERFACE_wireguard")
+  openvpn_session=$(session_owner_line "$VPN_SWITCH_INTERFACE_openvpn")
+  cat <<EOF
+echo "=== VPN Status ==="
+if [ -L "$VPN_SWITCH_BASE/session/latest-$VPN_SWITCH_INTERFACE_wireguard" ] && $EXAMINE_NETWORK_INTERFACE_EXISTS "$VPN_SWITCH_INTERFACE_wireguard" >/dev/null 2>>"$LOG_FILE"; then
+  echo "WireGuard: Connected ($VPN_SWITCH_INTERFACE_wireguard)"
+  cat <<'STATUS_SESSION_LINE'
+$wireguard_session
+STATUS_SESSION_LINE
+  $EXAMINE_VPN_WIREGUARD_INTERFACE "$VPN_SWITCH_INTERFACE_wireguard" 2>>"$LOG_FILE" || true
+elif [ -L "$VPN_SWITCH_BASE/session/latest-$VPN_SWITCH_INTERFACE_openvpn" ] && $EXAMINE_NETWORK_INTERFACE_EXISTS "$VPN_SWITCH_INTERFACE_openvpn" >/dev/null 2>>"$LOG_FILE"; then
+  echo "OpenVPN: Connected ($VPN_SWITCH_INTERFACE_openvpn)"
+  cat <<'STATUS_SESSION_LINE'
+$openvpn_session
+STATUS_SESSION_LINE
+else
+  echo "Status: Disconnected"
+fi
+echo ""
+echo "=== Network Interfaces ==="
+$EXAMINE_NETWORK_INTERFACES "$VPN_SWITCH_INTERFACE_wireguard" 2>>"$LOG_FILE" || echo "$VPN_SWITCH_INTERFACE_wireguard: not found"
+EOF
+}
+
 #@help _session_list0
 # @command session list
 # @summary Show all active and saved sessions
@@ -221,33 +302,7 @@ _session_list0() {
     local session_started=$(cat "$session_dir/started" 2>>"$LOG_FILE" || echo "unknown")
     local config_basename=$(basename -- "$session_original")
 
-    # Collect session names for this PID (from session/ symlinks)
-    local session_names=""
-    if [ -d "$session_proto_dir" ]; then
-      for link in "$session_proto_dir"/*; do
-        [ ! -L "$link" ] && continue
-        local link_name=$(basename "$link")
-
-        # Skip system-generated links (latest, latest-wg0, etc.)
-        case "$link_name" in
-          latest|latest-*) continue ;;
-        esac
-
-        local target=$(readlink "$link" 2>>"$LOG_FILE" || echo "")
-        local target_pid=$(basename -- "$target" 2>>"$LOG_FILE" || echo "")
-
-        if [ "$target_pid" = "$session_pid" ]; then
-          if [ -z "$session_names" ]; then
-            session_names="$link_name"
-          else
-            session_names="$session_names,$link_name"
-          fi
-        fi
-      done
-    fi
-
-    # If no names, use "-"
-    [ -z "$session_names" ] && session_names="-"
+    local session_names=$(session_names "$session_pid")
 
     local vpn_state="stopped"
     is_session_alive "$session_dir" && vpn_state="active"

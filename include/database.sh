@@ -1016,10 +1016,9 @@ _batch2() {
 
 
 #@help _printenv0
-# @command printenv [<VAR>]
-# @summary Show all effective environment variables, or just one
+# @command printenv
+# @summary Show all effective environment variables, sorted; one variable with its source is 'getenv <VAR>'
 # @group   configuration
-# @param   VAR  restrict output to a single variable
 # @returns the effective environment
 # @example vpn-switch printenv
 # @see     getenv

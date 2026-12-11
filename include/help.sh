@@ -354,39 +354,6 @@ help_render() {
   '
 }
 
-#@help _status0
-# @command status
-# @summary Show a brief status of the active VPN and its interfaces
-# @group   diagnostics
-# @returns VPN status and network interface state
-# @env     VPN_SWITCH_INTERFACE_<proto>  interface name pattern consulted per protocol
-# @example vpn-switch status
-# @see     session list
-#@end
-_status0() {
-  # Use variable substitution in heredoc (no quotes on EOF)
-  cat <<EOF
-echo "=== VPN Status ==="
-# Report only connections owned by THIS database. The session/latest-<iface>
-# ownership symlink is created on connect and removed on disconnect, so it is
-# both DB-scoped (an unrelated wg0/tun0 from another tool or database does not
-# count) and persistent — unlike a wg-quick process, which exits once the kernel
-# interface is up. We confirm the owned interface actually exists. Both checks
-# are non-root-readable and avoid busybox-incompatible flags (e.g. pgrep -q).
-if [ -L "$VPN_SWITCH_BASE/session/latest-$VPN_SWITCH_INTERFACE_wireguard" ] && $EXAMINE_NETWORK_INTERFACE_EXISTS "$VPN_SWITCH_INTERFACE_wireguard" >/dev/null 2>>"$LOG_FILE"; then
-  echo "WireGuard: Connected ($VPN_SWITCH_INTERFACE_wireguard)"
-  $EXAMINE_VPN_WIREGUARD_INTERFACE "$VPN_SWITCH_INTERFACE_wireguard" 2>>"$LOG_FILE" || true
-elif [ -L "$VPN_SWITCH_BASE/session/latest-$VPN_SWITCH_INTERFACE_openvpn" ] && $EXAMINE_NETWORK_INTERFACE_EXISTS "$VPN_SWITCH_INTERFACE_openvpn" >/dev/null 2>>"$LOG_FILE"; then
-  echo "OpenVPN: Connected ($VPN_SWITCH_INTERFACE_openvpn)"
-else
-  echo "Status: Disconnected"
-fi
-echo ""
-echo "=== Network Interfaces ==="
-$EXAMINE_NETWORK_INTERFACES "$VPN_SWITCH_INTERFACE_wireguard" 2>>"$LOG_FILE" || echo "$VPN_SWITCH_INTERFACE_wireguard: not found"
-EOF
-}
-
 #@help _help0
 # @command help [<subcommand>]
 # @summary Show top-level help, or help for a command group or topic
