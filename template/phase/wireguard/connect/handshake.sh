@@ -13,7 +13,7 @@
 #
 # Environment:
 #   VPN_SWITCH_HANDSHAKE_TIMEOUT  seconds to wait for the first handshake
-#   (details: vpn-switch helpenv <VAR>)
+#   (details: vpn-switch help env <VAR>)
 
 # Unpack context variables (for generation-time expansion)
 eval "$VPN_SWITCH_CONTEXT_CONNECT"
@@ -67,7 +67,7 @@ echo "==> Phase: handshake (execute)" >&2
 handshake_waited=0
 handshake_exit=1
 while [ "$handshake_waited" -le "$handshake_timeout" ]; do
-    if wg show "$interface" latest-handshakes 2>/dev/null | awk '$2 + 0 > 0 { seen = 1 } END { exit seen ? 0 : 1 }'; then
+    if $wg show "$interface" latest-handshakes 2>/dev/null | awk '$2 + 0 > 0 { seen = 1 } END { exit seen ? 0 : 1 }'; then
         handshake_exit=0
         break
     fi

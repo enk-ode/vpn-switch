@@ -1,0 +1,16 @@
+cat
+#
+# @summary Interpreter for 'help env <name> <location>' (documentation display)
+# @default cat
+# @values cat
+# @see VPN_SWITCH_INTERPRETER_help_env0
+# @see VPN_SWITCH_TERMINAL_INTERPRETER
+#
+# Arity-specific display pin for _help_env2 (heterogeneous family: __help_env1
+# is a combinator that needs the re-dispatch interpreter -- an arity-agnostic
+# VPN_SWITCH_INTERPRETER_help_env would capture it).
+#
+# Pinned explicitly rather than inheriting VPN_SWITCH_TERMINAL_INTERPRETER: that
+# class default is a safety-first "cat" that a user may set to "sh". The
+# documentation must always be displayed and never executed, so the renderer
+# pins its own interpreter at the top of the resolution order.

@@ -42,7 +42,7 @@ _database_enumerate0() {
 
 #@help ___environment_inspect0
 # @command environment inspect
-# @summary Show the environment resolution chain (default -> local -> cache)
+# @summary Show the environment of a run and the databases: the lines of 'printenv' and 'database enumerate'
 # @group   configuration
 # @returns the environment resolution report
 # @example vpn-switch environment inspect
@@ -83,10 +83,10 @@ _system_inspect0() {
 
   # Firewall Rules - execute now if available
   local firewall_result="⚠ pf not available"
-  if command -v "${VPN_SWITCH_PFCTL}" >/dev/null 2>&1; then
-    if "${VPN_SWITCH_PFCTL}" -sr >/dev/null 2>&1; then
-      firewall_result=$("${VPN_SWITCH_PFCTL}" -sr 2>&1)
-      local vpn_remotes_table=$("${VPN_SWITCH_PFCTL}" -t vpn_remotes -T show 2>&1) || vpn_remotes_table="⚠ vpn_remotes table not found"
+  if command -v $VPN_SWITCH_BINARY_pfctl >/dev/null 2>&1; then
+    if $VPN_SWITCH_BINARY_pfctl -sr >/dev/null 2>&1; then
+      firewall_result=$($VPN_SWITCH_BINARY_pfctl -sr 2>&1)
+      local vpn_remotes_table=$($VPN_SWITCH_BINARY_pfctl -t vpn_remotes -T show 2>&1) || vpn_remotes_table="⚠ vpn_remotes table not found"
       firewall_result="${firewall_result}
 
 ${vpn_remotes_table}"
@@ -144,8 +144,8 @@ _logs_inspect0() {
   echo "# Recent Logs and Traces"
   echo "#"
   echo "# Retention Settings:"
-  echo "#   Log retention: ${VPN_SWITCH_RETENTION_DAYS_LOG:-disabled} days"
-  echo "#   Trace retention: ${VPN_SWITCH_RETENTION_DAYS_TRACE:-disabled} days"
+  echo "#   Log retention: $VPN_SWITCH_RETENTION_DAYS_LOG days"
+  echo "#   Trace retention: $VPN_SWITCH_RETENTION_DAYS_TRACE days"
   echo "#"
 
   # Today's logs
@@ -226,7 +226,7 @@ _phases_inspect0() {
 
   echo "# Phase Configuration"
   echo "#"
-  echo "# Inspect phases: ${VPN_SWITCH_PHASES_INSPECT:-<none>}"
+  echo "# Inspect phases: $(optional_get_or_else VPN_SWITCH_PHASES_INSPECT '<none>')"
   # Default phase-profile symlink (load-bearing for @-less phase specs)
   if [ -L "$VPN_SWITCH_BASE/.include/phase/default" ]; then
     echo "# Default profile: default -> $($EXAMINE_LINK_TARGET "$VPN_SWITCH_BASE/.include/phase/default" 2>/dev/null)"
@@ -408,14 +408,9 @@ EOF
 #@end
 _prologue_inspect0() {
   # Define command variables from environment (hardcoded at generation time)
-  echo "pfctl=\"\${VPN_SWITCH_PFCTL:-pfctl}\""
+  echo "pfctl=\"\$VPN_SWITCH_BINARY_pfctl\""
   echo "wg_quick=\"\$VPN_SWITCH_BINARY_wireguard\""
   echo "openvpn=\"\$VPN_SWITCH_BINARY_openvpn\""
-
-  # Standard utilities
-  echo "cat_cmd=\"\${VPN_SWITCH_CAT:-cat}\""
-  echo "echo_cmd=\"\${VPN_SWITCH_ECHO:-echo}\""
-  echo "chmod_cmd=\"\${VPN_SWITCH_CHMOD:-chmod}\""
 }
 
 #@help ___inspect0

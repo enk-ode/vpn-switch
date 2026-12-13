@@ -31,7 +31,7 @@ Clone and install:
 
 **FreeBSD:**
 ```console
-$ cd /tmp
+$ cd ~
 $ git clone https://github.com/enk-ode/vpn-switch.git
 $ cd vpn-switch
 $ sudo gmake install
@@ -39,7 +39,7 @@ $ sudo gmake install
 
 **Debian/Ubuntu:**
 ```console
-$ cd /tmp
+$ cd ~
 $ git clone https://github.com/enk-ode/vpn-switch.git
 $ cd vpn-switch
 $ sudo make install

@@ -16,7 +16,8 @@
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-VPN_SWITCH_DIR="${1:-$(dirname "$SCRIPT_DIR")}"
+VPN_SWITCH_DIR="$(dirname "$SCRIPT_DIR")"
+[ $# -eq 0 ] || VPN_SWITCH_DIR="$1"
 
 # Colors for output
 RED='\033[0;31m'

@@ -1,4 +1,5 @@
 firewall vpn dns
+# @summary The phases of connect, in order: phase[:backend][@profile] separated by blanks
 # Connection phases to execute (space-separated list).
 #
 # Phases are executed in order during VPN connection. Each phase

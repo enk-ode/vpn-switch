@@ -94,8 +94,8 @@ resolve_phase_script() {
   # If variant or profile specified, use backend resolution
   if [ -n "$variant" ] || [ -n "$profile" ]; then
     # Backend resolution: look in .include/phase/<profile>/<phase>/<variant>.sh
-    local profile_dir="${profile:-default}"
-    local backend="${variant:-standard}"
+    local profile_dir=$(optional_get_or_else profile default)
+    local backend=$(optional_get_or_else variant standard)
     local backend_script="$base_dir/.include/phase/$profile_dir/$phase_name/${backend}.sh"
 
     if [ -f "$backend_script" ]; then
@@ -137,8 +137,8 @@ resolve_phase_script() {
 #
 resolve_phase_backend() {
   local phase_name="$1"
-  local backend_name="${2:-standard}"
-  local profile_name="${3:-}"
+  local backend_name="$2"
+  local profile_name="$3"
 
   # Determine profile to use
   local profile_dir

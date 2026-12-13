@@ -10,6 +10,8 @@
 #   $dns_server  - VPN DNS server IP address
 #   $remote_ips  - VPN server IPs (space-separated)
 #   $interface   - Network interface (wg0, tun0, etc.)
+#   $pfctl       - pf control utility (VPN_SWITCH_BINARY_pfctl)
+#   $pf_conf     - pf configuration (VPN_SWITCH_PF_CONF)
 
 # Update PF macros for interface
 cat > "$VPN_SWITCH_INTERFACES_MACRO" <<PFEOF
@@ -18,14 +20,14 @@ vpn_if = "$interface"
 PFEOF
 
 # Update PF table for VPN DNS
-cat > /etc/pf.tables/vpn_dns <<PFEOF
+cat > "$VPN_SWITCH_VPN_DNS_TABLE" <<PFEOF
 $dns_server
 PFEOF
 
 # Update PF table for VPN remotes
-cat > /etc/pf.tables/vpn_remotes <<PFEOF
+cat > "$VPN_SWITCH_VPN_REMOTES_TABLE" <<PFEOF
 $remote_ips
 PFEOF
 
 # Reload PF configuration
-pfctl -f /etc/pf.conf
+$pfctl -f "$pf_conf"

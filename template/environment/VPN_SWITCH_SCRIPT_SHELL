@@ -1,4 +1,5 @@
 sh
+# @summary The shell of the generated connect and disconnect scripts (their first line)
 # Shell interpreter for generated scripts (connect.sh shebang)
 # Controls which shell executes generated connection scripts
 #

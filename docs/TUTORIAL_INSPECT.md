@@ -119,7 +119,7 @@ port? Typical answer: *"The table holds the server, but your ruleset passes
 only 51820/udp and this config uses port 443. Add 443 to the
 `<vpn_remotes>` line in `/etc/pf.conf`."* (To have `start` itself notice a
 tunnel without a handshake, add the `handshake` phase:
-`vpn-switch helpenv VPN_SWITCH_HANDSHAKE_TIMEOUT`.)
+`vpn-switch help env VPN_SWITCH_HANDSHAKE_TIMEOUT`.)
 
 **It worked yesterday.** The environment section shows for every variable
 whether its value is the shipped default or yours; the version check in

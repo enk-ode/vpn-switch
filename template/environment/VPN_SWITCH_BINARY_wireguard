@@ -1,14 +1,15 @@
 wg-quick
-# VPN_SWITCH_BINARY_wireguard - WireGuard process binary
+# @summary Name of the WireGuard program (wg-quick): how running sessions are recognised and what the vpn phase starts
+# VPN_SWITCH_BINARY_wireguard - the program of the protocol wireguard
 #
-# Used to identify running WireGuard processes and to execute WireGuard commands.
-# This follows the VPN_SWITCH_BINARY_<protocol> naming convention for
-# protocol-agnostic binary lookup.
+# One program, one variable: VPN_SWITCH_BINARY_<name>. The value is the name
+# of the program (found in VPN_SWITCH_PATH, which the generated scripts run
+# under) or a path; a prefix such as 'doas' may stand in front.
+# The two protocol programs are named by their protocol, so a session's
+# program is found from its protocol.
 #
-# Default: wg-quick (from package: wireguard-tools)
-# With privilege elevation: sudo wg-quick or doas wg-quick
+# Default: wg-quick (package wireguard-tools)
 #
 # Used by:
-#   - check_and_create_session(): Detect running VPN processes
-#   - _wireguard_connect1(): Execute WireGuard connection
-#   - _wireguard_disconnect1(): Execute WireGuard disconnection
+#   - phase vpn (connect, disconnect)
+#   - session detection, binaries validate, inspect

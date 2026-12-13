@@ -1,4 +1,5 @@
 /sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+# @summary PATH of the generated connect and disconnect scripts: where every VPN_SWITCH_BINARY_* program is found; validate looks there too
 # PATH for command execution (colon-separated)
 # Used when running commands in isolated environment
 #

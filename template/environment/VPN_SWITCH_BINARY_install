@@ -1,0 +1,13 @@
+install
+# @summary The install utility the connect script writes the firewall files with
+# VPN_SWITCH_BINARY_install - install utility
+#
+# One program, one variable: VPN_SWITCH_BINARY_<name>. The value is the name
+# of the program (found in VPN_SWITCH_PATH, which the generated scripts run
+# under) or a path; a prefix such as 'doas' may stand in front.
+#
+# Default: install (base system)
+# For tests: echo install (shows the call, writes nothing)
+#
+# Used by:
+#   - phase firewall (connect): the pf macro and table files

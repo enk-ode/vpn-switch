@@ -291,7 +291,7 @@ unset_function_interpreter() {
 #
 test_keep_going_iterations() {
   local func="$1"
-  local iterations="${2:-1}"
+  local iterations="$2"
 
   # Check if function should be skipped
   local mode=$(get_keep_going_mode "$func")
@@ -414,14 +414,15 @@ test_keep_going() {
   done
 
   # Read back counts (for logging/debugging)
+  local interpreter_fail_count=0 interpreter_cat_count=0
   if [ -f "$TEST_BASE_DIR/failing_functions.txt" ]; then
-    local interpreter_fail_count=$(wc -l < "$TEST_BASE_DIR/failing_functions.txt" | tr -d ' ')
+    interpreter_fail_count=$(wc -l < "$TEST_BASE_DIR/failing_functions.txt" | tr -d ' ')
   fi
   if [ -f "$TEST_BASE_DIR/cat_functions.txt" ]; then
-    local interpreter_cat_count=$(wc -l < "$TEST_BASE_DIR/cat_functions.txt" | tr -d ' ')
+    interpreter_cat_count=$(wc -l < "$TEST_BASE_DIR/cat_functions.txt" | tr -d ' ')
   fi
 
-  pass "Interpreter setup complete: ${interpreter_fail_count:-0} failing, ${interpreter_cat_count:-0} cat"
+  pass "Interpreter setup complete: $interpreter_fail_count failing, $interpreter_cat_count cat"
 
   # Step 7: Execute with default interpreter (KEEP_GOING is hardcoded in batch combinator)
   local output=$(run_vpn_switch $func 2>&1 || true)

@@ -1,0 +1,15 @@
+cat
+#
+# @summary Interpreter for 'help env' (lists the documented environment variables)
+# @default cat
+# @values cat
+# @see VPN_SWITCH_INTERPRETER_help_env2
+# @see VPN_SWITCH_TERMINAL_INTERPRETER
+#
+# Arity-specific display pin for _help_env0 (heterogeneous family: __help_env1
+# is a combinator -- never pin the bare help_env name).
+#
+# Pinned explicitly rather than inheriting VPN_SWITCH_TERMINAL_INTERPRETER: that
+# class default is a safety-first "cat" that a user may set to "sh". The help
+# system must always display, never execute, so the listing pins its own
+# interpreter at the top of the resolution order.

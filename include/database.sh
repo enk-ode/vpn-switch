@@ -7,14 +7,17 @@
 # database.sh - Dynamically loaded database module
 
 #@help __bootstrap1
-# @command bootstrap <path> <profile>
+# @command bootstrap <path> [<profile>]
 # @completion path dirs
-# @summary Create a new database at <path> with the named profile
+# @summary Create a new database at <path> with the named profile; without a profile it is minimal
 # @group   setup
 # @param   path     directory to create the database in
-# @param   profile  environment profile (minimal or all)
-# @returns shell commands (create structure, copy defaults, stamp version)
-# @example vpn-switch bootstrap ~/.vpn-switch/db minimal
+# @param   profile  environment profile (minimal or all); minimal when left out
+# @returns the notes of the run: the layout, the profile's defaults, the phase scripts, the version stamp
+# @example vpn-switch bootstrap ~/.vpn-switch/db
+# @example vpn-switch bootstrap ~/.vpn-switch/db all
+# @see     environment init
+# @see     help profile
 #@end
 __bootstrap1() {
   echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" bootstrap \"$1\" minimal"
@@ -62,19 +65,13 @@ ___bootstrap2() {
     $MODIFY_FILE_PERMS "$batch_exits_mode" "$basedir/.tmp/batch-exits"
   fi
 
-  # Command 1: init with minimal environment overrides
-  # Use simple interpreters for bootstrap (sh instead of complex pipelines)
-  # VPN_SWITCH_CONTEXT_BOOTSTRAPPED=1 tells the script to use CACHE_ENV_ARGS
-  echo "VPN_SWITCH_BASE=\"$basedir\" VPN_SWITCH_CONTEXT_BOOTSTRAPPED=1 VPN_SWITCH_CACHE_ENV_ARGS=\"PATH=/bin:/usr/bin:/usr/local/bin VPN_SWITCH_BATCH_KEEP_GOING=0 VPN_SWITCH_TERMINAL_INTERPRETER=/bin/sh VPN_SWITCH_COMBINATOR_INTERPRETER=/bin/sh VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER=/bin/sh VPN_SWITCH_INTERPRETER_lift1=cat\" \"\$VPN_SWITCH_CONTEXT_SCRIPT\" init $profile"
-
-  # Command 2: stamp .version from source so future drift can be detected.
-  # 'version sync' is not in COMMANDS_WITHOUT_DATABASE, so CACHE_ENV_ARGS is
-  # not eval'd before lookup_interpreter runs. Export interpreters directly.
-  echo "VPN_SWITCH_BASE=\"$basedir\" VPN_SWITCH_CONTEXT_BOOTSTRAPPED=1 PATH=/bin:/usr/bin:/usr/local/bin VPN_SWITCH_TERMINAL_INTERPRETER=/bin/sh VPN_SWITCH_COMBINATOR_INTERPRETER=/bin/sh VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER=/bin/sh \"\$VPN_SWITCH_CONTEXT_SCRIPT\" version sync"
-
-  # Command 3: success log
-  # Need same environment variables for log command
-  echo "VPN_SWITCH_BASE=\"$basedir\" VPN_SWITCH_CONTEXT_BOOTSTRAPPED=1 VPN_SWITCH_CACHE_ENV_ARGS=\"PATH=/bin:/usr/bin:/usr/local/bin VPN_SWITCH_TERMINAL_INTERPRETER=/bin/sh\" \"\$VPN_SWITCH_CONTEXT_SCRIPT\" log 'Bootstrap complete: $basedir ($profile)'"
+  # The three lines run in the environment of the bootstrap itself
+  # (bootstrap_env_args: the template's values, /bin/sh as every
+  # interpreter): init, the .version stamp that lets later drift be
+  # detected, the success log.
+  echo "VPN_SWITCH_BASE=\"$basedir\" VPN_SWITCH_BATCH_KEEP_GOING=0 \"\$VPN_SWITCH_CONTEXT_SCRIPT\" init $profile"
+  echo "VPN_SWITCH_BASE=\"$basedir\" \"\$VPN_SWITCH_CONTEXT_SCRIPT\" version sync"
+  echo "VPN_SWITCH_BASE=\"$basedir\" \"\$VPN_SWITCH_CONTEXT_SCRIPT\" log 'Bootstrap complete: $basedir ($profile)'"
 }
 
 #@help _lift1
@@ -250,74 +247,160 @@ _database_init0() {
   echo "echo '# Database ready: $base' >&2"
 }
 
-#@help _environment_init1
-# @internal environment-defaults init helper: the templates of the profile into .env/default, a platform variant template/platform/<os>/environment/<VAR> before template/environment/<VAR>
+#@help __environment_profile_valid1
+# @command environment profile valid <profile>
+# @summary The profile is shipped as template/environment/VPN_SWITCH_PROFILE_<PROFILE>: a comment line, else an error line
+# @group   configuration
+# @internal
+# @see     bootstrap
+# @see     environment init
+# @env     VPN_SWITCH_TEMPLATE_DIR  the shipped profiles: environment/VPN_SWITCH_PROFILE_<PROFILE>
 #@end
-_environment_init1() {
-  local profile="${1:-minimal}"
-  local base="$VPN_SWITCH_BASE"
-  local cache_file="$base/.env/local/VPN_SWITCH_CACHE_ENV_ARGS"
-  local profile_upper
-  profile_upper=$(echo "$profile" | tr '[:lower:]' '[:upper:]')
-  local profile_var="VPN_SWITCH_PROFILE_${profile_upper}"
-  local profile_file="$VPN_SWITCH_TEMPLATE_DIR/environment/$profile_var"
-
-  # Validation at generation time
-  if [ ! -f "$profile_file" ]; then
-    echo "echo '# Error: Unknown profile: $profile' >&2"
-    echo "echo '# Looking for: $profile_file' >&2"
-    echo "exit 1"
-    return 1
+__environment_profile_valid1() {
+  local file="$VPN_SWITCH_TEMPLATE_DIR/environment/VPN_SWITCH_PROFILE_$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')" names=""
+  if test -f "$file"; then
+    IFS= read -r names < "$file" || true
   fi
-
-  if [ ! -d "$VPN_SWITCH_TEMPLATE_DIR/environment" ]; then
-    echo "echo '# Error: Template directory not found' >&2"
-    echo "exit 1"
-    return 1
+  if test -f "$file" && test -z "$names"; then
+    printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error $(sq "profile $1 lists no variable: installing it would empty .env/default")"
+  elif test -f "$file"; then
+    printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment $(sq "profile $1 shipped")"
+  else
+    printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error $(sq "unknown profile $1 (minimal | all)")"
   fi
+}
 
-  echo "# Install environment templates for profile: $profile"
-
-  # Generation time: iterate templates, emit concrete commands
-  local var_list os
-  var_list=$(head -1 "$profile_file")
-  os=$(platform_name)
-  for varname in $var_list; do
-    local template="$VPN_SWITCH_TEMPLATE_DIR/environment/$varname"
-    [ ! -f "$VPN_SWITCH_TEMPLATE_DIR/platform/$os/environment/$varname" ] || template="$VPN_SWITCH_TEMPLATE_DIR/platform/$os/environment/$varname"
-    if [ -f "$template" ]; then
-      echo "$MODIFY_FILE_COPY_FORCE '$template' '$base/.env/default/$varname'"
-      echo "$MODIFY_FILE_PERMS 0600 '$base/.env/default/$varname'"
-    else
-      echo "echo '# Warning: Template not found: $varname' >&2"
-    fi
+#@help __environment_init0
+# @command environment init [<profile>]
+# @summary Install a profile's template variables into .env/default -- a line of init and of sync, and the step after an update of vpn-switch: a variable new in template/environment reaches a database only this way (the cache is dropped with it). Without an argument the profile is the database's own, read from .env/default/VPN_SWITCH_PROFILE_<PROFILE> (profile show): rewrite to 'environment init <profile>'; no profile installed, or more than one, is an error
+# @group   configuration
+# @param   profile  minimal or all; the database's own when left out
+# @example vpn-switch environment init
+# @example vpn-switch environment init minimal
+# @see     profile show
+# @see     bootstrap
+# @see     sync
+# @see     environment profile valid
+# @see     environment install
+# @env     VPN_SWITCH_PROFILE_*  the marker in .env/default that names the database's own profile
+#@end
+__environment_init0() {
+  local p="" n=0 f=""
+  for f in "$VPN_SWITCH_BASE"/.env/default/VPN_SWITCH_PROFILE_*; do
+    test -f "$f" || continue
+    n=$((n + 1)); p=$(printf '%s' "${f##*/VPN_SWITCH_PROFILE_}" | tr '[:upper:]' '[:lower:]')
   done
+  case "$n" in
+    1) printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" environment init $(sq "$p")" ;;
+    0) printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error 'environment init: no profile installed in .env/default (bootstrap <path> <profile>, or environment init <profile>)'" ;;
+    *) printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error $(sq "environment init: $n profiles installed in .env/default (profile show) -- name one: environment init <profile>")" ;;
+  esac
+}
 
-  # Profile marker
-  echo "$MODIFY_FILE_COPY_FORCE '$profile_file' '$base/.env/default/$profile_var'"
-  echo "$MODIFY_FILE_PERMS 0600 '$base/.env/default/$profile_var'"
+#@help ___environment_init1
+# @internal arity-1 sibling of 'environment init' (environment init <profile> -- the profile named): the profile is shipped (environment profile valid), then 'environment install'
+#@end
+___environment_init1() {
+  printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" environment profile valid $(sq "$1")"
+  printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" environment install $(sq "$1")"
+}
 
-  # Invalidate cache if exists
-  if [ -f "$cache_file" ]; then
-    echo "$MODIFY_FILE_REMOVE '$cache_file'"
-    echo "echo '# Cache invalidated' >&2"
+#@help _profile_show0
+# @command profile show
+# @summary The database's profile: the name from .env/default/VPN_SWITCH_PROFILE_<PROFILE>, how many variables that list names, how many of them .env/default holds, and how many the shipped list of the same profile names now -- a shipped count above the installed one says 'environment init' is due
+# @group   configuration
+# @example vpn-switch profile show
+# @see     environment init
+# @see     environment cache
+# @env     VPN_SWITCH_TEMPLATE_DIR  the shipped profiles: environment/VPN_SWITCH_PROFILE_<PROFILE>
+# @env     VPN_SWITCH_PROFILE_*  the marker in .env/default that names the database's profile
+#@end
+_profile_show0() {
+  local f="" name="" listed=0 held=0 shipped=0 v="" n=0
+  for f in "$VPN_SWITCH_BASE"/.env/default/VPN_SWITCH_PROFILE_*; do
+    test -f "$f" || continue
+    n=$((n + 1)); name=$(printf '%s' "${f##*/VPN_SWITCH_PROFILE_}" | tr '[:upper:]' '[:lower:]')
+    listed=0; held=0
+    for v in $(head -1 "$f"); do
+      listed=$((listed + 1))
+      ! test -f "$VPN_SWITCH_BASE/.env/default/$v" || held=$((held + 1))
+    done
+    shipped=$(head -1 "$VPN_SWITCH_TEMPLATE_DIR/environment/${f##*/}" 2>/dev/null | wc -w | tr -d ' ')
+    printf '# profile %s: %s variables listed, %s held in .env/default, %s shipped by this vpn-switch\n' "$name" "$listed" "$held" "$shipped"
+    test "$shipped" -le "$held" || printf '# profile %s: %s shipped variables are not installed -- environment init\n' "$name" "$((shipped - held))"
+  done
+  test "$n" -gt 0 || printf '# profile: none installed in .env/default (bootstrap <path> <profile>)\n'
+}
+
+#@help _environment_install1
+# @command environment install <profile>
+# @summary Act terminal: the script that copies every template the profile lists into .env/default (0600; a platform variant template/platform/<os>/environment/<VAR> before template/environment/<VAR>), removes the defaults the profile no longer lists (the pin of a renamed function, a removed variable) and the marker of any other profile, records the profile marker, invalidates the environment cache when one is there and says so; a local override or pin that names nothing of this version is reported
+# @group   configuration
+# @internal
+# @see     environment init
+# @env     VPN_SWITCH_TEMPLATE_DIR  where the profile and its templates live
+# @env     VPN_SWITCH_PROFILE_*  the profile lists (VPN_SWITCH_PROFILE_<PROFILE>): line 1 names the variables to install
+# @env     VPN_SWITCH_CACHE_ENV_ARGS  the environment cache, invalidated by the install
+# @env     VPN_SWITCH_INTERPRETER_<function>  the pins the profile installs; a default the profile no longer lists is removed, a local pin of no function is reported
+#@end
+_environment_install1() {
+  local var="" f="" stem="" source="" os="" marker="" list=""
+  marker="VPN_SWITCH_PROFILE_$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')"
+  list=$(head -1 "$VPN_SWITCH_TEMPLATE_DIR/environment/$marker" 2>/dev/null) || true
+  os=$(platform_name)
+  for var in $list; do
+    source="$VPN_SWITCH_TEMPLATE_DIR/platform/$os/environment/$var"
+    test -f "$source" || source="$VPN_SWITCH_TEMPLATE_DIR/environment/$var"
+    printf '%s\n' "$MODIFY_FILE_COPY_FORCE '$source' '$VPN_SWITCH_BASE/.env/default/$var'"
+    printf '%s\n' "$MODIFY_FILE_PERMS 0600 '$VPN_SWITCH_BASE/.env/default/$var'"
+  done
+  printf '%s\n' "$MODIFY_FILE_COPY_FORCE '$VPN_SWITCH_TEMPLATE_DIR/environment/$marker' '$VPN_SWITCH_BASE/.env/default/$marker'"
+  printf '%s\n' "$MODIFY_FILE_PERMS 0600 '$VPN_SWITCH_BASE/.env/default/$marker'"
+  for f in "$VPN_SWITCH_BASE"/.env/default/*; do
+    test -f "$f" || continue
+    case "${f##*/}" in
+      "$marker") continue ;;
+      VPN_SWITCH_PROFILE_*)
+        printf '%s\n' "$MODIFY_FILE_REMOVE '$f'"
+        emit_note "removed the marker ${f##*/} (the profile of this database is $1)"
+        continue ;;
+    esac
+    ! printf '%s\n' $list | grep -qx "${f##*/}" || continue
+    printf '%s\n' "$MODIFY_FILE_REMOVE '$f'"
+    emit_note "removed the stale default ${f##*/} (the profile no longer lists it)"
+  done
+  for f in "$VPN_SWITCH_BASE"/.env/local/*; do
+    test -f "$f" || continue
+    case "${f##*/}" in VPN_SWITCH_CACHE_ENV_ARGS) continue ;; esac
+    ! test -f "$VPN_SWITCH_TEMPLATE_DIR/environment/${f##*/}" || continue
+    case "${f##*/}" in
+      VPN_SWITCH_INTERPRETER_*)
+        stem=${f##*/}; stem=${stem#VPN_SWITCH_INTERPRETER_}
+        ! printf '%s\n' $ANCHOR_FUNCTIONS | grep -qE "^_+${stem}[0-9]?$" || continue
+        emit_note "local pin ${f##*/} names no function of this version (a rename?) -- check: unsetenv ${f##*/}" ;;
+      *)
+        emit_note "local override ${f##*/} names no variable of this version -- check: unsetenv ${f##*/}" ;;
+    esac
+  done
+  if test -f "$VPN_SWITCH_BASE/.env/local/VPN_SWITCH_CACHE_ENV_ARGS"; then
+    printf '%s\n' "$MODIFY_FILE_REMOVE '$VPN_SWITCH_BASE/.env/local/VPN_SWITCH_CACHE_ENV_ARGS'"
+    emit_note "Cache invalidated (rebuild with: environment cache on)"
   fi
-
-  echo "echo '# Installed $profile profile' >&2"
+  emit_note "Installed $1 profile"
 }
 
 #@help ___environment_refresh0
 # @command environment refresh
-# @summary The environment as a new call finds it: at generation time VPN_SWITCH_CACHE_ENV_ARGS and VPN_SWITCH_CONTEXT_BOOTSTRAPPED are unset; the lines are 'environment cache off' and 'environment cache on' -- the cache rebuilt from .env/ when they run, the calls after them look their pins up afresh. A dump places it after the setenv lines of its prologue and of its epilogue
+# @summary The environment as a new call finds it: at generation time VPN_SWITCH_CACHE_ENV_ARGS and VPN_SWITCH_CONTEXT_BOOTSTRAPPED are emptied; the lines are 'environment cache off' and 'environment cache on' -- the cache rebuilt from .env/ when they run, the calls after them look their pins up afresh. A dump places it after the setenv lines of its prologue and of its epilogue
 # @group   configuration
-# @env     VPN_SWITCH_CACHE_ENV_ARGS        unset here; the cache the lines rebuild
-# @env     VPN_SWITCH_CONTEXT_BOOTSTRAPPED  unset here
+# @env     VPN_SWITCH_CACHE_ENV_ARGS        emptied here; the cache the lines rebuild
+# @env     VPN_SWITCH_CONTEXT_BOOTSTRAPPED  emptied here
 # @see     environment cache
 # @see     dump
 #@end
 ___environment_refresh0() {
-  unset VPN_SWITCH_CACHE_ENV_ARGS
-  unset VPN_SWITCH_CONTEXT_BOOTSTRAPPED
+  VPN_SWITCH_CACHE_ENV_ARGS=""
+  VPN_SWITCH_CONTEXT_BOOTSTRAPPED=""
   printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" environment cache off"
   printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" environment cache on"
 }
@@ -326,9 +409,10 @@ ___environment_refresh0() {
 # @command environment cache [on|off|status]
 # @summary Manage the cached-environment optimisation
 # @group   configuration
-# @param   on|off|status  enable, disable, or report the cache (default: status)
+# @param   on|off|status  enable, disable, or report the cache; status when left out
 # @returns shell commands / cache status
 # @example vpn-switch environment cache status
+# @env     VPN_SWITCH_CACHE_ENV_ARGS  the cache this command manages
 #@end
 __environment_cache0() {
   # Combinator - delegate to status display
@@ -349,7 +433,7 @@ _environment_cache1() {
       # in-memory VPN_SWITCH_CACHE_ENV_ARGS (inherited via env -), so without
       # unsetting it here a rebuild would just rewrite the stale value it is
       # meant to replace. Unset in a subshell so the scan reads .env/ afresh.
-      ( unset VPN_SWITCH_CACHE_ENV_ARGS; build_env_args_full ) > "$cache_file"
+      ( VPN_SWITCH_CACHE_ENV_ARGS=""; build_env_args_full ) > "$cache_file"
       $MODIFY_FILE_PERMS 0600 "$cache_file"
       local var_count
       var_count=$(wc -w < "$cache_file" | tr -d ' ')
@@ -427,7 +511,16 @@ _lift3() {
 }
 
 #@help __phases_lift1
-# @internal phase-lifting chain step
+# @command phases lift <phase>
+# @summary Generate one phase script of the database from one backend template: <phase> is written phase:backend (firewall:pf); template/phase/<profile>/<phase>/<backend>.sh, a plain list of shell lines, becomes .include/phase/<profile>/<phase>/<backend>.sh with its verify, prepare, execute and inspect parts -- rewrite to 'lift <phase> <template> <script>', else an error line. 'phases sync' runs it for every backend
+# @completion phase none
+# @group   database
+# @param   phase  phase:backend, e.g. firewall:pf or dns:unbound
+# @returns the note of the lifted script
+# @env     VPN_SWITCH_TEMPLATE_DIR  where the backend templates live (phase/<profile>/<phase>/)
+# @example vpn-switch phases lift firewall:pf
+# @see     phases sync
+# @see     help phases
 #@end
 __phases_lift1() {
   local phase_backend="$1"
@@ -469,7 +562,7 @@ __phases_lift1() {
 # @internal arity-1 sibling of 'init' (with profile argument)
 #@end
 ___init1() {
-  local profile="${1:-minimal}"
+  local profile="$1"
 
   # Emit commands for batch execution
   echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" database init"
@@ -493,11 +586,11 @@ __init0() {
 }
 
 #@help _setenv2
-# @command setenv <VAR> <VALUE>
+# @command setenv <VAR> <value>
 # @summary Set a vpn-switch environment variable (writes to .env/local/)
 # @group   configuration
 # @param   VAR    variable name
-# @param   VALUE  value to set
+# @param   value  value to set
 # @returns shell commands (write the variable)
 # @example vpn-switch setenv VPN_SWITCH_DISPLAY_ANSI 1
 # @see     getenv
@@ -568,7 +661,7 @@ EOF
 # @group   configuration
 # @param   VAR  variable name
 # @returns the variable's value and source (override, default, or template only)
-# @example vpn-switch getenv VPN_SWITCH_BASE
+# @example vpn-switch getenv VPN_SWITCH_EXT_IF
 # @see     setenv
 # @see     printenv
 #@end
@@ -596,9 +689,8 @@ _getenv1() {
 }
 
 # NOTE: _env_resolve_file (the shared local->default->template resolver used by
-# both _getenv1 above and the helpenv.sh env-var help commands) lives in the
-# always-loaded core (vpn-switch.sh), so it is available no matter which module
-# is lazy-loaded for a given command.
+# both _getenv1 above and the help env commands of helpenv.sh) lives in the
+# engine (include/engine.sh), which is loaded before every module.
 
 #@help _unsetenv1
 # @command unsetenv <VAR>
@@ -818,8 +910,8 @@ __batch1() {
 #@end
 _batch2() {
   local filepath="$1"
-  local cleanup="${2:-false}"
-  local keep_going="${VPN_SWITCH_BATCH_KEEP_GOING:-0}"
+  local cleanup="$2"
+  local keep_going="$VPN_SWITCH_BATCH_KEEP_GOING"
   local base="$VPN_SWITCH_BASE"
   local success_count=0
   local fail_count=0
@@ -827,7 +919,11 @@ _batch2() {
   # Save current batch2 interpreter to prevent nested batch double-cutting
   # Nested batches (e.g., phases sync -> phases lift) should use "cat" interpreter
   # to avoid applying cut -b3- multiple times, which causes truncated output
-  local saved_batch_interpreter="${VPN_SWITCH_INTERPRETER_batch2:-cat}"
+  local saved_batch_interpreter="" saved_batch_pin=0
+  if variable_is_set VPN_SWITCH_INTERPRETER_batch2; then
+    saved_batch_interpreter=$VPN_SWITCH_INTERPRETER_batch2
+    saved_batch_pin=1
+  fi
   export VPN_SWITCH_INTERPRETER_batch2="cat"
 
   # Get batch ID for exit code storage
@@ -835,14 +931,14 @@ _batch2() {
   batch_id=$(get_batch_id)
   if [ -z "$batch_id" ]; then
     trace_log "!" "_batch2" "Failed to allocate batch ID"
-    export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"
+    if [ "$saved_batch_pin" = 1 ]; then export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"; else unset VPN_SWITCH_INTERPRETER_batch2; fi
     set +e
     return 1
   fi
 
   # Extract producer bit from EXIT_BITS
   # Last character should be the producer bit we just set
-  local exit_bits="${VPN_SWITCH_CONTEXT_EXIT_BITS:-0}"
+  local exit_bits="$VPN_SWITCH_CONTEXT_EXIT_BITS"
   local p_bit="${exit_bits##* }"
   # Handle case where EXIT_BITS might just be "0" or "1" (not space-separated)
   case "$p_bit" in
@@ -860,7 +956,7 @@ _batch2() {
   $MODIFY_FILE_REMOVE "$batch_file" 2>>"$LOG_FILE"
   if ! : > "$batch_file" 2>>"$LOG_FILE"; then
     echo "# Error: Failed to create batch file: $batch_file" >&2
-    export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"
+    if [ "$saved_batch_pin" = 1 ]; then export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"; else unset VPN_SWITCH_INTERPRETER_batch2; fi
     set +e
     return 1
   fi
@@ -922,7 +1018,7 @@ _batch2() {
           echo "" >&2
           echo "# Batch execution stopped due to error (fail-fast mode)" >&2
           echo "# Summary: $success_count succeeded, $fail_count failed" >&2
-          export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"
+          if [ "$saved_batch_pin" = 1 ]; then export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"; else unset VPN_SWITCH_INTERPRETER_batch2; fi
           set +e
           return 1
         fi
@@ -970,7 +1066,7 @@ _batch2() {
         echo "" >&2
         echo "# Batch execution stopped due to error (fail-fast mode)" >&2
         echo "# Summary: $success_count succeeded, $fail_count failed" >&2
-        export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"
+        if [ "$saved_batch_pin" = 1 ]; then export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"; else unset VPN_SWITCH_INTERPRETER_batch2; fi
         set +e  # Ensure set +e before returning batch code
         return "$batch_exit"
       fi
@@ -986,7 +1082,7 @@ _batch2() {
   trace_log "|" "_batch2" "Summary: $success_count succeeded, $fail_count failed"
 
   # Show EXIT_BITS structure
-  if [ -n "${VPN_SWITCH_CONTEXT_EXIT_BITS:-}" ]; then
+  if [ -n "$VPN_SWITCH_CONTEXT_EXIT_BITS" ]; then
     trace_log "|" "_batch2" "EXIT_BITS structure: ${VPN_SWITCH_CONTEXT_EXIT_BITS}"
   fi
 
@@ -1003,7 +1099,7 @@ _batch2() {
   trace_log "|" "_batch2" "Returning batch_exit=$batch_exit"
 
   # Restore original batch2 interpreter before returning
-  export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"
+  if [ "$saved_batch_pin" = 1 ]; then export VPN_SWITCH_INTERPRETER_batch2="$saved_batch_interpreter"; else unset VPN_SWITCH_INTERPRETER_batch2; fi
 
   # CRITICAL: Ensure set +e before returning batch code >= 128
   # This prevents shell exit when returning non-zero exit codes
@@ -1037,78 +1133,22 @@ EOF
 
 # --- sync, version, import, list, link, remove (out of vpn-switch.sh) ---
 
-# ___sync0 - Top-level sync orchestrator (batch combinator)
-#
-# Output: four vpn-switch subcommands to refresh the DB from source.
-#
-# Usage: vpn-switch sync
-#
-# Refreshes the user's database (the layout, .env/default/, .include/phase/,
-# .version) against the system-wide source templates. Idempotent: safe to
-# run after every source upgrade -- a database older than the source gains
-# the directories the source now expects (database init creates what is
-# missing and leaves what is there). Per-user customisations in .env/local/
-# are not touched.
-#
 #@help ___sync0
 # @command sync
-# @summary Refresh the database from installed source templates: the layout (database init), the phases, the environment defaults, the version stamp
-# @group   connection
-# @returns shell commands (database init + phases sync + env sync + version sync)
+# @summary Refresh the database from the installed source templates: the layout (database init), the phases (phases sync), the defaults of the database's profile (environment init), the version stamp (version sync). Overrides in .env/local stay
+# @group   database
+# @returns shell commands (database init + phases sync + environment init + version sync)
 # @example vpn-switch sync
 # @see     version
+# @see     phases sync
+# @see     environment init
+# @see     version sync
 #@end
 ___sync0() {
   echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" database init"
   echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" phases sync"
-  echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" env sync"
+  echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" environment init"
   echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" version sync"
-}
-
-# _env_sync0 - Refresh .env/default/ from environment templates (terminal)
-#
-# Output: shell commands to copy template/environment/* into the
-# database's .env/default/. Existing .env/local/ overrides are not
-# affected — only the bootstrap defaults are refreshed.
-#
-# Usage: vpn-switch env sync
-#
-#@help _env_sync0
-# @command env sync
-# @summary Refresh environment defaults in .env/default/ from source templates
-# @group   database
-# @returns shell commands (refresh .env/default)
-# @example vpn-switch env sync
-# @see     sync
-# @env VPN_SWITCH_TEMPLATE_DIR    source of the variable templates
-# @env VPN_SWITCH_CACHE_ENV_ARGS  invalidated so the sync takes effect next run
-#@end
-_env_sync0() {
-  local base="$VPN_SWITCH_BASE"
-
-  cat <<EOF
-# Sync environment defaults from templates.
-# Directory perms 0700 (owner traverse), per-file 0600 (owner r/w).
-# We don't use chmod -R 0600 because that would strip the directory's
-# traverse bit during the recursive walk and lock us out.
-if [ -d "$VPN_SWITCH_TEMPLATE_DIR/environment" ]; then
-  $MODIFY_DIR_CREATE "$base/.env/default"
-  $MODIFY_FILE_PERMS 0700 "$base/.env/default"
-  $MODIFY_FILE_COPY_FORCE "$VPN_SWITCH_TEMPLATE_DIR/environment/"* "$base/.env/default/"
-  $MODIFY_FILE_PERMS 0600 "$base/.env/default/"*
-  echo "# Synced env defaults from: $VPN_SWITCH_TEMPLATE_DIR/environment/"
-  # Invalidate a live env cache: build_env_args reads the cache file verbatim
-  # and never re-scans, so freshly synced defaults stay invisible until the
-  # cache is dropped. Same convention as _environment_init1 / _setenv2.
-  if [ -f "$base/.env/local/VPN_SWITCH_CACHE_ENV_ARGS" ]; then
-    $MODIFY_FILE_REMOVE "$base/.env/local/VPN_SWITCH_CACHE_ENV_ARGS"
-    echo "# Cache invalidated (rebuild with: environment cache on)"
-  fi
-else
-  echo "# Error: Environment template directory not found: $VPN_SWITCH_TEMPLATE_DIR/environment" >&2
-  exit 1
-fi
-EOF
 }
 
 # _version_sync0 - Write .version with current source version (terminal)
@@ -1159,7 +1199,7 @@ EOF
 #@help _version0
 # @command version
 # @summary Report the database and source SHAs (drift means run 'sync')
-# @group   connection
+# @group   database
 # @returns two lines: db SHA and source SHA
 # @example vpn-switch version
 # @see     sync
@@ -1247,7 +1287,14 @@ __import1() {
 # Discovers all protocols dynamically and delegates to their list functions
 #
 #@help ___list0
-# @internal protocol-agnostic router for 'list'
+# @command list
+# @summary List the configurations of every protocol in the database: one '<protocol> list' per protocol directory (wireguard list, openvpn list)
+# @group   diagnostics
+# @returns the listings of the protocols, one after the other
+# @env     VPN_SWITCH_PSEUDO_PROTOCOL  directories of the database that are not protocols and are passed over
+# @example vpn-switch list
+# @see     wireguard list
+# @see     openvpn list
 #@end
 ___list0() {
   # Discover protocols and delegate to each
@@ -1275,7 +1322,16 @@ ___list0() {
 # Used for: vpn-switch link default wireguard
 #
 #@help _link2
-# @internal protocol-agnostic router for 'link'
+# @command link <alias> <protocol>
+# @summary Give a protocol directory of the database a second name: the symlink <alias> -> <protocol> at the top of the database; an alias that already exists is an error
+# @completion protocol none
+# @group   database
+# @param   alias     the new name
+# @param   protocol  wireguard or openvpn
+# @returns shell commands (create the symlink)
+# @example vpn-switch link wg wireguard
+# @see     remove
+# @see     wireguard link
 #@end
 _link2() {
   local alias="$1"
@@ -1313,7 +1369,13 @@ EOF
 # Used for: vpn-switch remove default
 #
 #@help _remove1
-# @internal protocol-agnostic router for 'remove'
+# @command remove <alias>
+# @summary Remove a name 'link' gave to a protocol directory: the symlink <alias> at the top of the database; anything that is not a symlink is refused
+# @group   database
+# @param   alias  the name to remove
+# @returns shell commands (remove the symlink)
+# @example vpn-switch remove wg
+# @see     link
 #@end
 _remove1() {
   local alias="$1"

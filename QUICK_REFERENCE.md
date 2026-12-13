@@ -104,6 +104,11 @@ vpn-switch printenv                  # Show all effective settings
 vpn-switch setenv VAR value          # Set environment variable
 vpn-switch getenv VAR                # Get environment variable
 vpn-switch unsetenv VAR              # Unset environment variable
+vpn-switch help env VAR              # Show a variable: source, value, documentation
+vpn-switch help intp wireguard_list0 # Show the interpreter pin of a function
+vpn-switch profile show              # Name the database's profile
+vpn-switch environment init          # Install the profile's variables again (a line of sync)
+vpn-switch help environment          # Topics: environment, profile, phases
 ```
 
 ---
@@ -215,7 +220,9 @@ For the full debugging methodology: [docs/DEBUGGING_GUIDE.md](docs/DEBUGGING_GUI
 ### Essential
 ```bash
 VPN_SWITCH_BASE                      # DB location (default: $HOME/.vpn-switch/db)
-VPN_SWITCH_LIBDIR                    # Install location (set by installer, default: /usr/local/lib/vpn-switch)
+VPN_SWITCH_PREFIX                    # Installation prefix (written by the installer; empty in a checkout)
+VPN_SWITCH_LIBDIR                    # Program files: <prefix>/lib/vpn-switch, beside the script in a checkout
+VPN_SWITCH_BINARY_<name>             # One program, one variable: wireguard (wg-quick), openvpn, wg, pfctl, install, the resolvconf helpers
 ```
 
 ### Debugging (Retention Days)
@@ -276,12 +283,12 @@ all                                  # Cache the full variable set
 ### WireGuard
 - `info` estimates expiry as **1 year after the config file's creation date** (typical VPN-provider lifetime); not a real-time query
 - Uses `wg-quick up/down` for interface management
-- DNS scripts: `/usr/local/sbin/wg-resolvconf-{up,down}`
+- DNS scripts: `wg-resolvconf-{up,down}` under `<prefix>/sbin` (`VPN_SWITCH_BINARY_wg_resolvconf_{up,down}`)
 
 ### OpenVPN
 - `import`/`patch` rewrite the config for daemon mode (adds `daemon`, `writepid`)
 - Runs via `openvpn --daemon` with a PID file for background operation
-- DNS scripts: `/usr/local/sbin/ovpn-resolvconf-{up,down}`
+- DNS scripts: `ovpn-resolvconf-{up,down}` under `<prefix>/sbin` (`VPN_SWITCH_BINARY_ovpn_resolvconf_{up,down}`)
 
 ---
 

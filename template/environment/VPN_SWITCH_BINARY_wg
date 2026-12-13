@@ -1,0 +1,14 @@
+wg
+# @summary The WireGuard control utility (wg): the handshake phase and inspect ask it for the state of the interface, validate looks for it
+# VPN_SWITCH_BINARY_wg - WireGuard control utility
+#
+# One program, one variable: VPN_SWITCH_BINARY_<name>. The value is the name
+# of the program (found in VPN_SWITCH_PATH, which the generated scripts run
+# under) or a path; a prefix such as 'doas' may stand in front.
+#
+# Default: wg (package wireguard-tools)
+#
+# Used by:
+#   - phase handshake (connect): wg show <interface> latest-handshakes
+#   - phase vpn (inspect): wg show <interface>
+#   - binaries validate

@@ -1,4 +1,5 @@
 /etc/pf.conf
+# @summary Path of the pf configuration the firewall phase loads (pfctl -f)
 # Main PF (Packet Filter) configuration file
 # Used when reloading firewall rules with: pfctl -f
 #

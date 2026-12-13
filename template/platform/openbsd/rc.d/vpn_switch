@@ -17,7 +17,8 @@ daemon="/usr/local/bin/vpn-switch"
 
 . /etc/rc.d/rc.subr
 
-_session="${daemon_flags:-default}"
+_session="$daemon_flags"
+[ -n "$_session" ] || _session=default
 
 rc_reload=NO
 

@@ -34,24 +34,23 @@ sq() {
 #!/bin/sh
 #
 # engine.sh -- the combinator engine of vpn-switch, out of vpn-switch.sh
-# (15.09.2026, step 1 of docs/DESIGN_ENGINE_LIBRARY.md): dispatch
+# (15.09.2026): dispatch
 # (to_function_call, outside-in), process_arguments / run_env / the exit
 # arithmetic, interpreter resolution, the environment cascade, the batch
 # ring, the trace and log layer, the error and log terminals, main. Sourced
 # first by vpn-switch.sh, before every module; never lazy-loaded.
 #
 trace_log() {
-  if [ -z "${VPN_SWITCH_TRACE_FILE:-}" ]; then
+  if [ -z "$VPN_SWITCH_TRACE_FILE" ]; then
     return 0
   fi
 
-  local marker="${1:-|}"
-  local caller="${2:-unknown}"
-  shift 2 2>>"$LOG_FILE" || return 0  # Shift safely, return if not enough args
+  local marker="$1"
+  local caller="$2"
+  shift 2
   local message="$*"
 
-  # Get current depth (default to 0)
-  local depth="${VPN_SWITCH_TRACE_DEPTH:-0}"
+  local depth="$VPN_SWITCH_TRACE_DEPTH"
 
   # Build depth prefix ("> " repeated depth times)
   local depth_prefix=""
@@ -133,38 +132,119 @@ platform_name() {
 # Output: Space-separated VAR='value' pairs (single-quoted for safety with eval)
 #
 build_env_args_full() {
-  if [ -n "${VPN_SWITCH_CACHE_ENV_ARGS:-}" ]; then
+  if [ -n "$VPN_SWITCH_CACHE_ENV_ARGS" ]; then
     printf '%s\n' "$VPN_SWITCH_CACHE_ENV_ARGS"
     return 0
   fi
-  local env_base="$VPN_SWITCH_ENV_DIR" env_args="" seen_vars="" varfile varname value Q
-  if [ -d "$env_base/local" ]; then
-    for varfile in "$env_base/local"/*; do
-      [ -f "$varfile" ] || continue
-      varname=${varfile##*/}
-      case "$varname" in *[!A-Za-z0-9_]*|VPN_SWITCH_CACHE_ENV_ARGS*) continue ;; esac
-      IFS= read -r value < "$varfile" || value=""
-      should_skip_env_value "$value" && continue
-      seen_vars="$seen_vars $varname "
-      q "$value"; env_args="$env_args $varname=$Q"
-    done
+  if [ ! -d "$VPN_SWITCH_ENV_DIR/default" ]; then
+    template_env_args
+    return 0
   fi
-  if [ -d "$env_base/default" ]; then
-    for varfile in "$env_base/default"/*; do
-      [ -f "$varfile" ] || continue
-      varname=${varfile##*/}
-      case "$varname" in *[!A-Za-z0-9_]*|VPN_SWITCH_CACHE_ENV_ARGS*) continue ;; esac
-      if [ "$varname" = "VPN_SWITCH_BASE" ]; then
-        display_warning "VPN_SWITCH_BASE found in .env files but will be ignored (must be set via environment)" >&2
-        continue
-      fi
-      case "$seen_vars" in *" $varname "*) continue ;; esac
-      IFS= read -r value < "$varfile" || value=""
-      should_skip_env_value "$value" && continue
-      q "$value"; env_args="$env_args $varname=$Q"
-    done
-  fi
+  local env_base="$VPN_SWITCH_ENV_DIR" env_args="" varfile varname V Q
+  for varfile in "$env_base/default"/* "$env_base/local"/*; do
+    [ -f "$varfile" ] || continue
+    varname=${varfile##*/}
+    case "$varname" in *[!A-Za-z0-9_]*|VPN_SWITCH_CACHE_ENV_ARGS*) continue ;; esac
+    if [ "$varname" = "VPN_SWITCH_BASE" ]; then
+      display_warning "VPN_SWITCH_BASE found in .env files but will be ignored (must be set via environment)" >&2
+      continue
+    fi
+    case " $VPN_SWITCH_CONTEXT_VARIABLES " in *" $varname "*) continue ;; esac
+    case "$varfile" in
+      "$env_base/local"/*) [ ! -f "$env_base/default/$varname" ] || continue ;;
+    esac
+    environment_value "$varname"
+    q "$V"; env_args="$env_args $varname=$Q"
+  done
   printf '%s\n' "$env_args"
+}
+
+# environment_value <NAME> -- the value the database carries for NAME: the
+# first line of .env/local/<NAME>, a comment or blank line there handing on
+# to .env/default/<NAME>; a comment or blank line there is the empty value.
+# Every variable the database carries is set; empty is a value. A name of
+# the context (VPN_SWITCH_CONTEXT_VARIABLES) is never a setting: a file of
+# that name in .env is documentation and is passed over. The value is
+# left in V (as q leaves Q): no process per variable.
+environment_value() {
+  local file
+  for file in "$VPN_SWITCH_ENV_DIR/local/$1" "$VPN_SWITCH_ENV_DIR/default/$1"; do
+    [ -f "$file" ] || continue
+    IFS= read -r V < "$file" || true
+    should_skip_env_value "$V" || return 0
+  done
+  V=""
+}
+
+# template_value <NAME> <os> -- the value the template declares for NAME: the
+# first line of template/platform/<os>/environment/<NAME> when the platform
+# has its own, of template/environment/<NAME> otherwise; a comment or blank
+# line is the empty value. A name the template does not declare stops the
+# program. The value is left in V; <os> is what platform_name prints.
+template_value() {
+  local file="$VPN_SWITCH_TEMPLATE_DIR/platform/$2/environment/$1"
+  [ -f "$file" ] || file="$VPN_SWITCH_TEMPLATE_DIR/environment/$1"
+  [ -f "$file" ] || variable_alarm "$1" "The template declares no such variable: $file"
+  IFS= read -r V < "$file" || true
+  ! should_skip_env_value "$V" || V=""
+}
+
+# template_env_args -- the environment of a call that has no database (help,
+# bootstrap, init, complete, import): every variable of the profile minimal
+# with the value the template declares.
+template_env_args() {
+  local names name os env_args="" V Q
+  os=$(platform_name)
+  IFS= read -r names < "$VPN_SWITCH_TEMPLATE_DIR/environment/VPN_SWITCH_PROFILE_MINIMAL"
+  for name in $names; do
+    template_value "$name" "$os"
+    q "$V"; env_args="$env_args $name=$Q"
+  done
+  printf '%s\n' "$env_args"
+}
+
+# bootstrap_env_args -- the environment a bootstrap runs in, itself and every
+# call below it: the template's value for every variable of the profile
+# minimal, without its pins; /bin/sh as each of the three interpreters, sh
+# for bootstrap and init, cat for lift; a PATH for file operations (no sbin
+# directories needed).
+bootstrap_env_args() {
+  local names name os env_args="" V Q
+  os=$(platform_name)
+  IFS= read -r names < "$VPN_SWITCH_TEMPLATE_DIR/environment/VPN_SWITCH_PROFILE_MINIMAL"
+  for name in $names; do
+    case "$name" in VPN_SWITCH_INTERPRETER_*) continue ;; esac
+    template_value "$name" "$os"
+    q "$V"; env_args="$env_args $name=$Q"
+  done
+  printf '%s\n' "$env_args PATH='/bin:/usr/bin:/usr/local/bin' VPN_SWITCH_TERMINAL_INTERPRETER='/bin/sh' VPN_SWITCH_COMBINATOR_INTERPRETER='/bin/sh' VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER='/bin/sh' VPN_SWITCH_INTERPRETER_bootstrap='sh' VPN_SWITCH_INTERPRETER_init='sh' VPN_SWITCH_INTERPRETER_lift1='cat'"
+}
+
+# environment_complete <command words> -- a database carries every variable
+# its profile names: the profile is the marker
+# .env/default/VPN_SWITCH_PROFILE_<NAME>, the names are the template's list
+# of that profile -- what this program reads, not what the database was once
+# made with. One
+# that does not stops the call here, by name, before any code reads it. The
+# commands that work without a database and the ones that bring a database
+# to the template (sync, environment init) are not held up. A pin may be
+# absent: its default is the interpreter of the function's type, and those
+# three are checked here.
+environment_complete() {
+  local default="$VPN_SWITCH_ENV_DIR/default" marker names name command=""
+  [ -d "$default" ] || return 0
+  [ $# -eq 0 ] || command=$1
+  case " $COMMANDS_WITHOUT_DATABASE sync environment " in *" $command "*) return 0 ;; esac
+  for marker in "$default"/VPN_SWITCH_PROFILE_*; do
+    [ -f "$marker" ] || continue
+    [ -f "$VPN_SWITCH_TEMPLATE_DIR/environment/${marker##*/}" ] || continue
+    IFS= read -r names < "$VPN_SWITCH_TEMPLATE_DIR/environment/${marker##*/}" || true
+    for name in $names; do
+      case "$name" in VPN_SWITCH_INTERPRETER_*) continue ;; esac
+      [ -f "$default/$name" ] || [ -f "$VPN_SWITCH_ENV_DIR/local/$name" ] ||
+        variable_alarm "$name" "The database $VPN_SWITCH_BASE does not carry it, and its profile ${marker##*/} names it. 'vpn-switch environment init' brings the database to the template."
+    done
+  done
 }
 
 build_env_args() {
@@ -220,103 +300,16 @@ run_env() {
   env_args=$(build_env_args_full)
   eval "export $env_args"
 
-  local script_path="$VPN_SWITCH_CONTEXT_SCRIPT"
-
-  # Build passthrough variables (context, cache, trace) - simple list for easy extension
-  local passthrough=""
-
-  # Add bootstrap marker to context (indicates environment loaded from .env files)
-  passthrough="$passthrough VPN_SWITCH_CONTEXT_BOOTSTRAPPED=1"
-
-  # Add cache (performance - reuse env_args in child processes)
-  if [ -n "${VPN_SWITCH_CACHE_ENV_ARGS:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_CACHE_ENV_ARGS=\"\$VPN_SWITCH_CACHE_ENV_ARGS\""
-  fi
-
-  # Add trace file (debugging context)
-  if [ -n "${VPN_SWITCH_TRACE_FILE:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_TRACE_FILE=\"\$VPN_SWITCH_TRACE_FILE\""
-  fi
-
-  # Add log file (debugging infrastructure - stderr redirection)
-  if [ -n "${LOG_FILE:-}" ]; then
-    passthrough="$passthrough LOG_FILE=\"\$LOG_FILE\""
-  fi
-
-  # Add trace depth (subprocess nesting level)
-  if [ -n "${VPN_SWITCH_TRACE_DEPTH:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_TRACE_DEPTH=\"\$VPN_SWITCH_TRACE_DEPTH\""
-  fi
-
-  # Add exit code bits (exit code accumulation through call tree)
-  # Always pass through since it's initialized at startup
-  passthrough="$passthrough VPN_SWITCH_CONTEXT_EXIT_BITS=\"\$VPN_SWITCH_CONTEXT_EXIT_BITS\""
-
-  # Add command (interpreter context)
-  if [ -n "${VPN_SWITCH_CONTEXT_COMMAND:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_CONTEXT_COMMAND=\"\$VPN_SWITCH_CONTEXT_COMMAND\""
-  fi
-
-  # Add resolved function call (dispatch context)
-  if [ -n "${VPN_SWITCH_CONTEXT_CALL:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_CONTEXT_CALL=\"\$VPN_SWITCH_CONTEXT_CALL\""
-  fi
-
-  # Add context variables for phase scripts (Phase 1 & Feature 3)
-  if [ -n "${VPN_SWITCH_CONTEXT_CONNECT:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_CONTEXT_CONNECT=\"\$VPN_SWITCH_CONTEXT_CONNECT\""
-  fi
-
-  if [ -n "${VPN_SWITCH_CONTEXT_DISCONNECT:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_CONTEXT_DISCONNECT=\"\$VPN_SWITCH_CONTEXT_DISCONNECT\""
-  fi
-
-  if [ -n "${VPN_SWITCH_CONTEXT_INSPECT:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_CONTEXT_INSPECT=\"\$VPN_SWITCH_CONTEXT_INSPECT\""
-  fi
-
-  # Add display mode (inspect context override for plain-text diagnostics)
-  if [ -n "${VPN_SWITCH_DISPLAY_ANSI:-}" ]; then
-    passthrough="$passthrough VPN_SWITCH_DISPLAY_ANSI=\"\$VPN_SWITCH_DISPLAY_ANSI\""
-  fi
-
-  if [ -n "${TERM:-}" ]; then
-    passthrough="$passthrough TERM=\"\$TERM\""	# pinentry of the owner's attest
-  fi
-
-  # Get current depth for logging (default to 0)
-  local current_depth="${VPN_SWITCH_TRACE_DEPTH:-0}"
-  # Calculate next depth for subprocess
-  local next_depth=$((current_depth + 1))
+  local next_depth=$((VPN_SWITCH_TRACE_DEPTH + 1))
 
   # Execute external command in isolated environment
   trace_log ">" "run_env" "External command: $*"
-  # Update passthrough to include incremented depth for subprocess
-  local subprocess_passthrough="$passthrough VPN_SWITCH_TRACE_DEPTH=$next_depth"
 
-  # Build optional runtime variables (from parent environment, not .env files)
-  local runtime_vars=""
-  if [ -n "${VPN_SWITCH_BATCH_KEEP_GOING:-}" ]; then
-    runtime_vars="$runtime_vars VPN_SWITCH_BATCH_KEEP_GOING=\"$VPN_SWITCH_BATCH_KEEP_GOING\""
-  fi
-  if [ -n "${VPN_SWITCH_ARCHIVE_BASE:-}" ]; then
-    # restore replay binds where a dump's base elements come from (an
-    # extracted bundle); the replayed lines expand "$VPN_SWITCH_ARCHIVE_BASE"
-    runtime_vars="$runtime_vars VPN_SWITCH_ARCHIVE_BASE=\"$VPN_SWITCH_ARCHIVE_BASE\""
-  fi
-  if [ -n "${VPN_SWITCH_ROOT:-}" ]; then
-    # the root above the database, as the invoking process holds it (set or
-    # derived from VPN_SWITCH_BASE): import unpacks under <root>/incoming/,
-    # and the lines of its batch must see the same root, not re-derive one
-    runtime_vars="$runtime_vars VPN_SWITCH_ROOT=\"$VPN_SWITCH_ROOT\""
-  fi
-
-  # PATH for the isolated command environment. The "$PATH" below is only a
-  # fallback: if PATH is set in .env it appears later in $env_args and wins
-  # (env applies the last assignment of a duplicate var). VPN_SWITCH_PATH is
-  # NOT consulted here - it is baked only into the generated connect/disconnect
-  # scripts.
-  eval "env - PATH=\"$PATH\" $env_args $subprocess_passthrough $runtime_vars VPN_SWITCH_CONTEXT_SCRIPT=\"\$script_path\" VPN_SWITCH_BASE=\"\$VPN_SWITCH_BASE\" \"\$@\""
+  # The isolated environment: the settings, then the whole context (the
+  # caller's VPN_SWITCH_BASE holds against a file of that name in .env), the
+  # mark that it is built, the depth of the child, and the display mode of
+  # this process (inspect turns colour off for what it runs).
+  eval "env - $env_args $(context_arguments) VPN_SWITCH_CONTEXT_BOOTSTRAPPED=1 VPN_SWITCH_TRACE_DEPTH=$next_depth VPN_SWITCH_DISPLAY_ANSI=\"\$VPN_SWITCH_DISPLAY_ANSI\" \"\$@\""
   local exit_code=$?
   trace_log "<" "run_env" "External command completed (exit: $exit_code)"
 
@@ -355,11 +348,12 @@ run_env() {
 #
 to_function_call() {
   # First argument is the function list (mandatory)
-  local functions="${1:-}"
+  local functions="$1"
   shift
 
-  local curr="${1:-}"
-  local next="${2:-}"
+  local curr="" next=""
+  [ $# -lt 1 ] || curr=$1
+  [ $# -lt 2 ] || next=$2
 
   # If no function list or no current argument, return usage
   if [ -z "$functions" ] || [ -z "$curr" ]; then
@@ -498,12 +492,13 @@ resolve_call() {
 # Output on success: two lines — the layer word, then the absolute path.
 # Returns 1 if not found (in the requested location, or anywhere).
 #
-# Lives in the always-loaded core so both _getenv1 (database.sh) and the env-var
-# help commands (helpenv.sh) share it regardless of which module is lazy-loaded.
+# Lives in the engine so both _getenv1 (database.sh) and the help env commands
+# (helpenv.sh) share it.
 # Not a dispatch function (no trailing-digit arity), so metadata ignores it.
 _env_resolve_file() {
   local var_name="$1"
-  local location="${2:-}"
+  local location=""
+  [ $# -lt 2 ] || location=$2
   local base="$VPN_SWITCH_BASE"
   local local_file="$base/.env/local/$var_name"
   local default_file="$base/.env/default/$var_name"
@@ -614,11 +609,14 @@ lookup_interpreter() {
   local mangled_with_arity=$(echo "$function_name" | sed 's/^_*//')
   local mangled=$(echo "$function_name" | sed 's/^_*//; s/[0-9]$//')
   local env_args
-  env_args=$( [ ! -f "$VPN_SWITCH_BASE/.version" ] || unset VPN_SWITCH_CACHE_ENV_ARGS; build_env_args )
+  env_args=$( [ ! -f "$VPN_SWITCH_BASE/.version" ] || VPN_SWITCH_CACHE_ENV_ARGS=""; build_env_args )
   (
     eval "$env_args"
-    eval "override=\${VPN_SWITCH_INTERPRETER_${mangled_with_arity}:-}"
-    [ -n "$override" ] || eval "override=\${VPN_SWITCH_INTERPRETER_${mangled}:-}"
+    local override="" pin
+    for pin in "VPN_SWITCH_INTERPRETER_${mangled_with_arity}" "VPN_SWITCH_INTERPRETER_${mangled}"; do
+      ! variable_is_set "$pin" || eval "override=\$$pin"
+      [ -z "$override" ] || break
+    done
     if [ -n "$override" ]; then
       printf '%s\n' "$override"
       exit 0
@@ -661,13 +659,13 @@ COLOR_GRAY='\033[2m'        # Debug/log
 #       $2+ - message text
 #
 # Honors VPN_SWITCH_DISPLAY_ANSI environment variable:
-#   0 or unset = plain text output
+#   0 = plain text output
 #   1 = colored output using ANSI escape sequences
 #
 # Output always goes to stderr for consistency with error messages
 #
 display() {
-  local level="${1:-plain}"
+  local level="$1"
   shift
   local message="$*"
   local color=""
@@ -703,7 +701,7 @@ display() {
 
   # Output with or without color
   # Note: %b interprets backslash escapes in color codes (\033 -> ESC)
-  if [ "${VPN_SWITCH_DISPLAY_ANSI:-0}" = "1" ] && [ -n "$color" ]; then
+  if [ "$VPN_SWITCH_DISPLAY_ANSI" = "1" ] && [ -n "$color" ]; then
     printf '%b%s%s%b\n' "$color" "$prefix" "$message" "$COLOR_RESET" >&2
   else
     printf "%s%s\n" "$prefix" "$message" >&2
@@ -749,7 +747,7 @@ error() {
 generate_error() {
   local first=true
 
-  if [ "${VPN_SWITCH_DISPLAY_ANSI:-0}" != "0" ]; then
+  if [ "$VPN_SWITCH_DISPLAY_ANSI" = "1" ]; then
     # Color version
     for line in "$@"; do
       if $first; then
@@ -996,7 +994,7 @@ to_trace_file() {
 	local context="$2"
 	local message="$3"
 
-	if [ -n "${VPN_SWITCH_TRACE_FILE:-}" ]; then
+	if [ -n "$VPN_SWITCH_TRACE_FILE" ]; then
 		# Capture stdin to temp file first
 		local temp_data=$(mktemp "$VPN_SWITCH_BASE/.tmp/trace-data.XXXXXX")
 		cat > "$temp_data"
@@ -1313,9 +1311,9 @@ process_arguments() {
   # Setup automatic logging and tracing (if retention configured)
   # Note: func_name already extracted above for module loading
 
-  # Check retention settings (default: LOG=1 day, TRACE=1 day)
-  local log_retention=${VPN_SWITCH_RETENTION_DAYS_LOG:-1}
-  local trace_retention=${VPN_SWITCH_RETENTION_DAYS_TRACE:-1}
+  # Retention settings, as the environment carries them
+  local log_retention=$VPN_SWITCH_RETENTION_DAYS_LOG
+  local trace_retention=$VPN_SWITCH_RETENTION_DAYS_TRACE
 
   # Generate timestamp components
   local log_date=$(date +%Y-%m-%d)
@@ -1340,13 +1338,14 @@ process_arguments() {
     fi
   fi
 
-  # Ensure .tmp directory exists (required for exit code propagation)
-  # This is needed before any mktemp calls in the pipeline execution below
-  # Note: init also creates .tmp, but dispatch needs it first (chicken-and-egg problem)
+  # Ensure the scratch exists (required for exit code propagation): .tmp
+  # before any mktemp call in the pipeline execution below, .tmp/batch-exits
+  # for a batch that runs without a database (help manual)
+  # Note: init also creates them, but dispatch needs them first (chicken-and-egg problem)
   # Mode 0750: allows group access for sudo scenarios (operational directory)
-  if [ ! -d "$VPN_SWITCH_BASE/.tmp" ]; then
-    $MODIFY_DIR_CREATE "$VPN_SWITCH_BASE/.tmp" 2>>"$LOG_FILE" || true
-    $MODIFY_FILE_PERMS 0750 "$VPN_SWITCH_BASE/.tmp" 2>>"$LOG_FILE" || true
+  if [ ! -d "$VPN_SWITCH_BASE/.tmp/batch-exits" ]; then
+    $MODIFY_DIR_CREATE "$VPN_SWITCH_BASE/.tmp/batch-exits" 2>>"$LOG_FILE" || true
+    $MODIFY_FILE_PERMS 0750 "$VPN_SWITCH_BASE/.tmp" "$VPN_SWITCH_BASE/.tmp/batch-exits" 2>>"$LOG_FILE" || true
   fi
 
   # The day's directory, its log and its trace belong to the owner of the
@@ -1357,14 +1356,14 @@ process_arguments() {
   if [ "$log_retention" -gt 0 ] || [ "$trace_retention" -gt 0 ]; then
     if [ -d "$log_day" ] && [ -w "$log_day" ]; then
       owner_keep "$log_day"
-    elif [ "${VPN_SWITCH_TRACE_DEPTH:-0}" = 0 ]; then
+    elif [ "$VPN_SWITCH_TRACE_DEPTH" = 0 ]; then
       echo "# Warning: $log_day is not writable for $(id -un): no log and no trace of this run" >&2
     fi
   fi
 
   # Setup LOG_FILE (if not already set and retention > 0)
   # Treat /dev/null as "not set" since it's the default value
-  if { [ -z "${LOG_FILE:-}" ] || [ "$LOG_FILE" = "/dev/null" ]; } && [ "$log_retention" -gt 0 ]; then
+  if { [ -z "$LOG_FILE" ] || [ "$LOG_FILE" = "/dev/null" ]; } && [ "$log_retention" -gt 0 ]; then
     # Only use real log file if directory exists and is writable (graceful degradation)
     if [ -d "$log_day" ] && [ -w "$log_day" ]; then
       export LOG_FILE="$log_day/${log_timestamp}_${func_name}.log"
@@ -1378,23 +1377,23 @@ process_arguments() {
   fi
 
   # Setup TRACE_FILE automatically based on retention setting
-  # If user hasn't explicitly set VPN_SWITCH_TRACE_FILE, create it in database's .log/ directory
-  if [ -z "${VPN_SWITCH_TRACE_FILE:-}" ] && [ "$trace_retention" -gt 0 ]; then
+  # If the caller named no VPN_SWITCH_TRACE_FILE, create it in database's .log/ directory
+  if [ -z "$VPN_SWITCH_TRACE_FILE" ] && [ "$trace_retention" -gt 0 ]; then
     # Only use real trace file if directory exists and is writable (graceful degradation)
     if [ -d "$log_day" ] && [ -w "$log_day" ]; then
       export VPN_SWITCH_TRACE_FILE="$log_day/${log_timestamp}_${func_name}.trace"
       : >> "$VPN_SWITCH_TRACE_FILE" && owner_keep "$VPN_SWITCH_TRACE_FILE"
     else
-      unset VPN_SWITCH_TRACE_FILE
+      VPN_SWITCH_TRACE_FILE=""
     fi
   elif [ "$trace_retention" -eq 0 ]; then
-    # Trace disabled - unset the variable
-    unset VPN_SWITCH_TRACE_FILE
+    # Trace disabled: the empty value says "no trace"
+    VPN_SWITCH_TRACE_FILE=""
   fi
 
   # Execute pipeline with optional tracing
-  # If VPN_SWITCH_TRACE_FILE is set, capture intermediate output via tee
-  if [ -n "${VPN_SWITCH_TRACE_FILE:-}" ]; then
+  # If VPN_SWITCH_TRACE_FILE names a file, capture intermediate output via tee
+  if [ -n "$VPN_SWITCH_TRACE_FILE" ]; then
     # Validate trace file path to prevent creating files with bare PIDs
     # Path must contain a slash (absolute or relative) or start with a dot
     case "$VPN_SWITCH_TRACE_FILE" in
@@ -1410,11 +1409,11 @@ process_arguments() {
     esac
   fi
 
-  # Read inherited EXIT_BITS from environment (default: 0 for top level)
-  local init_bits="${VPN_SWITCH_CONTEXT_EXIT_BITS:-0}"
+  # Inherited EXIT_BITS (0 at the top level)
+  local init_bits="$VPN_SWITCH_CONTEXT_EXIT_BITS"
 
   # If VPN_SWITCH_TRACE_FILE is still set after validation, capture intermediate output via tee
-  if [ -n "${VPN_SWITCH_TRACE_FILE:-}" ]; then
+  if [ -n "$VPN_SWITCH_TRACE_FILE" ]; then
     trace_log "|" "process_arguments" "provided arguments '$*' resolve to function call: '$resolved_call'"
     trace_log "|" "process_arguments" "inherited EXIT_BITS: $init_bits"
 
@@ -1595,7 +1594,7 @@ _fail2() {
   local message="$2"
 
   # Output error message to stderr
-  if [ "${VPN_SWITCH_DISPLAY_ANSI:-0}" != "0" ]; then
+  if [ "$VPN_SWITCH_DISPLAY_ANSI" = "1" ]; then
     echo "printf \"# \\033[1;31mError:\\033[0m %s\\n\" \"$message\" >&2"
   else
     echo "printf \"# Error: %s\\n\" \"$message\" >&2"
@@ -1659,105 +1658,6 @@ _log3() {
 #-----------------------------------------------------------------------------
 
 #-----------------------------------------------------------------------------
-# Environment Sanity Check
-#-----------------------------------------------------------------------------
-
-# Check for required environment variables and directory existence
-environment_sanity_check() {
-  local errors=""
-  local warnings=""
-
-  # Check VPN_SWITCH_BASE is set
-  if [ -z "${VPN_SWITCH_BASE:-}" ]; then
-    warnings="${warnings}WARNING: VPN_SWITCH_BASE is not set\n"
-  elif [ ! -d "${VPN_SWITCH_BASE}" ]; then
-    errors="${errors}ERROR: VPN_SWITCH_BASE directory does not exist: ${VPN_SWITCH_BASE}\n"
-  fi
-
-  # Check all interpreter variables are set (required for proper operation)
-  if [ -z "${VPN_SWITCH_COMBINATOR_INTERPRETER:-}" ]; then
-    errors="${errors}ERROR: VPN_SWITCH_COMBINATOR_INTERPRETER is not set\n"
-  fi
-
-  if [ -z "${VPN_SWITCH_TERMINAL_INTERPRETER:-}" ]; then
-    errors="${errors}ERROR: VPN_SWITCH_TERMINAL_INTERPRETER is not set\n"
-  fi
-
-  if [ -z "${VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER:-}" ]; then
-    errors="${errors}ERROR: VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER is not set\n"
-  fi
-
-  # Print warnings if any
-  if [ -n "${warnings}" ]; then
-    printf "%b" "${warnings}" >&2
-  fi
-
-  # Print errors and exit if any
-  if [ -n "${errors}" ]; then
-    printf "%b" "${errors}" >&2
-    exit 1
-  fi
-}
-
-
-#-----------------------------------------------------------------------------
-# Top-Level Bootstrap - Load Environment Once
-#-----------------------------------------------------------------------------
-
-# ensure_interpreter_var - Ensure interpreter variable exists in env_args
-#
-# Args: $1 - Variable name (e.g., "VPN_SWITCH_TERMINAL_INTERPRETER")
-#
-# Reads default value from template directory (first line of template file).
-# This ensures bootstrap defaults stay in sync with documented template values.
-#
-# Modifies: env_args (global variable)
-#
-ensure_interpreter_var() {
-  local var_name="$1"
-
-  # Skip if variable already present in env_args
-  if echo "$env_args" | grep -q "$var_name"; then
-    return 0
-  fi
-
-  # Use VPN_SWITCH_TEMPLATE_DIR (already set as bootstrap variable)
-  # Read default value from template (first line)
-  local template_file="$VPN_SWITCH_TEMPLATE_DIR/environment/$var_name"
-  local default_value
-
-  if [ -f "$template_file" ]; then
-    default_value=$(head -n 1 "$template_file")
-  else
-    # Fallback if template doesn't exist (should never happen in normal operation)
-    echo "# Warning: Template not found: $template_file" >&2
-    case "$var_name" in
-      VPN_SWITCH_TERMINAL_INTERPRETER)
-        default_value="cat"
-        ;;
-      VPN_SWITCH_COMBINATOR_INTERPRETER)
-        default_value='xargs sh -c '"'"'eval exec "$0" "$@"'"'"' --'
-        ;;
-      VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER)
-        # Note: $MODIFY_FILE_PERMS expands now; other $ vars are escaped for later execution
-        default_value="sh -c 'tmp=\$(mktemp \"\$VPN_SWITCH_BASE/.tmp/batch.XXXXXX\"); $MODIFY_FILE_PERMS 0600 \"\$tmp\"; cat > \"\$tmp\"; \"\$VPN_SWITCH_CONTEXT_SCRIPT\" batch \"\$tmp\" true'"
-        ;;
-      *)
-        echo "# Error: Unknown interpreter variable: $var_name" >&2
-        return 1
-        ;;
-    esac
-  fi
-
-  # Escape single quotes in value for safe inclusion in env_args
-  # Replace each ' with '\'' (close quote, escaped quote, open quote)
-  local escaped_value
-  escaped_value=$(printf '%s' "$default_value" | sed "s/'/'\\\\''/g")
-
-  env_args="$env_args $var_name='$escaped_value'"
-}
-
-#-----------------------------------------------------------------------------
 # Main Entry Point
 #-----------------------------------------------------------------------------
 
@@ -1767,6 +1667,8 @@ main() {
 
   # Capture original command for interpreter context
   VPN_SWITCH_CONTEXT_COMMAND="$*"
+  local first=""
+  [ $# -eq 0 ] || first=$1
 
   # Trace: Initial command invocation
   trace_log "=" "main" "=========================================="
@@ -1782,7 +1684,7 @@ main() {
   #
   # These commands handle their own environment setup and exit early.
   #
-  if [ "${1:-}" = "bootstrap" ]; then
+  if [ "$first" = "bootstrap" ]; then
     # Bootstrap command: Configure environment before dispatch
     # Bootstrap runs BEFORE database exists, so we must provide complete
     # environment via CACHE_ENV_ARGS (no .env files available yet)
@@ -1807,15 +1709,19 @@ main() {
       esac
     done
 
-    # IMPORTANT: Set VPN_SWITCH_BASE to an existing directory for bootstrap
-    # The nested init call needs BASE to exist, so we use /tmp as a safe default
-    # The actual target directory is passed by _bootstrap1 as an argument to init
-    VPN_SWITCH_BASE="${TMPDIR:-/tmp}"
+    # No database exists: the scratch of the bootstrap (.tmp: exit
+    # propagation) lives in the database it creates -- its directory is the
+    # first argument, made 0700 here (what the bootstrap chain ensures
+    # again). Neither TMPDIR nor /tmp: a foreign directory.
+    [ $# -ge 2 ] && [ -n "$2" ] || error "bootstrap: <basedir> is missing (e.g. \$HOME/.vpn-switch/db)"
+    VPN_SWITCH_BASE="$2"
+    if [ ! -d "$VPN_SWITCH_BASE" ]; then
+      $MODIFY_DIR_CREATE "$VPN_SWITCH_BASE" && $MODIFY_FILE_PERMS 0700 "$VPN_SWITCH_BASE"
+    fi
 
-    # Export complete environment for bootstrap execution
-    # Override bootstrap and init interpreters (init is called by bootstrap)
-    # Provide PATH for file operations (no sbin directories needed)
-    export VPN_SWITCH_CACHE_ENV_ARGS="PATH='/bin:/usr/bin:/usr/local/bin' VPN_SWITCH_INTERPRETER_bootstrap='sh' VPN_SWITCH_INTERPRETER_init='sh'"
+    # The complete environment for bootstrap execution, for this process
+    # and every call below it
+    export VPN_SWITCH_CACHE_ENV_ARGS="$(bootstrap_env_args)"
 
     # Evaluate CACHE_ENV_ARGS to make variables available for lookup_interpreter
     eval "export $VPN_SWITCH_CACHE_ENV_ARGS"
@@ -1836,49 +1742,46 @@ main() {
   # Part 2: Environment checks (required for all normal commands)
   #---------------------------------------------------------------------------
 
-  # Emit warning if VPN_SWITCH_BASE was not explicitly set
-  if [ -z "$VPN_SWITCH_BASE_EXPLICIT" ]; then
-    echo "# Warning: VPN_SWITCH_BASE not set, using default: $VPN_SWITCH_BASE" >&2
-    echo "#          Set VPN_SWITCH_BASE=/path/to/vpn to suppress this warning." >&2
-  fi
-
   # Allow certain commands without database (defined in COMMANDS_WITHOUT_DATABASE)
   # These commands can run before database initialization (e.g., help, bootstrap)
   for cmd in $COMMANDS_WITHOUT_DATABASE; do
     for arg in "$@"; do
       if [ "$arg" = "$cmd" ]; then
-        # Help command needs VPN_SWITCH_BASE set to an existing directory
-        # because process_arguments() uses .tmp for exit code propagation
+        # help works with or without a database: with one, 'help env' shows
+        # the layer a variable's value comes from; without, the scratch of
+        # process_arguments() (.tmp, exit code propagation) lies under the
+        # root above the database (VPN_SWITCH_ROOT), never TMPDIR or /tmp.
         # Other commands (bootstrap, init) handle their own VPN_SWITCH_BASE
-        if [ "$cmd" = "help" ]; then
-          VPN_SWITCH_BASE="${TMPDIR:-/tmp}"
+        if [ "$cmd" = "help" ] && [ ! -d "$VPN_SWITCH_BASE" ]; then
+          VPN_SWITCH_BASE="$VPN_SWITCH_ROOT"
+          $MODIFY_DIR_CREATE "$VPN_SWITCH_BASE/.tmp/batch-exits" 2>>"$LOG_FILE" || true
         fi
         # complete works with or without a database: with one, placeholders
         # complete to real configs/sessions; without, only the command words.
         # Keyed on the first word: the words being completed may themselves
         # be 'help' or 'bootstrap' and must not trigger their special cases.
-        if [ "${1:-}" = "complete" ] && [ ! -d "$VPN_SWITCH_BASE" ]; then
-          VPN_SWITCH_BASE="${TMPDIR:-/tmp}"
+        if [ "$first" = "complete" ] && [ ! -d "$VPN_SWITCH_BASE" ]; then
+          VPN_SWITCH_BASE="$VPN_SWITCH_ROOT"
+          $MODIFY_DIR_CREATE "$VPN_SWITCH_BASE/.tmp/batch-exits" 2>>"$LOG_FILE" || true
         fi
 
-        # Ensure interpreter variables have defaults (no .env files available)
-        # Start with CACHE_ENV_ARGS if set (e.g., from bootstrap's init call)
-        env_args="${VPN_SWITCH_CACHE_ENV_ARGS:-}"
-        ensure_interpreter_var "VPN_SWITCH_TERMINAL_INTERPRETER"
-        ensure_interpreter_var "VPN_SWITCH_COMBINATOR_INTERPRETER"
-        ensure_interpreter_var "VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER"
-        # complete emits words for the shell, never commands: its cat pin must
-        # hold even on a database that predates the template (no env sync yet)
-        # and even when the user flipped the terminal interpreter to sh.
-        if [ "${1:-}" = "complete" ]; then
-          ensure_interpreter_var "VPN_SWITCH_INTERPRETER_complete"
-        fi
-        # import before any database: its batch (import bootstrap) runs under
-        # the pin the template ships (sh -e) -- no .env layer to read it from.
-        if [ "${1:-}" = "import" ]; then
-          ensure_interpreter_var "VPN_SWITCH_INTERPRETER_import_bootstrap"
-        fi
-        eval "export $env_args"
+        # The environment is the one this process was started in (the
+        # database's, or the template's where there is none). Two pins are
+        # the template's whatever a database says:
+        # complete emits words for the shell, never commands: its cat pin
+        # holds even when the user flipped the terminal interpreter to sh;
+        # import before any database runs its batch (import bootstrap) under
+        # the pin the template ships (sh -e).
+        local V Q
+        case "$first" in
+          complete)
+            template_value VPN_SWITCH_INTERPRETER_complete "$(platform_name)"; q "$V"
+            VPN_SWITCH_CACHE_ENV_ARGS="$VPN_SWITCH_CACHE_ENV_ARGS VPN_SWITCH_INTERPRETER_complete=$Q" ;;
+          import)
+            template_value VPN_SWITCH_INTERPRETER_import_bootstrap "$(platform_name)"; q "$V"
+            VPN_SWITCH_CACHE_ENV_ARGS="$VPN_SWITCH_CACHE_ENV_ARGS VPN_SWITCH_INTERPRETER_import_bootstrap=$Q" ;;
+        esac
+        eval "export $VPN_SWITCH_CACHE_ENV_ARGS"
 
         local exit_code
         process_arguments "$@"

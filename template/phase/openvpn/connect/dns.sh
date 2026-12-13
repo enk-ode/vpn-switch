@@ -46,7 +46,7 @@ EOF
         cat <<'EOF'
 echo "==> Phase: dns (prepare)" >&2
 # Check resolvconf availability (optional - VPN works without it)
-command -v /usr/local/sbin/ovpn-resolvconf-up >/dev/null 2>&1
+command -v "$resolvconf_up" >/dev/null 2>&1
 verify_dns prepare $?
 EOF
         ;;

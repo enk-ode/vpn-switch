@@ -28,8 +28,12 @@ set -u
 #-----------------------------------------------------------------------------
 
 SCRIPT="./vpn-switch.sh"
-PROFILE="${1:-minimal}"
-ITERATIONS="${2:-5}"
+if [ $# -ne 2 ]; then
+  echo "usage: vpn-switch-benchmark.sh <profile> <iterations>" >&2
+  exit 64
+fi
+PROFILE="$1"
+ITERATIONS="$2"
 
 # Validate profile
 case "$PROFILE" in
@@ -49,7 +53,7 @@ if ! expr "$ITERATIONS" : '^[0-9][0-9]*$' >/dev/null 2>&1; then
 fi
 
 # Test base directory
-BENCHMARK_BASE="${TMPDIR:-/tmp}/vpn-switch-benchmark.$$"
+BENCHMARK_BASE="$(mktemp -d /tmp/vpn-switch-benchmark.XXXXXX)"
 
 # Timing results storage
 TIMING_RESULTS=""

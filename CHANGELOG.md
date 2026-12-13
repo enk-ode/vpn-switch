@@ -6,6 +6,67 @@ All notable changes to vpn-switch are documented here. The format is based on
 
 ## [Unreleased] — towards 1.0.0
 
+- The previews `wireguard patch <config>` and `openvpn patch <config>` show
+  `PrivateKey`, `PresharedKey` and the inline blocks that hold a secret (`key`,
+  `tls-auth`, `tls-crypt`, `tls-crypt-v2`, `secret`, `pkcs12`,
+  `auth-user-pass`, `http-proxy-user-pass`, `askpass`) as `<redacted>`: what a
+  command prints is kept in its trace. The session patch writes from file to
+  file and is unchanged.
+- One program, one variable: `VPN_SWITCH_BINARY_<name>`. `VPN_SWITCH_PFCTL`,
+  `VPN_SWITCH_WG` and `VPN_SWITCH_INSTALL` are now `VPN_SWITCH_BINARY_pfctl`,
+  `VPN_SWITCH_BINARY_wg` and `VPN_SWITCH_BINARY_install`; the resolvconf
+  helpers are `VPN_SWITCH_BINARY_{wg,ovpn}_resolvconf_{up,down}` (they replace
+  `VPN_SWITCH_RESOLVCONF_<protocol>`); `VPN_SWITCH_OPENVPN` is gone
+  (`VPN_SWITCH_BINARY_openvpn` was the one in force). The phases call every
+  program through its variable: `wg show` and the helpers under
+  `/usr/local/sbin` were fixed in the phase scripts. The firewall phase loads
+  `VPN_SWITCH_PF_CONF` (it loaded `/etc/pf.conf` whatever the variable said).
+  `binaries validate` looks for the programs in `VPN_SWITCH_PATH`, where the
+  generated scripts find them. After the upgrade, once: `vpn-switch sync |
+  sh` (the variables of the profile and the phase scripts of the database);
+  a value set under an old name is set again under the new one.
+- `VPN_SWITCH_PREFIX` is the installation prefix, written by the installer;
+  `VPN_SWITCH_LIBDIR` is derived from it. `gmake install PREFIX=<other>` now
+  yields a working installation: the helpers are found under `<other>/sbin`.
+
+- Help, as in the sister tools. `help env [<name> [<location>]]` and
+  `help intp <function> [<location>]` replace `helpenv` and `helpintp`;
+  `help env` alone lists the documented variables. `environment init
+  [<profile>]` replaces `env sync`: it installs the variables of one
+  profile into `.env/default` (without a name the database's own, which
+  `profile show` names), removes a default the profile no longer lists,
+  and is a line of `sync`. The topics `help environment`, `help profile`
+  and `help phases` are files under `template/manual/`. The manual is
+  generated: `help manual` writes it from `template/manual/`, the help
+  blocks and the `# @summary` line of each setting, and `gmake manpage`
+  renders it. The checks of `validate` (`install validate`, `database
+  validate`, ...), `list`, `link`, `remove` and `phases lift` are
+  described commands; a command names the settings it reads. After an
+  upgrade of an existing database, once: `vpn-switch environment init
+  <profile> | sh`, with the profile the database was made with.
+- Variables are never implicit. No line reads a variable with a fallback
+  (`${NAME:-value}` and its three siblings are gone from program, templates,
+  service scripts and suites; an architecture rule holds every tracked file
+  against them). An unset variable stops the run and names itself. The
+  context a call hands to its children is built once (`context_enter`) and
+  handed on whole; a database that lacks a variable of its profile stops the
+  call (`vpn-switch environment init` brings it to the template); every platform
+  variable is checked once the platform file is read. A comment or blank
+  first line in an `.env` file is the empty value, no longer "unset";
+  `optional_get_or_else <NAME> <default>` is the one access with a default,
+  for an empty variable only. The profile minimal gains
+  `VPN_SWITCH_USER_openvpn`, `VPN_SWITCH_GROUP_openvpn` and
+  `VPN_SWITCH_DNS_UPDOWN_openvpn` (the OpenVPN patch reads them). Bootstrap
+  runs in one complete environment (the template's) instead of three
+  hand-written partial ones. FreeBSD rc.d declares its variables with
+  `set_rcvar`; the resolvconf hooks refuse a call without an interface.
+  After an upgrade: `vpn-switch environment init`.
+- Firewall connect phase: the two table files are
+  `VPN_SWITCH_VPN_DNS_TABLE` and `VPN_SWITCH_VPN_REMOTES_TABLE` (new), no
+  longer fixed paths; `VPN_SWITCH_PROTON_REMOTES_TABLE`, which nothing
+  read, is gone. A session without a disconnect script (made before the
+  phases) is refused with the way to create it again; the legacy
+  teardown with its built-in defaults is gone.
 - `status` names the session that owns the interface: a line `Session:`
   with its PID, its saved names, its config and its start, as `session
   list` shows them.
@@ -68,7 +129,7 @@ All notable changes to vpn-switch are documented here. The format is based on
   the choice can change without a new import. The preview (`wireguard
   patch`) and the session patch of `start` are one program now
   (`template/awk/wireguard-patch.awk`). Databases from before the variable
-  need `vpn-switch env sync` once.
+  need `vpn-switch environment init` once.
 - The credentials file of OpenVPN documented end to end: the pin
   `VPN_SWITCH_CREDENTIALS_openvpn` in the manual's ENVIRONMENT and EXAMPLES,
   `@env` on `openvpn start` and `openvpn patch`, and a tutorial
@@ -159,10 +220,11 @@ capabilities present at 1.0.
   test C fails if a usage placeholder has no source.
 - `completion/vpn-switch.bash`: the bash side, a thin loop over that output,
   installed to `share/bash-completion/completions/vpn-switch` by `gmake
-  install`. Existing databases pick up the display pin with `vpn-switch env
-  sync`.
-- Usage lines `helpenv [<name> [<location>]]` and `helpintp <fn> [<location>]`
-  now write the layer placeholder in angle brackets like every other one.
+  install`. Existing databases pick up the display pin with `vpn-switch
+  environment init`.
+- Usage lines `help env [<name> [<location>]]` and `help intp <function>
+  [<location>]` write the layer placeholder in angle brackets like every
+  other one.
 
 **Protocols & connection**
 

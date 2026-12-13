@@ -1,4 +1,5 @@
 /sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin
+# @summary PATH of vpn-switch itself and of the interpreter of each function: where the tools called by bare name are found (sed, grep, stat, ifconfig, pfctl, wg)
 # PATH for vpn-switch.sh command execution (colon-separated)
 # Used when running vpn-switch.sh and generating phase scripts
 #

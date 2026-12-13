@@ -5,7 +5,6 @@
 **Documentation:**
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - Combinator architecture and design
 - [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md) - Technical requirements
-- [docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md) - Key architectural decisions
 - [docs/DEBUGGING_GUIDE.md](docs/DEBUGGING_GUIDE.md) - Debugging methodology
 - [QUICK_REFERENCE.md](QUICK_REFERENCE.md) - Command cheatsheet
 - [COMMIT_CHECKLIST.md](COMMIT_CHECKLIST.md) - Definition of done
@@ -123,7 +122,9 @@ vpn-switch/
 ### Key Variables
 
 - `VPN_SWITCH_BASE` - Database directory (user data)
-- `VPN_SWITCH_LIBDIR` - Library directory (include/, template/)
+- `VPN_SWITCH_PREFIX` - Installation prefix (written by the installer; empty in a checkout)
+- `VPN_SWITCH_LIBDIR` - Library directory (include/, template/), derived from the prefix
+- `VPN_SWITCH_BINARY_<name>` - one program, one variable (phases never name a program or a prefix path)
 - `VPN_SWITCH_TEMPLATE_DIR` - Template directory (derived from LIBDIR)
 
 ---

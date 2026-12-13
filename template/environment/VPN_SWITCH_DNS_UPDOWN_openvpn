@@ -1,3 +1,5 @@
+
+# @summary Value of the dns-updown directive in patched OpenVPN configs; empty: no directive is added
 # VPN_SWITCH_DNS_UPDOWN_openvpn - Control OpenVPN's built-in dns-updown hook
 #
 # Optional value for the "dns-updown" directive in patched OpenVPN

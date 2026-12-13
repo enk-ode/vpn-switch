@@ -1,3 +1,4 @@
 tar -xzf "$a" -C "$d"
+# @summary The unpacking command of 'extract': $a is the archive, $d the destination
 # The unpacking template for 'extract'. $a is the archive, $d the
 # destination. Alternative: unzip -q "$a" -d "$d"

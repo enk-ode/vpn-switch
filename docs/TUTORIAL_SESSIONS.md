@@ -235,7 +235,7 @@ This is the exact script `session start` executes, so it is also a debugging
 tool:
 
 ```console
-$ vpn-switch session show work | sed 's/^# //' > /tmp/connect-work.sh
+$ vpn-switch session show work | sed 's/^# //' > ~/connect-work.sh
 ```
 
 ## Step 6: Cleanup

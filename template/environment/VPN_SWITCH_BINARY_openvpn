@@ -1,14 +1,15 @@
 openvpn
-# VPN_SWITCH_BINARY_openvpn - OpenVPN process binary
+# @summary Name of the OpenVPN program: how running sessions are recognised and what the vpn phase starts
+# VPN_SWITCH_BINARY_openvpn - the program of the protocol openvpn
 #
-# Used to identify running OpenVPN processes and to execute OpenVPN commands.
-# This follows the VPN_SWITCH_BINARY_<protocol> naming convention for
-# protocol-agnostic binary lookup.
+# One program, one variable: VPN_SWITCH_BINARY_<name>. The value is the name
+# of the program (found in VPN_SWITCH_PATH, which the generated scripts run
+# under) or a path; a prefix such as 'doas' may stand in front.
+# The two protocol programs are named by their protocol, so a session's
+# program is found from its protocol.
 #
-# Default: openvpn (expects binary in PATH)
-# FreeBSD typical location: /usr/local/sbin/openvpn
+# Default: openvpn (package openvpn)
 #
 # Used by:
-#   - check_and_create_session(): Detect running VPN processes
-#   - _openvpn_connect1(): Execute OpenVPN connection
-#   - _openvpn_disconnect1(): Execute OpenVPN disconnection
+#   - phase vpn (connect, disconnect)
+#   - session detection, binaries validate, inspect

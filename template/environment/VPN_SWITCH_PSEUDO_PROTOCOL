@@ -1,4 +1,5 @@
 session environment openpgp provenance export
+# @summary Directories at the top of a database that are not VPN protocols (the commands that walk the protocols pass them over)
 # VPN_SWITCH_PSEUDO_PROTOCOL - Space-separated list of pseudo-protocol directories
 #
 # Pseudo-protocols are top-level directories in VPN_SWITCH_BASE that are NOT

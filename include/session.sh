@@ -68,7 +68,7 @@ __session_disconnect1() {
 
   # Validate protocol metadata exists and protocol directory exists (filesystem-based detection)
   if [ -z "$session_protocol" ] || [ ! -d "$VPN_SWITCH_BASE/$session_protocol" ]; then
-    echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error \"Invalid protocol for session $session_pid: '${session_protocol:-[empty]}'\""
+    echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error \"Invalid protocol for session $session_pid: '$(optional_get_or_else session_protocol '[empty]')'\""
     return 0
   fi
 
@@ -175,7 +175,7 @@ session_names() {
       names="${names:+$names,}$link_name"
     done
   fi
-  printf '%s\n' "${names:--}"
+  optional_get_or_else names -
 }
 
 # session_owner_line - the line of 'status' for the session that owns an
@@ -428,6 +428,7 @@ _session_show1() {
 # @param   name|PID  session to remove (refuses if active)
 # @returns shell commands (remove session directory and links)
 # @example vpn-switch session remove 12345
+# @secret  the session copy of the configuration (.session/<pid>/): removed with the session
 # @see     session clean
 #@end
 _session_remove1() {
@@ -706,6 +707,7 @@ EOF
 # @group   sessions
 # @returns cleanup report (commands are executed directly, interpreter: sh)
 # @example vpn-switch session clean
+# @secret  the session copies of dead sessions: removed
 # @see     session remove
 # @see     session refresh
 #@end
@@ -972,7 +974,7 @@ _session_refresh0() {
     elif [ "$current" = "$best" ]; then
       echo "echo '# $iface: ownership already correct ($best)'"
     else
-      echo "echo '# $iface: re-pointing ownership ${current:-none} -> $best'"
+      echo "echo '# $iface: re-pointing ownership $(optional_get_or_else current none) -> $best'"
       echo "$MODIFY_LINK_FORCE '../.session/$best' '$link'"
       changed=$((changed + 1))
     fi
@@ -1306,7 +1308,7 @@ random_select() {
 #
 resolve_default_or_random() {
   local dir="$1"
-  local pattern="${2:-*}"
+  local pattern="$2"
 
   # Check for default symlink
   if [ -L "$dir/default" ]; then

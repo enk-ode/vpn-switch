@@ -1,4 +1,5 @@
 dns vpn firewall
+# @summary The phases of disconnect, in order: phase[:backend][@profile] separated by blanks
 # Disconnection phases to execute (space-separated list).
 #
 # Phases are executed in order during VPN disconnection. Typically

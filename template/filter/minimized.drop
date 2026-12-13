@@ -1,5 +1,10 @@
 # filter minimized: only the operational directories are dropped by name;
 # the keep table says what the rescue vocabulary is.
 # <glob> <reason>
+# A GnuPG home inside a key record: the rescue verifies, it does not sign --
+# the private halves stay home.
+*/private-keys-v1.d/* secret
+*/openpgp-revocs.d/* secret
+*/secring.gpg secret
 */.tmp/* operational
 */.log/* operational

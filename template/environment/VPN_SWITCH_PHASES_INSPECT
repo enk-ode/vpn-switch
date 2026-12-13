@@ -1,4 +1,5 @@
 firewall vpn dns
+# @summary The phases 'inspect' shows per protocol, in order
 # Inspection phases to execute (space-separated list).
 #
 # Phases are executed once per protocol during diagnostic inspection.

@@ -10,12 +10,16 @@
 # Usage: command | markdown-formatter.sh element [args...]
 
 # Parse command-line arguments
-ELEMENT="${1:-paragraph}"
+if [ $# -eq 0 ]; then
+  echo "usage: markdown-formatter.sh <element> [key=value]..." >&2
+  exit 64
+fi
+ELEMENT="$1"
 shift
 
 # Parse key=value arguments
-DEPTH=""
-TITLE=""
+DEPTH="1"
+TITLE="Section"
 LANG=""
 CAPTION=""
 LABEL=""
@@ -40,12 +44,12 @@ case "$ELEMENT" in
   section)
     # Create markdown section with heading
     # depth determines heading level (1-6)
-    heading_level=${DEPTH:-1}
+    heading_level=$DEPTH
     [ "$heading_level" -gt 6 ] && heading_level=6
     heading=$(printf '#%.0s' $(seq 1 $heading_level))
 
     echo ""
-    echo "$heading ${TITLE:-Section}"
+    echo "$heading $TITLE"
     echo ""
     if [ -n "$LABEL" ]; then
       echo "{#$LABEL}"

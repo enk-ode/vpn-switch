@@ -13,7 +13,10 @@
 #     AllowedIPs stays as it is: '::/0' there routes IPv6 into the tunnel, where it
 #     ends -- on a host without IPv6 that is the wanted direction for a stray packet.
 #   - ipv6 = keep: the lists pass through untouched.
-#   awk -v keepalive=<seconds> -v ipv6=<keep|strip> -v hooks=<keep|strip> -f wireguard-patch.awk <config>
+#   - secrets = redact: the values of PrivateKey and PresharedKey show as <redacted> --
+#     the preview's output is kept in the trace; secrets = keep: they pass through
+#     (the session patch, which writes from file to file).
+#   awk -v keepalive=<seconds> -v ipv6=<keep|strip> -v hooks=<keep|strip> -v secrets=<keep|redact> -f wireguard-patch.awk <config>
 function trim(s) {
         sub(/^[ \t]+/, "", s); sub(/[ \t\r]+$/, "", s)
         return s
@@ -26,6 +29,11 @@ BEGIN {
         }
         if (hooks != "keep" && hooks != "strip") {
                 printf "# Error: wireguard patch: hooks is '%s' (keep or strip)\n", hooks > "/dev/stderr"
+                failed = 1
+                exit 1
+        }
+        if (secrets != "keep" && secrets != "redact") {
+                printf "# Error: wireguard patch: secrets is '%s' (keep or redact)\n", secrets > "/dev/stderr"
                 failed = 1
                 exit 1
         }
@@ -62,6 +70,10 @@ ipv6 == "strip" && (key == "address" || key == "dns") {
                 next
         }
         print name " = " kept
+        next
+}
+secrets == "redact" && (key == "privatekey" || key == "presharedkey") {
+        print trim(substr($0, 1, eq - 1)) " = <redacted>"
         next
 }
 { print }

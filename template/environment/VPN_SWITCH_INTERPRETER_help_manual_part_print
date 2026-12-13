@@ -1,0 +1,7 @@
+cat
+#
+# @summary Interpreter for 'help manual part print' -- one part of the manual as text
+# @default cat
+# @see VPN_SWITCH_INTERPRETER_help
+#
+# Text terminal of 'help manual part': the markdown is shown.

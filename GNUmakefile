@@ -37,7 +37,9 @@ BINDIR      := $(PREFIX)/bin
 
 # System binary directory (root-only helpers).
 # resolvconf-up/down scripts that mutate DNS and reload local_unbound live
-# here. Phase scripts call them via their absolute /usr/local/sbin paths.
+# here. Phase scripts call them by name (VPN_SWITCH_BINARY_*_resolvconf_*)
+# and find them in VPN_SWITCH_PATH; install-base adds this directory to the
+# installed defaults of VPN_SWITCH_PATH and PATH (inspect) when it is not in them.
 SBINDIR     := $(PREFIX)/sbin
 
 # Package-private library directory (include/, template/).
@@ -66,7 +68,7 @@ BUILD_DIR   := .build
 INDEX_DIR   := $(BUILD_DIR)/index
 
 # Helper scripts (DNS resolvconf integration — currently FreeBSD-specific,
-# called by template/phase/{wireguard,base}/.../dns.sh from $(SBINDIR)/).
+# called by the dns phases by name, installed to $(SBINDIR)/).
 HELPER_SCRIPTS := \
     template/phase/base/dns/resolvconf/wg-resolvconf-up \
     template/phase/base/dns/resolvconf/wg-resolvconf-down \
@@ -136,7 +138,7 @@ help:
 	@echo "  make test-integration     Run integration tests only"
 	@echo "  make test-arch            Run architecture tests only"
 	@echo "  make metadata             Regenerate function metadata + template/VERSION"
-	@echo "  make manpage              Regenerate docs/vpn-switch.{1,html} from .1.md (needs pandoc)"
+	@echo "  make manpage              Regenerate docs/vpn-switch.{1.md,1,html} from 'help manual' (needs pandoc, mandoc)"
 	@echo "  make check                Syntax check all scripts"
 	@echo "  make shellcheck           Run shellcheck linter"
 	@echo "  make lint                 Run all linters (check + shellcheck)"
@@ -191,7 +193,8 @@ install: metadata install-base install-platform
 	@echo "  3. Import VPN config:     vpn-switch wireguard import /path/to/config.conf"
 
 # install-base copies the platform-agnostic file set:
-#   - Main script to $(BINDIR) (with $(LIBDIR) baked in via sed)
+#   - Main script to $(BINDIR) (with $(PREFIX) written in via sed; the
+#     program derives its library directory from it)
 #   - resolvconf helpers to $(SBINDIR) (root-only; reload local_unbound).
 #     Phase scripts call them by absolute /usr/local/sbin paths so this is
 #     a contract.
@@ -208,8 +211,9 @@ install-base:
 	@$(INSTALL) -d -m 755 $(DESTDIR)$(LIBDIR)/template
 	@$(INSTALL) -d -m 755 $(DESTDIR)$(DOCDIR)
 	@$(INSTALL) -d -m 755 $(DESTDIR)$(MANDIR)
-	@sed 's|: "$${VPN_SWITCH_LIBDIR:=.*}"|: "$${VPN_SWITCH_LIBDIR:=$(LIBDIR)}"|' \
+	@sed "s|^  context_initial VPN_SWITCH_PREFIX ''\$$|  context_initial VPN_SWITCH_PREFIX $(PREFIX)|" \
 	    $(SCRIPT) > $(DESTDIR)$(BINDIR)/vpn-switch
+	@grep -q '^  context_initial VPN_SWITCH_PREFIX $(PREFIX)$$' $(DESTDIR)$(BINDIR)/vpn-switch
 	@chmod 755 $(DESTDIR)$(BINDIR)/vpn-switch
 	@for script in $(HELPER_SCRIPTS); do \
 	    $(INSTALL) -m 755 $$script $(DESTDIR)$(SBINDIR)/; \
@@ -219,6 +223,12 @@ install-base:
 	@find $(DESTDIR)$(LIBDIR)/template -type f -exec chmod 644 {} \;
 	@find $(DESTDIR)$(LIBDIR)/template -type d -exec chmod 755 {} \;
 	@cd $(DESTDIR)$(LIBDIR)/template/platform && rm -f default && ln -s $(PLATFORM).sh default
+	@for f in $(DESTDIR)$(LIBDIR)/template/environment/VPN_SWITCH_PATH $(DESTDIR)$(LIBDIR)/template/environment/PATH; do \
+	    case ":$$(head -n 1 $$f):" in \
+	    *:$(SBINDIR):*) ;; \
+	    *) sed '1s|$$|:$(SBINDIR)|' $$f > $$f.new && mv $$f.new $$f && chmod 644 $$f ;; \
+	    esac; \
+	done
 	@for doc in $(DOC_FILES); do \
 	    if [ -f "$$doc" ]; then $(INSTALL) -m 644 "$$doc" $(DESTDIR)$(DOCDIR)/; fi; \
 	done
@@ -287,9 +297,12 @@ metadata:
 	@git rev-parse HEAD > template/VERSION 2>/dev/null || cp VERSION template/VERSION 2>/dev/null || echo "unknown" > template/VERSION
 	@echo "  template/VERSION: $$(cat template/VERSION)"
 
-# Regenerate man page (groff) and HTML rendering from the single Markdown
-# source. Both outputs are committed so packagers/users don't need pandoc;
-# only contributors editing the manpage source need it.
+# The manual: 'vpn-switch help manual' writes docs/vpn-switch.1.md (the prose
+# parts of template/manual/, COMMANDS from the help corpus, ENVIRONMENT from
+# the variable templates), pandoc renders the man page from it, mandoc the
+# HTML. All four outputs are committed so packagers and users need neither
+# tool. The call names a database that does not exist: the manual is written
+# from the templates alone, whatever database the caller has.
 manpage:
 	@command -v pandoc >/dev/null 2>&1 || { \
 	    echo "pandoc not found. Install with:"; \
@@ -297,18 +310,13 @@ manpage:
 	    echo "  Debian:  apt install pandoc"; \
 	    exit 1; \
 	}
-	@echo "Regenerating COMMANDS section from #@help corpus..."
-	@sh scripts/generate-help-manpage.sh
-	@echo "Generating docs/vpn-switch.1 (groff man page)..."
-	@pandoc -s -t man docs/vpn-switch.1.md -o docs/vpn-switch.1
-	@echo "Generating docs/vpn-switch.html (web rendering: mandoc from the man page, the same look as the man page in a terminal)..."
+	@command -v mandoc >/dev/null 2>&1 || { echo "mandoc not found"; exit 1; }
+	@VPN_SWITCH_BASE=$(CURDIR)/$(BUILD_DIR)/no-database sh ./$(SCRIPT) help manual > docs/vpn-switch.1.md
+	@pandoc -f markdown-tex_math_dollars-raw_tex -s -t man docs/vpn-switch.1.md -o docs/vpn-switch.1
+	@mandoc -T lint docs/vpn-switch.1
 	@mandoc -T html -O style=man.css docs/vpn-switch.1 > docs/vpn-switch.html
-	@cp docs/vpn-switch.html docs/index.html   # GitHub Pages landing page (served from /docs)
-	@echo "  → docs/vpn-switch.1"
-	@echo "  → docs/vpn-switch.html"
-	@echo "  → docs/index.html (GitHub Pages)"
-	@echo "  Preview man:  man ./docs/vpn-switch.1"
-	@echo "  Preview html: \$$BROWSER docs/vpn-switch.html"
+	@cp docs/vpn-switch.html docs/index.html
+	@echo "manpage: docs/vpn-switch.1.md docs/vpn-switch.1 docs/vpn-switch.html docs/index.html"
 
 check:
 	@echo "Syntax check: $(SCRIPT)"

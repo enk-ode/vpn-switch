@@ -1,4 +1,5 @@
 0
+# @summary 1 colours the output; any other value, the empty one included, is plain text
 # Enable ANSI color output in messages
 # Controls whether display() function uses colors
 #
@@ -6,7 +7,5 @@
 #   0 - Plain text output (default)
 #   1 - Colored output (errors=red, warnings=yellow, etc.)
 #
-# Automatically detected if terminal supports colors
-# Override for scripts/logs: export VPN_SWITCH_DISPLAY_ANSI=0
-#
-# Note: Empty lines, blank lines, or comment lines are treated as "unset"
+# Nothing is detected: only the value 1 colours the output; any other value,
+# the empty one included, is plain text.

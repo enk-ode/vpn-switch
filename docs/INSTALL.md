@@ -44,7 +44,7 @@ With the default `PREFIX=/usr/local`:
 | Path | Contents | Why this location |
 |---|---|---|
 | `$(PREFIX)/bin/vpn-switch` | Main CLI script | User-runnable, never needs root |
-| `$(PREFIX)/sbin/{wg,ovpn}-resolvconf-{up,down}` | DNS helper scripts | Root-only (reload `local_unbound`). Phase scripts call them by absolute path. |
+| `$(PREFIX)/sbin/{wg,ovpn}-resolvconf-{up,down}` | DNS helper scripts | Root-only (reload `local_unbound`). Phase scripts call them by name (`VPN_SWITCH_BINARY_*_resolvconf_*`) and find them in `VPN_SWITCH_PATH`. |
 | `$(PREFIX)/lib/vpn-switch/include/*.sh` | Shell module library | Package-private code |
 | `$(PREFIX)/lib/vpn-switch/template/` | Templates: env defaults, phase scripts, platform variables | Package-private data; sourced at runtime via `VPN_SWITCH_LIBDIR` |
 | `$(PREFIX)/share/doc/vpn-switch/` | `README.md`, `LICENSE`, `QUICK_REFERENCE.md` | Standard FHS doc location |
@@ -64,7 +64,10 @@ FHS does not mandate where a shell-based package puts its private files; both
 `lib/vpn-switch/` and `share/vpn-switch/` are acceptable for package-private
 trees. We use `lib/` for cohesion: the script sources
 `$VPN_SWITCH_LIBDIR/include/*.sh` and reads `$VPN_SWITCH_LIBDIR/template/...`
-from one root, one variable.
+from one root, one variable. The installer writes one value into the installed
+program, its prefix (`VPN_SWITCH_PREFIX`); the library directory is derived
+from it (`<prefix>/lib/vpn-switch`). In a checkout the prefix is empty and the
+program files lie beside the script.
 
 ---
 
@@ -95,13 +98,17 @@ sudo gmake install PREFIX=/opt/local     # install into /opt/local
 ```
 
 `$(BINDIR)`, `$(SBINDIR)`, `$(LIBDIR)`, `$(DOCDIR)` derive from `$(PREFIX)`
-automatically.
+automatically. When `$(SBINDIR)` is not in the defaults of `VPN_SWITCH_PATH`
+and `PATH`, the installer appends it to the installed defaults, so the
+generated scripts and `inspect` of a new database find the resolvconf
+helpers. A database that exists keeps its own values (`vpn-switch setenv
+VPN_SWITCH_PATH ...`).
 
 ### Packaging staging (DESTDIR)
 
 ```sh
-gmake install DESTDIR=/tmp/staging       # no sudo — staged tree
-find /tmp/staging                        # inspect what would be installed
+gmake install DESTDIR=$HOME/staging     # no sudo — staged tree
+find ~/staging                           # inspect what would be installed
 ```
 
 The standard packaging pattern: build with `DESTDIR`, then create the package
@@ -131,8 +138,8 @@ vpn-switch validate
 ```
 
 This runs a full system check: install layout, platform symlink correctness vs.
-detected OS, `template/VERSION` presence, resolvconf helper presence at
-`/usr/local/sbin/`, configured binaries (`wg`, `wg-quick`, `openvpn`, `pfctl`),
+detected OS, `template/VERSION` presence, resolvconf helper presence under
+`<prefix>/sbin/`, every program of `VPN_SWITCH_BINARY_*` in `VPN_SWITCH_PATH`,
 and — if you have bootstrapped a database — DB structure, permissions, and
 version drift. See [TUTORIAL_TROUBLESHOOTING.md](TUTORIAL_TROUBLESHOOTING.md)
 for walking through validate output.
@@ -265,7 +272,7 @@ execution contexts:
 | Variable | Used by | Default | Purpose |
 |---|---|---|---|
 | `PATH` | `vpn-switch.sh` itself | `/sbin:/bin:/usr/bin:/usr/local/bin` | Management ops, file/text tools, inspection |
-| `VPN_SWITCH_PATH` | Generated connect/disconnect scripts | `/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin` | VPN admin tools (pfctl, wg-quick, openvpn) |
+| `VPN_SWITCH_PATH` | Generated connect/disconnect scripts | `/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin` | Every program of `VPN_SWITCH_BINARY_*` (pfctl, wg, wg-quick, openvpn, install, the resolvconf helpers) |
 
 Two paths because the contexts have different needs: management never needs the
 privileged `sbin` admin binaries, while connect/disconnect do.

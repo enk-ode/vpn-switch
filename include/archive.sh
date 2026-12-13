@@ -143,7 +143,7 @@ _export_fresh1() {
 # @env     VPN_SWITCH_ARCHIVE_ATTEST_KEY  the openpgp record that signs
 #@end
 ___export_pair4() {
-        local work="$VPN_SWITCH_BASE/export" key="${VPN_SWITCH_ARCHIVE_ATTEST_KEY:-}"
+        local work="$VPN_SWITCH_BASE/export" key="$VPN_SWITCH_ARCHIVE_ATTEST_KEY"
         printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" archive key pinned"
         printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" export fresh '$2'"
         printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" dump '$4' > '$2'"
@@ -163,7 +163,7 @@ ___export_pair4() {
 _dump_header1() {
         local commit=""
         commit=$(git -C "$VPN_SWITCH_LIBDIR" rev-parse --short HEAD 2>/dev/null)
-        printf '# vpn-switch database dump\n# Generator: vpn-switch %s %s\n# Version: %s\n' "$VPN_SWITCH_FORMAT" "${commit:-unknown}" "$VPN_SWITCH_FORMAT"
+        printf '# vpn-switch database dump\n# Generator: vpn-switch %s %s\n# Version: %s\n' "$VPN_SWITCH_FORMAT" "$(optional_get_or_else commit unknown)" "$VPN_SWITCH_FORMAT"
         printf '# Generated: %s\n# Serial: %s\n# Profile: %s\n# Base: %s\n\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$(($1 + 1))" "$(ls "$VPN_SWITCH_BASE/.env/default" 2>/dev/null | sed -n 's/^VPN_SWITCH_PROFILE_//p' | head -n1 | tr '[:upper:]' '[:lower:]')" "$VPN_SWITCH_BASE"
 }
 
@@ -191,8 +191,8 @@ __dump_readable1() {
 # @see     import
 #@end
 __archive_key_pinned0() {
-        if test -n "${VPN_SWITCH_ARCHIVE_ATTEST_KEY:-}" && test -f "$VPN_SWITCH_BASE/openpgp/${VPN_SWITCH_ARCHIVE_ATTEST_KEY:-}/keyid"; then
-                printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'attest key ${VPN_SWITCH_ARCHIVE_ATTEST_KEY:-} pinned'"
+        if test -n "$VPN_SWITCH_ARCHIVE_ATTEST_KEY" && test -f "$VPN_SWITCH_BASE/openpgp/$VPN_SWITCH_ARCHIVE_ATTEST_KEY/keyid"; then
+                printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'attest key $VPN_SWITCH_ARCHIVE_ATTEST_KEY pinned'"
         else
                 printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error 'VPN_SWITCH_ARCHIVE_ATTEST_KEY not set or its openpgp record incomplete (openpgp add <name> <fingerprint>; setenv VPN_SWITCH_ARCHIVE_ATTEST_KEY <name>)'"
         fi
@@ -223,7 +223,7 @@ __restore1() {
 __restore2() {
         local format=""
         format=$(sed -n "s/^# Version: //p" "$1" 2>/dev/null | head -n1)
-        printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" restore 'v${format:-?}' '$1' '$2'"
+        printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" restore 'v$(optional_get_or_else format '?')' '$1' '$2'"
 }
 #@help __restore_v12
 # @internal 'restore v1 <dump> <base>': the dump's serial, read here from its header -> 'restore v1 <dump> <base> <serial>', else an error line (not readable, or no numeric serial)
@@ -244,8 +244,8 @@ __restore_v12() {
 # @env     VPN_SWITCH_ARCHIVE_ATTEST_KEY  the openpgp record naming the pinned signer
 #@end
 __restore_v13() {
-        local key="${VPN_SWITCH_ARCHIVE_ATTEST_KEY:-}" keyid=""
-        keyid=$(head -n1 "$VPN_SWITCH_BASE/openpgp/${key:-.}/keyid" 2>/dev/null | sed 's/^0[xX]//' | tr 'a-f' 'A-F')
+        local key="$VPN_SWITCH_ARCHIVE_ATTEST_KEY" keyid=""
+        keyid=$(head -n1 "$VPN_SWITCH_BASE/openpgp/$(optional_get_or_else key .)/keyid" 2>/dev/null | sed 's/^0[xX]//' | tr 'a-f' 'A-F')
         case "$keyid" in
                 ????????????????*) case "$keyid" in *[!0-9A-F]*) keyid="" ;; esac ;;
                 *) keyid="" ;;
@@ -266,11 +266,11 @@ __restore_v14() {
         if ! test -f "$1.asc"; then
                 why="unsigned: no $1.asc"
         elif test -n "$gh"; then
-                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
         else
-                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
         fi
-        printf '%s\n' "$status" >>"${LOG_FILE:-/dev/null}"
+        printf '%s\n' "$status" >>"$LOG_FILE"
         fpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $3; exit}')
         pfpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $NF; exit}')
         test -n "$why" || case "$status" in
@@ -495,7 +495,7 @@ __collection_readable1() {
 # @see     bundle
 #@end
 __archiver_set0() {
-        if test -n "${VPN_SWITCH_ARCHIVER:-}"; then
+        if test -n "$VPN_SWITCH_ARCHIVER"; then
                 printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'archiver set'"
         else
                 printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error 'bundle: VPN_SWITCH_ARCHIVER not set (environment init <profile>)'"
@@ -550,6 +550,7 @@ __bundle_collection_inside1() {
 # @group   database
 # @internal
 # @env     VPN_SWITCH_ARCHIVER  the packing template; $a is the archive, $b the base directory
+# @secret  the configurations (strategies full and minimized): packed into <bundle> by the archiver, which reads the files; the bundle is not encrypted
 # @see     bundle
 # @env     VPN_SWITCH_ARCHIVE_BASE  the prefix collection lines are written against
 #@end
@@ -557,10 +558,10 @@ _bundle_pack2() {
         local line="" rel="" mrel="" n=0
         mrel=${1#"$VPN_SWITCH_BASE"/}
         mrel=$(dirname "$mrel")/
+        printf '%s\n' "umask 077"
         printf '%s\n' "$MODIFY_DIR_CREATE '$(dirname "$2")'"
         printf "a='%s'\n" "$2"
         printf "b='%s'\n" "$VPN_SWITCH_BASE"
-        printf '%s\n' "umask 077"
         printf '%s\n' "{ $VPN_SWITCH_ARCHIVER ; } <<'VSBUNDLE' || exit 1"
         grep -v '^#' "$1" 2>/dev/null | grep . | sed 's|^"\$VPN_SWITCH_ARCHIVE_BASE"/||'
         printf '%s\n' "${mrel#./}MANIFEST"
@@ -696,7 +697,7 @@ __seal_matches2() {
 #@help __incoming_clear1
 # @command incoming clear <directory>
 # @completion directory files
-# @summary Empty one scratch directory under $VPN_SWITCH_ROOT/incoming/ -- import's own unpacking area, cleared before each extract so a re-import never trips over the last one. The path lies below incoming/ and carries no '..': rewrite to 'incoming remove', else an error line (only import's own scratch is cleared here, never a database)
+# @summary Empty one scratch directory under $VPN_SWITCH_ROOT/incoming/ -- import's own unpacking area, cleared before each extract so a re-import never trips over the last one, and after the restore so the unpacked configurations do not stay behind. The path lies below incoming/ and carries no '..': rewrite to 'incoming remove', else an error line (only import's own scratch is cleared here, never a database)
 # @group   database
 # @see     extract
 # @see     import
@@ -713,6 +714,7 @@ __incoming_clear1() {
 # @summary Act terminal: rm -rf of the scratch directory
 # @group   database
 # @internal
+# @secret  the unpacked bundle of an import (plain configurations): removed
 # @see     incoming clear
 #@end
 _incoming_remove1() {
@@ -746,7 +748,7 @@ ___extract2() {
 # @see     extract
 #@end
 __extractor_set0() {
-        if test -n "${VPN_SWITCH_EXTRACTOR:-}"; then
+        if test -n "$VPN_SWITCH_EXTRACTOR"; then
                 printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'extractor set'"
         else
                 printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error 'extract: VPN_SWITCH_EXTRACTOR not set (environment init <profile>)'"
@@ -786,6 +788,7 @@ __extract_destination_empty1() {
 # @group   database
 # @internal
 # @env     VPN_SWITCH_EXTRACTOR  the unpacking template; $a is the archive, $d the destination
+# @secret  the configurations of a bundle: unpacked under <root>/incoming (0700 under umask 077); 'import' clears it again after the restore
 # @see     extract
 #@end
 _extract_unpack2() {
@@ -835,8 +838,7 @@ __import2() {
 __import_bootstrap2() {
         local pat='^"\$VPN_SWITCH_CONTEXT_SCRIPT" openpgp add ' profile="" tmp="" line="" name="" keyid="" gh="" status="" fpr="" pfpr="" rec="" rgh="" why="" seen=0
         profile=$(sed -n 's/^# Profile: //p' "$1" 2>/dev/null | head -n1)
-        tmp="${TMPDIR:-/tmp}/import-bootstrap.$$"
-        grep "$pat" "$1" > "$tmp" 2>/dev/null
+        tmp=$(grep "$pat" "$1" 2>/dev/null)
         if test -r "$1" && test -f "$1.asc"; then
                 while IFS= read -r line; do
                         seen=1
@@ -847,11 +849,11 @@ __import_bootstrap2() {
                         case "$gh" in '$'*) gh="" ;; esac	# a keyring rebased into the database: it arrives with the bundle
                         test -z "$gh" || test -d "$gh" || continue
                         if test -n "$gh"; then
-                                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
                         else
-                                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
                         fi
-                        printf '%s\n' "$status" >>"${LOG_FILE:-/dev/null}"
+                        printf '%s\n' "$status" >>"$LOG_FILE"
                         fpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $3; exit}')
                         pfpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $NF; exit}')
                         case "$status" in
@@ -860,9 +862,10 @@ __import_bootstrap2() {
                         esac
                         test -n "$fpr" || continue
                         case "$fpr|$pfpr|" in *"$keyid|"*) rec=$name; rgh=$gh; break ;; esac
-                done < "$tmp"
+                done <<LINES
+$tmp
+LINES
         fi
-        rm -f "$tmp"
         if ! test -r "$1"; then
                 printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" error 'import: dump file not found or not readable: $1'"
         elif ! test -f "$1.asc"; then
@@ -904,8 +907,8 @@ ___import_bootstrap6() {
 # @env     VPN_SWITCH_ARCHIVE_ATTEST_KEY  the openpgp record naming the pinned signer
 #@end
 __import3() {
-        local key="${VPN_SWITCH_ARCHIVE_ATTEST_KEY:-}" keyid=""
-        keyid=$(head -n1 "$VPN_SWITCH_BASE/openpgp/${key:-.}/keyid" 2>/dev/null | sed 's/^0[xX]//' | tr 'a-f' 'A-F')
+        local key="$VPN_SWITCH_ARCHIVE_ATTEST_KEY" keyid=""
+        keyid=$(head -n1 "$VPN_SWITCH_BASE/openpgp/$(optional_get_or_else key .)/keyid" 2>/dev/null | sed 's/^0[xX]//' | tr 'a-f' 'A-F')
         case "$keyid" in
                 ????????????????*) case "$keyid" in *[!0-9A-F]*) keyid="" ;; esac ;;
                 *) keyid="" ;;
@@ -926,11 +929,11 @@ __import4() {
         if ! test -f "$1.asc"; then
                 why="unsigned: no $1.asc"
         elif test -n "$gh"; then
-                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
         else
-                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
         fi
-        printf '%s\n' "$status" >>"${LOG_FILE:-/dev/null}"
+        printf '%s\n' "$status" >>"$LOG_FILE"
         fpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $3; exit}')
         pfpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $NF; exit}')
         test -n "$why" || case "$status" in
@@ -971,7 +974,7 @@ __import6() {
         printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" import '$1' '$2' '$3' '$4' '$5' '$6' '$cur'"
 }
 #@help ___import7
-# @internal the import with every detail read: seal verify, incoming clear, extract, manifest verify, provenance add, restore v1
+# @internal the import with every detail read: seal verify, incoming clear, extract, manifest verify, provenance add, restore v1, incoming clear (the unpacked bundle holds the configurations in clear and goes once they are restored)
 #@end
 ___import7() {
         local inc="$VPN_SWITCH_ROOT/incoming/$(basename "$2" | sed 's/\.[a-z.]*$//')"
@@ -981,4 +984,5 @@ ___import7() {
         printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" manifest verify '$inc/export/MANIFEST' '$inc' '$4'"
         printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" provenance add '$1' '$2' '$3' '$4' '$5' '$6' '$7'"
         printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" restore v1 '$1' '$inc' '$3' '$4' '$5' '$6'"
+        printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" incoming clear '$inc'"
 }

@@ -6,7 +6,12 @@
 
 set -e
 
-INTERFACE="${1:-wg0}"
+if [ $# -lt 1 ]; then
+    logger -t "wg-resolvconf" "DOWN: called without an interface"
+    echo "usage: wg-resolvconf-down <interface>" >&2
+    exit 64
+fi
+INTERFACE="$1"
 RESOLVCONF="/sbin/resolvconf"
 
 # Log for debugging via syslog

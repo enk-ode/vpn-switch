@@ -1,3 +1,5 @@
+
+# @summary Group the patched OpenVPN config drops privileges to (the group directive); empty: the config's own directive stays
 # VPN_SWITCH_GROUP_openvpn - Privilege-drop group for OpenVPN configs
 #
 # Optional group name enforced in patched OpenVPN configs via the

@@ -1,4 +1,5 @@
 10.96.0.1
+# @summary DNS server of an OpenVPN session whose config names none
 # VPN_SWITCH_DNS_openvpn - OpenVPN DNS server
 #
 # Default DNS server for OpenVPN connections.

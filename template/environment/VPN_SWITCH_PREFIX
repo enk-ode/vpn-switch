@@ -1,6 +1,10 @@
-/usr/local
-# Installation prefix for FreeBSD packages
-# Used to construct paths to system utilities
+
+# @summary The installation prefix; written by the installer, empty in a checkout -- not a setting of a database
+# VPN_SWITCH_PREFIX - installation prefix
 #
-# Default: /usr/local (FreeBSD standard)
-# Alternative: /opt/local (macports), /usr (Linux)
+# 'gmake install PREFIX=<prefix>' writes its prefix into the installed
+# program. Everything of the installation is found from it:
+#   <prefix>/lib/vpn-switch   the program files (VPN_SWITCH_LIBDIR)
+#   <prefix>/sbin             the resolvconf helpers (VPN_SWITCH_BINARY_*_resolvconf_*)
+#
+# Empty in a checkout: the program files lie beside the script.

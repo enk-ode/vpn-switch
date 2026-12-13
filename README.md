@@ -199,7 +199,7 @@ profiles. The shell side is a few lines: it asks
 their value source through `@defcompletion` / `@completion`). Per user
 without root: copy the file to
 `~/.local/share/bash-completion/completions/vpn-switch`. Databases created
-before this feature need `vpn-switch env sync` once for the display pin.
+before this feature need `vpn-switch environment init` once for the display pin.
 
 ## Requirements
 

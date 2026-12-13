@@ -27,6 +27,10 @@ words before it becomes syntax.
   | `/etc/pf.tables/vpn_remotes` | the tunnel servers | `Endpoint` / `remote` of the started config |
   | `/etc/pf.tables/vpn_dns` | the tunnel's resolver | `DNS` of the config, else `VPN_SWITCH_DNS_<protocol>` |
 
+  The three paths are the values of `VPN_SWITCH_INTERFACES_MACRO`,
+  `VPN_SWITCH_VPN_REMOTES_TABLE` and `VPN_SWITCH_VPN_DNS_TABLE`; a ruleset
+  with another layout sets them with `vpn-switch setenv`.
+
 Nothing else of your ruleset is touched.
 
 ## Step 1: Install the example

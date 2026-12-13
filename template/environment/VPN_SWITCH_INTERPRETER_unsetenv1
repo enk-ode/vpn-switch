@@ -11,7 +11,7 @@ sh
 #   - Checks if variable exists in .env/local/
 #   - Removes file if found
 #   - Shows confirmation message
-#   - Variable falls back to default/template after unset
+#   - The value of .env/default is in force again afterwards
 #
 # Example usage:
 #   vpn-switch unsetenv VPN_SWITCH_DISPLAY_ANSI

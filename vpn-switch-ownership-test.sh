@@ -36,7 +36,9 @@ check(){ # check "<label>" <actual> <expected>
 }
 
 ROOT=$(cd "$(dirname "$0")" && pwd)
-WORK="${TMPDIR:-/tmp}/vpn-switch-ownership-test.$$"
+# The one place this suite settles where its temporary files go
+[ "${TMPDIR+set}" = set ] || TMPDIR=/tmp
+WORK="$TMPDIR/vpn-switch-ownership-test.$$"
 mkdir -p "$WORK"
 trap 'rm -rf "$WORK"' EXIT INT TERM
 
@@ -81,7 +83,8 @@ stub_wgshow() {
 
 # make_session <pid> <iface> <protocol> <pubkey> [started]
 make_session() {
-  local pid="$1" iface="$2" proto="$3" key="$4" started="${5:-2026-01-01 00:00:00}"
+  local pid="$1" iface="$2" proto="$3" key="$4" started="2026-01-01 00:00:00"
+  [ $# -lt 5 ] || started=$5
   local d="$BASE/.session/$pid"
   mkdir -p "$d"
   printf '%s\n' "$proto" > "$d/protocol"

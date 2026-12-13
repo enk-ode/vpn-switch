@@ -1,4 +1,5 @@
 10.2.0.1
+# @summary DNS server of a WireGuard session whose config names none
 # VPN_SWITCH_DNS_wireguard - WireGuard DNS server
 #
 # Default DNS server for WireGuard connections.

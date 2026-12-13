@@ -142,7 +142,7 @@ Exit codes propagate through the execution tree via `VPN_SWITCH_CONTEXT_EXIT_BIT
 ```bash
 process_arguments() {
     # Read inherited exit bits from environment
-    local init_bits="${VPN_SWITCH_CONTEXT_EXIT_BITS:-}"
+    local init_bits="$VPN_SWITCH_CONTEXT_EXIT_BITS"
 
     # Run producer (dispatch in same process)
     dispatch "$@" > "$temp_file"
@@ -210,7 +210,7 @@ EXIT_CODE|function args|BATCH_REF
 ```
 0|_prologue_inspect0|
 130|___wireguard_inspect0|2
-0|_session_inspect0|
+0|___session_inspect0|
 ```
 
 **Nested batch file (batch_id=2):**
@@ -371,4 +371,3 @@ acceptable because batch ids are short-lived within a single invocation.
 
 **Document Status:** Encoding + propagation implemented; decoding/reporting not yet.
 See "Implementation Status" at the top.
-**Consolidated from:** EXIT_CODE_ENCODING_SCHEME.md, EXIT_CODE_PROPAGATION_ANALYSIS.md, EXIT_CODE_PROPAGATION_ENVVAR.md, EXIT_CODE_IMPLEMENTATION_PLAN.md, EXIT_CODE_PROPAGATION_WALKTHROUGH.md, EXIT_BITS_FLOW_ANALYSIS.md

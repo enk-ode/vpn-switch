@@ -1,6 +1,7 @@
-# (disabled - trace logging not active)
+
+# @summary A trace file named by the caller's shell for one call; a variable of the caller, a file of this name in .env is passed over
 #
-# /tmp/vpn-switch-trace.log
+# $HOME/vpn-switch-trace.log
 #
 # Debug trace file - logs command execution flow (dispatch, interpreter resolution, output)
 
@@ -8,17 +9,13 @@ USAGE:
   Set this variable to enable detailed execution tracing for debugging.
 
   Environment variable (one-time):
-    VPN_SWITCH_TRACE_FILE=/tmp/trace.log vpn-switch wireguard start privacy
+    VPN_SWITCH_TRACE_FILE=$HOME/trace.log vpn-switch wireguard start privacy
 
   Persistent configuration (.env/local/VPN_SWITCH_TRACE_FILE):
-    Uncomment the path above: /tmp/vpn-switch-trace.log
+    Put the path on line 1: /home/me/vpn-switch-trace.log
 
-  Disable tracing (three ways):
-    1. Leave empty (blank line)
-    2. Use comment line starting with #
-    3. Remove/unset the variable
-
-    All three are treated as "unset" by build_env_args()
+  No trace file of your own: leave line 1 empty (the value is empty; each
+  call then writes its trace into the database's .log directory).
 
 OUTPUT FORMAT:
   Each trace entry includes:

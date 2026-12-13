@@ -35,7 +35,11 @@ __openvpn_start0() {
 # @returns connect commands (run under the connect interpreter)
 # @example vpn-switch openvpn start work
 # @example vpn-switch openvpn start
-# @env     VPN_SWITCH_CREDENTIALS_openvpn  a bare auth-user-pass line in the config is patched to name this file (two lines, username and password, mode 0600, outside the database); unset, openvpn prompts
+# @env     VPN_SWITCH_INTERFACE_openvpn    the interface of the session
+# @env     VPN_SWITCH_DNS_openvpn          the DNS server when the config names none
+# @env     VPN_SWITCH_PHASES_CONNECT       the phases of the connect script, in order
+# @env     VPN_SWITCH_PHASES_DISCONNECT    the phases of the disconnect script, in order
+# @env     VPN_SWITCH_CREDENTIALS_openvpn  a bare auth-user-pass line in the config is patched to name this file (two lines, username and password, mode 0600, outside the database); empty, openvpn prompts
 # @see     openvpn patch
 # @see     openvpn stop
 # @see     session save
@@ -147,6 +151,7 @@ EOF
 
 #@help _openvpn_patch2
 # @internal session-scoped patch variant (used during connect)
+# @secret  the OpenVPN configuration (inline key blocks, auth-user-pass): openvpn/<name>.ovpn -> .session/<pid>/<interface>.ovpn (0640 inside .session 0700), by awk file to file; openvpn reads the copy, it goes with the session. The credentials file is named by its path, never read
 #@end
 _openvpn_patch2() {
   local session_pid="$1"
@@ -169,7 +174,7 @@ echo "$config_path" > "$session_dir/original"
 $MODIFY_FILE_PERMS 0640 "$session_dir/original"
 
 # Write the patched config
-awk -v iface="$interface" -v pidfile="$session_dir/pid" -v credentials="${VPN_SWITCH_CREDENTIALS_openvpn:-}" -v user="${VPN_SWITCH_USER_openvpn:-}" -v group="${VPN_SWITCH_GROUP_openvpn:-}" -v dnsupdown="${VPN_SWITCH_DNS_UPDOWN_openvpn:-}" -v hooks="$VPN_SWITCH_HOOKS_openvpn" -f "$VPN_SWITCH_TEMPLATE_DIR/awk/openvpn-patch.awk" "$config_path" > "$patched_config" || exit 1
+awk -v iface="$interface" -v pidfile="$session_dir/pid" -v credentials="$VPN_SWITCH_CREDENTIALS_openvpn" -v user="$VPN_SWITCH_USER_openvpn" -v group="$VPN_SWITCH_GROUP_openvpn" -v dnsupdown="$VPN_SWITCH_DNS_UPDOWN_openvpn" -v hooks="$VPN_SWITCH_HOOKS_openvpn" -v secrets=keep -f "$VPN_SWITCH_TEMPLATE_DIR/awk/openvpn-patch.awk" "$config_path" > "$patched_config" || exit 1
 $MODIFY_FILE_PERMS 0640 "$patched_config"
 EOF
 }
@@ -233,14 +238,14 @@ _openvpn_connect1() {
   # OpenVPN configs may not have explicit DNS, so we extract from dhcp-option DNS directives
   local dns_server
   dns_server=$(grep -i '^dhcp-option DNS' "$patched_config" | head -1 | awk '{print $3}')
-  dns_server="${dns_server:-${VPN_SWITCH_DNS_openvpn:-}}"  # No implicit default - must be configured
+  dns_server=$(optional_get_or_else dns_server "$VPN_SWITCH_DNS_openvpn")
 
   # Extract remote server IPs for firewall table (from patched config)
   local remote_ips=$(get_openvpn_remotes "$patched_config")
 
   # Get phase lists
-  local phases_connect="${VPN_SWITCH_PHASES_CONNECT:-firewall vpn dns}"
-  local phases_disconnect="${VPN_SWITCH_PHASES_DISCONNECT:-dns vpn firewall}"
+  local phases_connect="$VPN_SWITCH_PHASES_CONNECT"
+  local phases_disconnect="$VPN_SWITCH_PHASES_DISCONNECT"
 
   # Phase script directory
   local phase_dir="$VPN_SWITCH_BASE/.include/phase/openvpn"
@@ -387,7 +392,7 @@ ___openvpn_stop0() {
 
     # Legacy: infer interface if missing
     if [ -z "$session_interface" ]; then
-      session_interface="${VPN_SWITCH_INTERFACE_openvpn:-tun0}"
+      session_interface="$VPN_SWITCH_INTERFACE_openvpn"
     fi
 
     # Script path uses literal variable reference for portability
@@ -452,48 +457,11 @@ export VPN_PROTOCOL='openvpn'
 "
   export VPN_SWITCH_CONTEXT_DISCONNECT
 
-  # If disconnect.sh exists (phase-based sessions), use it
-  if [ -f "$disconnect_script" ]; then
-    cat "$disconnect_script"
-  else
-    # Legacy fallback for old sessions created before phase-based implementation
-    local original_config=$(cat "$session_dir/original" 2>>"$LOG_FILE" || echo "unknown")
-    local original_config_relative="${original_config#$VPN_SWITCH_BASE/}"
-    original_config_relative="../../$original_config_relative"
-
-    local pfctl="${VPN_SWITCH_PFCTL:-pfctl}"
-    local vpn_dns_table="${VPN_SWITCH_VPN_DNS_TABLE:-vpn_dns}"
-    local vpn_remotes_table="${VPN_SWITCH_VPN_REMOTES_TABLE:-vpn_remotes}"
-
-    # Generate legacy cleanup commands
-    cat <<EOF
-# Disconnect OpenVPN interface: $interface (legacy mode - no disconnect.sh found)
-# Session PID: $session_pid
-# Original config: $original_config_relative
-
-# Kill OpenVPN daemon process
-if [ -f "$session_dir/openvpn.pid" ]; then
-  openvpn_pid=\$(cat "$session_dir/openvpn.pid" 2>>"$LOG_FILE")
-  if [ -n "\$openvpn_pid" ]; then
-    echo "# Killing OpenVPN daemon (PID: \$openvpn_pid)..."
-    kill -TERM "\$openvpn_pid" 2>>"$LOG_FILE" || true
-    sleep 1
+  if [ ! -f "$disconnect_script" ]; then
+    generate_error "Session $session_pid has no disconnect script: $disconnect_script" "It was created before the phases; create it again: vpn-switch session remove $session_pid, then vpn-switch openvpn start <config>"
+    return 0
   fi
-fi
-
-# Destroy interface
-echo "# Cleaning up interface: $interface"
-$(printf "$MODIFY_INTERFACE_DESTROY_FMT" "$interface") 2>>"$LOG_FILE" || true
-
-# Clean up firewall tables
-echo "# Cleaning up firewall tables..."
-$pfctl -t "$vpn_dns_table" -T flush 2>>"$LOG_FILE" || true
-$pfctl -t "$vpn_remotes_table" -T flush 2>>"$LOG_FILE" || true
-
-echo "# VPN disconnected: $interface"
-echo "# Note: Session metadata will be cleaned up by 'session stop'"
-EOF
-  fi
+  cat "$disconnect_script"
 }
 
 #@help _openvpn_patch1
@@ -502,13 +470,14 @@ EOF
 # @summary Preview the patched config that would be used to connect
 # @group   openvpn
 # @param   config  config to preview
-# @returns the patched configuration
+# @returns the patched configuration; PrivateKey, PresharedKey and inline key blocks show as <redacted> (the output is kept in the trace)
 # @example vpn-switch openvpn patch us-server.ovpn
 # @env     VPN_SWITCH_CREDENTIALS_openvpn  the file a bare auth-user-pass line is patched to name; a line that already names a file is left alone
 # @env     VPN_SWITCH_HOOKS_openvpn  keep or strip: what happens to the directives that start a command (route-up, tls-verify, plugin, script-security, ...); up and down go in either case
 # @env     VPN_SWITCH_USER_openvpn  the user line of the patched config, when set
 # @env     VPN_SWITCH_GROUP_openvpn  the group line of the patched config, when set
 # @env     VPN_SWITCH_DNS_UPDOWN_openvpn  the dns-updown line of the patched config, when set
+# @secret  the OpenVPN configuration (inline key blocks, auth-user-pass): read by awk from the stored file; the preview prints <redacted> in place of the inline key blocks
 # @see     openvpn start
 #@end
 _openvpn_patch1() {
@@ -595,6 +564,7 @@ _openvpn_enumerate0() {
 # @param   path  path to a .ovpn file to import
 # @returns shell commands (copy config into the database)
 # @example vpn-switch openvpn import ~/vpn/us-server.ovpn
+# @secret  the OpenVPN configuration (inline key blocks, auth-user-pass): <path> -> openvpn/<name>.ovpn in the database, by a copy in the running script (the path is the argument)
 # @see     openvpn list
 #@end
 _openvpn_import1() {
@@ -876,6 +846,7 @@ EOF
 # @param   name  config or link to remove
 # @returns shell commands (remove the target)
 # @example vpn-switch openvpn remove old-server
+# @secret  the OpenVPN configuration (inline key blocks, auth-user-pass): the stored file removed
 #@end
 _openvpn_remove1() {
   local name="$1"
@@ -1264,10 +1235,10 @@ __openvpn_help0() {
 }
 
 check_openvpn_patch_choices() {
-  case "${VPN_SWITCH_HOOKS_openvpn:-}" in
+  case "$VPN_SWITCH_HOOKS_openvpn" in
     keep|strip) return 0 ;;
   esac
-  generate_error "VPN_SWITCH_HOOKS_openvpn is '${VPN_SWITCH_HOOKS_openvpn:-}' (keep or strip; a database from before this variable: vpn-switch env sync)"
+  generate_error "VPN_SWITCH_HOOKS_openvpn is '$VPN_SWITCH_HOOKS_openvpn' (keep or strip; a database from before this variable: vpn-switch environment init)"
   return 1
 }
 
@@ -1279,7 +1250,7 @@ patch_openvpn_config() {
   # One program for the preview and for the session patch
   # (template/awk/openvpn-patch.awk). A preview belongs to no session: the
   # PID file shows a placeholder.
-  awk -v iface="$VPN_SWITCH_INTERFACE_openvpn" -v pidfile="SESSION_DIR/pid" -v credentials="${VPN_SWITCH_CREDENTIALS_openvpn:-}" -v user="${VPN_SWITCH_USER_openvpn:-}" -v group="${VPN_SWITCH_GROUP_openvpn:-}" -v dnsupdown="${VPN_SWITCH_DNS_UPDOWN_openvpn:-}" -v hooks="$VPN_SWITCH_HOOKS_openvpn" -f "$VPN_SWITCH_TEMPLATE_DIR/awk/openvpn-patch.awk" "$source_config"
+  awk -v iface="$VPN_SWITCH_INTERFACE_openvpn" -v pidfile="SESSION_DIR/pid" -v credentials="$VPN_SWITCH_CREDENTIALS_openvpn" -v user="$VPN_SWITCH_USER_openvpn" -v group="$VPN_SWITCH_GROUP_openvpn" -v dnsupdown="$VPN_SWITCH_DNS_UPDOWN_openvpn" -v hooks="$VPN_SWITCH_HOOKS_openvpn" -v secrets=redact -f "$VPN_SWITCH_TEMPLATE_DIR/awk/openvpn-patch.awk" "$source_config"
 }
 
 get_openvpn_remotes() {

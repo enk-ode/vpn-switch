@@ -1,4 +1,5 @@
 /etc/pf.macros/interfaces
+# @summary The pf macros file the firewall phase writes the interfaces to
 # PF macros file for interface definitions
 # vpn-switch updates this file to set vpn_if macro
 #

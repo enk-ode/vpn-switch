@@ -48,7 +48,7 @@
 # environment cache on), else one scan of .env at the start.
 
 # ---------------------------------------------------------------- the binary
-if [ -n "${ELV_SOURCED:-}" ]; then
+if [ "${ELV_SOURCED+set}" = set ]; then
         VPN_SWITCH_LIBDIR=$ELV_LIBDIR
         ELV_MODE=run
 else
@@ -58,12 +58,17 @@ else
         vpn-switch-walkthrough.sh) ELV_MODE=walk ;;
         *)                         ELV_MODE=run ;;
         esac
-        VPN_SWITCH_BASE=${1:?database}; shift
+        if [ $# -eq 0 ]; then
+                printf 'usage: sh %s <database> <command> [args...]\n' "${0##*/}" >&2
+                exit 64
+        fi
+        VPN_SWITCH_BASE=$1; shift
 fi
 VPN_SWITCH_CONTEXT_SCRIPT=main
-VPN_SWITCH_CONTEXT_EXIT_BITS=${VPN_SWITCH_CONTEXT_EXIT_BITS:-0}
-export VPN_SWITCH_LIBDIR VPN_SWITCH_BASE VPN_SWITCH_CONTEXT_SCRIPT VPN_SWITCH_CONTEXT_EXIT_BITS
-. "$VPN_SWITCH_LIBDIR/vpn-switch.sh"      # metadata, engine, every module
+export VPN_SWITCH_LIBDIR VPN_SWITCH_BASE VPN_SWITCH_CONTEXT_SCRIPT
+. "$VPN_SWITCH_LIBDIR/vpn-switch.sh"      # metadata, engine, every module; the context is built there
+export VPN_SWITCH_CONTEXT_EXIT_BITS
+environment_complete "$@"
 eval "export $(build_env_args)"           # the cache file, else one scan
 set +e                                    # vpn-switch.sh sets -e; here the exit codes are values
 ELV_DEPTH=0
@@ -71,7 +76,8 @@ trap 'rm -f "$VPN_SWITCH_BASE"/.tmp/elv.$$.*' EXIT
 
 env() {
         local pre="" cmd="" w
-        case "${1:-}" in -*) command env "$@"; return ;; esac
+        [ $# -gt 0 ] || { command env; return; }
+        case "$1" in -*) command env "$@"; return ;; esac
         while [ $# -gt 0 ]; do
                 case "$1" in
                 [A-Za-z_]*=*)
@@ -113,7 +119,7 @@ elv_line() {
         case "$ELV_MODE:$line" in
         compile:'"$VPN_SWITCH_CONTEXT_SCRIPT" comment '*|compile:'"$VPN_SWITCH_CONTEXT_SCRIPT" error '*)
                 for w in "$@"; do q "$w"; own="$own $Q"; done
-                if [ "${VPN_SWITCH_BATCH_KEEP_GOING:-0}" = 1 ]; then
+                if [ "$VPN_SWITCH_BATCH_KEEP_GOING" = 1 ]; then
                         printf 'main%s || printf %s >&2\n' "$own" "'# failed: %s\\n' '$*'"
                 else
                         printf 'main%s || exit 1\n' "$own"
@@ -135,7 +141,7 @@ elv_act() {
         else
                 printf '# -- %s %s\n(\n' "$name" "$*"
                 cat "$file"
-                if [ "${VPN_SWITCH_BATCH_KEEP_GOING:-0}" = 1 ]; then
+                if [ "$VPN_SWITCH_BATCH_KEEP_GOING" = 1 ]; then
                         q "$*"; printf ') || printf %s >&2\n' "'# failed: %s\\n' $Q"
                 else
                         printf ') || exit 1\n'
@@ -145,7 +151,7 @@ elv_act() {
 
 # process_arguments <word>... -- the engine's, without its pipeline.
 process_arguments() {
-        local bits="${VPN_SWITCH_CONTEXT_EXIT_BITS:-0}" call name pe ce=0 PIN
+        local bits="$VPN_SWITCH_CONTEXT_EXIT_BITS" call name pe ce=0 PIN
         local file="$VPN_SWITCH_BASE/.tmp/elv.$$.$ELV_DEPTH"
         call=$(resolve_call "$@"); name=${call%% *}
         export VPN_SWITCH_CONTEXT_CALL="$call"
@@ -170,11 +176,11 @@ process_arguments() {
 }
 
 # ------------------------------------------------------------------ main
-[ -z "${ELV_SOURCED:-}" ] || return 0 2>/dev/null || exit 0
+[ "${ELV_SOURCED+set}" != set ] || return 0 2>/dev/null || exit 0
 if [ "$ELV_MODE" = compile ]; then
         printf '#!/bin/sh\n# compiled by vpn-switch-compile.sh from: %s\n# database %s, %s\n' "$*" "$VPN_SWITCH_BASE" "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
         printf 'VPN_SWITCH_BASE=%s; export VPN_SWITCH_BASE\n' "$(sq "$VPN_SWITCH_BASE")"
         printf 'ELV_SOURCED=1; ELV_LIBDIR=%s; . %s          # main: the checks below ask the database when they run\n' "$(sq "$VPN_SWITCH_LIBDIR")" "$(sq "$VPN_SWITCH_LIBDIR/vpn-switch-binary.sh")"
-        printf 'VPN_SWITCH_BATCH_KEEP_GOING=%s\n' "${VPN_SWITCH_BATCH_KEEP_GOING:-0}"
+        printf 'VPN_SWITCH_BATCH_KEEP_GOING=%s\n' "$VPN_SWITCH_BATCH_KEEP_GOING"
 fi
 main "$@"

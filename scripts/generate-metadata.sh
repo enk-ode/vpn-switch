@@ -15,7 +15,7 @@
 set -e
 
 # Parse arguments
-TARGET_FILE=""
+TARGET_FILE="vpn-switch.sh"
 while [ $# -gt 0 ]; do
   case "$1" in
     --target)
@@ -44,8 +44,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# Default to vpn-switch.sh if no target specified
-SCRIPT="${TARGET_FILE:-vpn-switch.sh}"
+SCRIPT="$TARGET_FILE"
 INCLUDE_DIR="include"
 TEMP_FILE="/tmp/vpn-switch-metadata.$$"
 MAIN_SCRIPT="vpn-switch.sh include/engine.sh"   # the wrapper and the engine: always loaded, never a module
@@ -125,7 +124,8 @@ fi
 # Insert metadata below the license header (its last line is the copyright
 # line among the first six), so the header stays the head of the file
 at=$(sed -n '1,6{/Copyright (c)/=;}' "$SCRIPT")
-sed -i.bak "${at:-2}r $TEMP_FILE" "$SCRIPT"
+[ -n "$at" ] || at=2
+sed -i.bak "${at}r $TEMP_FILE" "$SCRIPT"
 
 # Clean up
 rm -f "$TEMP_FILE" "${SCRIPT}.bak"

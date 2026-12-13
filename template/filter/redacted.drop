@@ -5,5 +5,10 @@
 # <glob> <reason>
 */wireguard/*.conf secret
 */openvpn/*.ovpn secret
+# A GnuPG home inside a key record: its public keyring travels (the
+# signature is verified against it), the private halves never do.
+*/private-keys-v1.d/* secret
+*/openpgp-revocs.d/* secret
+*/secring.gpg secret
 */.tmp/* operational
 */.log/* operational

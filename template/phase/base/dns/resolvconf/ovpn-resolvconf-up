@@ -6,7 +6,12 @@
 
 set -e
 
-INTERFACE="${1:-tun0}"
+if [ $# -lt 1 ]; then
+    logger -t "ovpn-resolvconf" "UP: called without an interface"
+    echo "usage: ovpn-resolvconf-up <interface>" >&2
+    exit 64
+fi
+INTERFACE="$1"
 RESOLVCONF="/sbin/resolvconf"
 
 # Log for debugging via syslog

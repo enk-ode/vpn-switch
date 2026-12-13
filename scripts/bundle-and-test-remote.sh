@@ -102,7 +102,7 @@ echo ""
 # Detect shell type (dash doesn't support --version)
 if command -v dash >/dev/null 2>&1 && [ "$(readlink -f /bin/sh)" = "$(command -v dash)" ]; then
   echo "sh: dash (Debian Almquist shell)"
-elif sh -c 'echo ${BASH_VERSION:-}' 2>/dev/null | grep -q .; then
+elif sh -c 'echo ${BASH_VERSION+bash}' 2>/dev/null | grep -q .; then
   echo "sh: bash $(sh -c 'echo $BASH_VERSION')"
 else
   echo "sh: $(readlink -f /bin/sh 2>/dev/null || echo unknown)"

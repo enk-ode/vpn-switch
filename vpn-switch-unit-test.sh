@@ -7,13 +7,13 @@
 # Terminal functions (single underscore): output shell commands
 # Combinator functions (double underscore): output single vpn-switch command
 # Batch-combinator functions (triple underscore): output multiple vpn-switch commands
-TERMINAL_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _environment_init1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _batch2 _printenv0 _env_sync0 _version_sync0 _version0 _link2 _remove1 _help0 _help1 _help2 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _helpenv0 _helpenv2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_group_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _status0 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_category_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1"
-COMBINATOR_FUNCTIONS="__export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __helpenv1 __setintp2 __getintp1 __unsetintp1 __helpintp1 __helpintp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_list1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_save0 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_list1 __wireguard_add2 __wireguard_help0"
-BATCH_COMBINATOR_FUNCTIONS="___collect0 ___export_pair4 ___restore_v16 ___bundle2 ___seal2 ___seal_verify2 ___extract2 ___import_bootstrap5 ___import_bootstrap6 ___import7 ___attest2 ___attest_verify2 ___bootstrap2 ___environment_refresh0 ___init1 ___dumpenv1 ___dump1 ___batch0 ___sync0 ___list0 ___environment_inspect0 ___inspect0 ___key_import3 ___manifest2 ___manifest_attest2 ___manifest_verify3 ___manifest_match2 ___openpgp_add2 ___openpgp_add3 ___openpgp_dump0 ___openpgp_collect0 ___openvpn_create1 ___openvpn_stop0 ___openvpn_inspect0 ___openvpn_clean0 ___openvpn_dump0 ___phases_sync1 ___phases_sync0 ___provenance_add7 ___provenance_import2 ___provenance_dump0 ___session_stop0 ___session_switch1 ___session_switch2 ___session_dump0 ___session_inspect0 ___session_prepare3 ___stop0 ___validate0 ___wireguard_create1 ___wireguard_inspect0 ___wireguard_stop0 ___wireguard_clean0 ___wireguard_clean1 ___wireguard_dump0"
-ANCHOR_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _environment_init1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _batch2 _printenv0 _env_sync0 _version_sync0 _version0 _link2 _remove1 _help0 _help1 _help2 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _helpenv0 _helpenv2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_group_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _status0 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_category_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1   __export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __helpenv1 __setintp2 __getintp1 __unsetintp1 __helpintp1 __helpintp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_list1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_save0 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_list1 __wireguard_add2 __wireguard_help0   ___collect0 ___export_pair4 ___restore_v16 ___bundle2 ___seal2 ___seal_verify2 ___extract2 ___import_bootstrap5 ___import_bootstrap6 ___import7 ___attest2 ___attest_verify2 ___bootstrap2 ___environment_refresh0 ___init1 ___dumpenv1 ___dump1 ___batch0 ___sync0 ___list0 ___environment_inspect0 ___inspect0 ___key_import3 ___manifest2 ___manifest_attest2 ___manifest_verify3 ___manifest_match2 ___openpgp_add2 ___openpgp_add3 ___openpgp_dump0 ___openpgp_collect0 ___openvpn_create1 ___openvpn_stop0 ___openvpn_inspect0 ___openvpn_clean0 ___openvpn_dump0 ___phases_sync1 ___phases_sync0 ___provenance_add7 ___provenance_import2 ___provenance_dump0 ___session_stop0 ___session_switch1 ___session_switch2 ___session_dump0 ___session_inspect0 ___session_prepare3 ___stop0 ___validate0 ___wireguard_create1 ___wireguard_inspect0 ___wireguard_stop0 ___wireguard_clean0 ___wireguard_clean1 ___wireguard_dump0"
+TERMINAL_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _profile_show0 _environment_install1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _batch2 _printenv0 _version_sync0 _version0 _link2 _remove1 _help0 _help1 _help_environment0 _help_environment1 _help_environment2 _help_profile0 _help_profile1 _help_phases0 _help_phases1 _help2 _help3 _help4 _help5 _help6 _help_manual_title0 _help_manual_part_print1 _help_manual_commands0 _help_manual_environment0 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _help_env0 _help_env2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_group_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _status0 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_category_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1"
+COMBINATOR_FUNCTIONS="__export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_profile_valid1 __environment_init0 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __help_manual_part1 __help_env1 __setintp2 __getintp1 __unsetintp1 __help_intp1 __help_intp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_list1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_save0 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_list1 __wireguard_add2 __wireguard_help0"
+BATCH_COMBINATOR_FUNCTIONS="___collect0 ___export_pair4 ___restore_v16 ___bundle2 ___seal2 ___seal_verify2 ___extract2 ___import_bootstrap5 ___import_bootstrap6 ___import7 ___attest2 ___attest_verify2 ___bootstrap2 ___environment_init1 ___environment_refresh0 ___init1 ___dumpenv1 ___dump1 ___batch0 ___sync0 ___list0 ___help_manual0 ___environment_inspect0 ___inspect0 ___key_import3 ___manifest2 ___manifest_attest2 ___manifest_verify3 ___manifest_match2 ___openpgp_add2 ___openpgp_add3 ___openpgp_dump0 ___openpgp_collect0 ___openvpn_create1 ___openvpn_stop0 ___openvpn_inspect0 ___openvpn_clean0 ___openvpn_dump0 ___phases_sync1 ___phases_sync0 ___provenance_add7 ___provenance_import2 ___provenance_dump0 ___session_stop0 ___session_switch1 ___session_switch2 ___session_dump0 ___session_inspect0 ___session_prepare3 ___stop0 ___validate0 ___wireguard_create1 ___wireguard_inspect0 ___wireguard_stop0 ___wireguard_clean0 ___wireguard_clean1 ___wireguard_dump0"
+ANCHOR_FUNCTIONS="_comment1 _note1 _error1 _error2 _error3 _fail2 _log1 _log2 _log3  _wireguard_collect0 _openvpn_collect0 _export_fresh1 _dump_header1 _restore_prune2 _filter_write3 _bundle_pack2 _seal_write2 _incoming_remove1 _extract_unpack2 _attest_sign2 _lift1 _database_init0 _profile_show0 _environment_install1 _environment_cache1 _lift3 _setenv2 _getenv1 _unsetenv1 _batch2 _printenv0 _version_sync0 _version0 _link2 _remove1 _help0 _help1 _help_environment0 _help_environment1 _help_environment2 _help_profile0 _help_profile1 _help_phases0 _help_phases1 _help2 _help3 _help4 _help5 _help6 _help_manual_title0 _help_manual_part_print1 _help_manual_commands0 _help_manual_environment0 _complete0 _complete1 _complete2 _complete3 _complete4 _complete5 _complete6 _complete7 _complete8 _complete9 _help_env0 _help_env2 _database_enumerate0 _system_inspect0 _logs_inspect0 _phases_inspect0 _summary_inspect0 _prologue_inspect0 _key_import_copy3 _key_collect_files2 _manifest_write2 _openpgp_record2 _openpgp_record3 _openpgp_prerequisites0 _openvpn_patch2 _openvpn_configure1 _openvpn_connect1 _openvpn_disconnect1 _openvpn_patch1 _openvpn_enumerate0 _openvpn_import1 _openvpn_list0 _openvpn_group_list1 _openvpn_add1 _openvpn_add3 _openvpn_link2 _openvpn_remove1 _openvpn_remove2 _openvpn_validate0 _openvpn_info1 _phases_copy0 _provenance_serial1 _provenance_file5 _provenance_import_copy2 _provenance_collect0 _provenance_list1 _status0 _session_list0 _session_show1 _session_remove1 _session_connect1 _session_save1 _session_clean0 _session_refresh0 _session_validate0 _session_enumerate0 _session_describe0 _session_create1 _interface_destroy1 _session_populate3 _logs_validate0 _logs_clean0 _phases_validate0 _database_validate0 _binaries_validate0 _network_validate0 _permissions_validate0 _environment_validate0 _install_validate0 _version_validate0 _sudo_validate0 _wireguard_patch2 _wireguard_configure1 _wireguard_connect1 _wireguard_disconnect1 _wireguard_enumerate0 _wireguard_import1 _wireguard_list0 _wireguard_category_list1 _wireguard_add1 _wireguard_add3 _wireguard_link2 _wireguard_remove1 _wireguard_remove2 _wireguard_validate0 _wireguard_patch1 _wireguard_info1   __export3 __export2 __export_redacted2 __export_full2 __export_minimized2 __export_pair3 __dump_readable1 __archive_key_pinned0 __restore1 __restore2 __restore_v12 __restore_v13 __restore_v14 __restore_v15 __restore3 __restore_serial_admissible3 __restore_base_exists1 __restore_replay2 __filter2 __filter_default2 __filter3 __filter_redacted2 __filter_full2 __filter_minimized2 __collection_readable1 __archiver_set0 __bundle_archive_absolute1 __bundle_manifest_beside1 __bundle_collection_inside1 __bundle_readable1 __seal_absent1 __attest_absent1 __seal_present1 __seal_matches2 __incoming_clear1 __extractor_set0 __extract_destination_absolute1 __extract_destination_empty1 __import2 __import_bootstrap2 __import3 __import4 __import5 __import6 __attest_file_exists1 __openpgp_record_complete1 __attest_signer_pinned2 __bootstrap1 __environment_profile_valid1 __environment_init0 __environment_cache0 __phases_lift1 __init0 __dump0 __batch1 __import1 __help_manual_part1 __help_env1 __setintp2 __getintp1 __unsetintp1 __help_intp1 __help_intp2 __key_name_valid1 __base_element_exists1 __key_record_exists2 __manifest_named1 __manifest_entries_hashable1 __manifest_readable1 __manifest_base_exists1 __manifest_tree_matches2 __openpgp_keyid_valid1 __openpgp_import2 __openpgp_collect1 __openvpn_start0 __openvpn_start1 __openvpn_stop1 __openvpn_list1 __openvpn_add2 __openvpn_help0 __provenance_serial0 __provenance_add2 __provenance_add3 __provenance_add4 __provenance_add5 __provenance_add6 __provenance_bundle_readable1 __provenance_receipt5 __provenance_receipt_same3 __provenance_id_valid1 __provenance_import_place2 __provenance_list0 __session_disconnect1 __session_stop1 __session_show0 __session_start0 __session_start1 __session_save0 __session_help0 __session_exists1 __session_conflicts2 __interface_check1 __stop1 __start1 __start0 __wireguard_start0 __wireguard_start1 __wireguard_stop1 __wireguard_list1 __wireguard_add2 __wireguard_help0   ___collect0 ___export_pair4 ___restore_v16 ___bundle2 ___seal2 ___seal_verify2 ___extract2 ___import_bootstrap5 ___import_bootstrap6 ___import7 ___attest2 ___attest_verify2 ___bootstrap2 ___environment_init1 ___environment_refresh0 ___init1 ___dumpenv1 ___dump1 ___batch0 ___sync0 ___list0 ___help_manual0 ___environment_inspect0 ___inspect0 ___key_import3 ___manifest2 ___manifest_attest2 ___manifest_verify3 ___manifest_match2 ___openpgp_add2 ___openpgp_add3 ___openpgp_dump0 ___openpgp_collect0 ___openvpn_create1 ___openvpn_stop0 ___openvpn_inspect0 ___openvpn_clean0 ___openvpn_dump0 ___phases_sync1 ___phases_sync0 ___provenance_add7 ___provenance_import2 ___provenance_dump0 ___session_stop0 ___session_switch1 ___session_switch2 ___session_dump0 ___session_inspect0 ___session_prepare3 ___stop0 ___validate0 ___wireguard_create1 ___wireguard_inspect0 ___wireguard_stop0 ___wireguard_clean0 ___wireguard_clean1 ___wireguard_dump0"
 # Function-to-module mapping (format: "func:module.sh func:module.sh ...")
 # Used by process_arguments() for deterministic module loading
-FUNCTION_MODULES="___collect0:archive.sh _wireguard_collect0:archive.sh _openvpn_collect0:archive.sh __export3:archive.sh __export2:archive.sh __export_redacted2:archive.sh __export_full2:archive.sh __export_minimized2:archive.sh __export_pair3:archive.sh _export_fresh1:archive.sh ___export_pair4:archive.sh _dump_header1:archive.sh __dump_readable1:archive.sh __archive_key_pinned0:archive.sh __restore1:archive.sh __restore2:archive.sh __restore_v12:archive.sh __restore_v13:archive.sh __restore_v14:archive.sh __restore_v15:archive.sh ___restore_v16:archive.sh _restore_prune2:archive.sh __restore3:archive.sh __restore_serial_admissible3:archive.sh __restore_base_exists1:archive.sh __restore_replay2:archive.sh __filter2:archive.sh __filter_default2:archive.sh __filter3:archive.sh __filter_redacted2:archive.sh __filter_full2:archive.sh __filter_minimized2:archive.sh _filter_write3:archive.sh ___bundle2:archive.sh __collection_readable1:archive.sh __archiver_set0:archive.sh __bundle_archive_absolute1:archive.sh __bundle_manifest_beside1:archive.sh __bundle_collection_inside1:archive.sh _bundle_pack2:archive.sh ___seal2:archive.sh __bundle_readable1:archive.sh __seal_absent1:archive.sh __attest_absent1:archive.sh _seal_write2:archive.sh ___seal_verify2:archive.sh __seal_present1:archive.sh __seal_matches2:archive.sh __incoming_clear1:archive.sh _incoming_remove1:archive.sh ___extract2:archive.sh __extractor_set0:archive.sh __extract_destination_absolute1:archive.sh __extract_destination_empty1:archive.sh _extract_unpack2:archive.sh __import2:archive.sh __import_bootstrap2:archive.sh ___import_bootstrap5:archive.sh ___import_bootstrap6:archive.sh __import3:archive.sh __import4:archive.sh __import5:archive.sh __import6:archive.sh ___import7:archive.sh ___attest2:attest.sh __attest_file_exists1:attest.sh __openpgp_record_complete1:attest.sh _attest_sign2:attest.sh ___attest_verify2:attest.sh __attest_signer_pinned2:attest.sh __bootstrap1:database.sh ___bootstrap2:database.sh _lift1:database.sh _database_init0:database.sh _environment_init1:database.sh ___environment_refresh0:database.sh __environment_cache0:database.sh _environment_cache1:database.sh _lift3:database.sh __phases_lift1:database.sh ___init1:database.sh __init0:database.sh _setenv2:database.sh _getenv1:database.sh _unsetenv1:database.sh ___dumpenv1:database.sh __dump0:database.sh ___dump1:database.sh ___batch0:database.sh __batch1:database.sh _batch2:database.sh _printenv0:database.sh ___sync0:database.sh _env_sync0:database.sh _version_sync0:database.sh _version0:database.sh __import1:database.sh ___list0:database.sh _link2:database.sh _remove1:database.sh _help0:help.sh _help1:help.sh _help2:help.sh _complete0:help.sh _complete1:help.sh _complete2:help.sh _complete3:help.sh _complete4:help.sh _complete5:help.sh _complete6:help.sh _complete7:help.sh _complete8:help.sh _complete9:help.sh _helpenv0:helpenv.sh __helpenv1:helpenv.sh _helpenv2:helpenv.sh __setintp2:helpenv.sh __getintp1:helpenv.sh __unsetintp1:helpenv.sh __helpintp1:helpenv.sh __helpintp2:helpenv.sh _database_enumerate0:inspect.sh ___environment_inspect0:inspect.sh _system_inspect0:inspect.sh _logs_inspect0:inspect.sh _phases_inspect0:inspect.sh _summary_inspect0:inspect.sh _prologue_inspect0:inspect.sh ___inspect0:inspect.sh __key_name_valid1:keys.sh ___key_import3:keys.sh __base_element_exists1:keys.sh _key_import_copy3:keys.sh _key_collect_files2:keys.sh __key_record_exists2:keys.sh ___manifest2:manifest.sh __manifest_named1:manifest.sh __manifest_entries_hashable1:manifest.sh _manifest_write2:manifest.sh ___manifest_attest2:manifest.sh ___manifest_verify3:manifest.sh ___manifest_match2:manifest.sh __manifest_readable1:manifest.sh __manifest_base_exists1:manifest.sh __manifest_tree_matches2:manifest.sh ___openpgp_add2:openpgp.sh ___openpgp_add3:openpgp.sh __openpgp_keyid_valid1:openpgp.sh _openpgp_record2:openpgp.sh _openpgp_record3:openpgp.sh _openpgp_prerequisites0:openpgp.sh ___openpgp_dump0:openpgp.sh __openpgp_import2:openpgp.sh ___openpgp_collect0:openpgp.sh __openpgp_collect1:openpgp.sh __openvpn_start0:openvpn.sh __openvpn_start1:openvpn.sh ___openvpn_create1:openvpn.sh _openvpn_patch2:openvpn.sh _openvpn_configure1:openvpn.sh _openvpn_connect1:openvpn.sh ___openvpn_stop0:openvpn.sh __openvpn_stop1:openvpn.sh _openvpn_disconnect1:openvpn.sh _openvpn_patch1:openvpn.sh ___openvpn_inspect0:openvpn.sh _openvpn_enumerate0:openvpn.sh _openvpn_import1:openvpn.sh _openvpn_list0:openvpn.sh __openvpn_list1:openvpn.sh _openvpn_group_list1:openvpn.sh _openvpn_add1:openvpn.sh __openvpn_add2:openvpn.sh _openvpn_add3:openvpn.sh _openvpn_link2:openvpn.sh _openvpn_remove1:openvpn.sh _openvpn_remove2:openvpn.sh _openvpn_validate0:openvpn.sh ___openvpn_clean0:openvpn.sh _openvpn_info1:openvpn.sh ___openvpn_dump0:openvpn.sh __openvpn_help0:openvpn.sh _phases_copy0:phase.sh ___phases_sync1:phase.sh ___phases_sync0:phase.sh __provenance_serial0:provenance.sh _provenance_serial1:provenance.sh __provenance_add2:provenance.sh __provenance_add3:provenance.sh __provenance_add4:provenance.sh __provenance_add5:provenance.sh __provenance_add6:provenance.sh ___provenance_add7:provenance.sh __provenance_bundle_readable1:provenance.sh __provenance_receipt5:provenance.sh __provenance_receipt_same3:provenance.sh _provenance_file5:provenance.sh ___provenance_import2:provenance.sh __provenance_id_valid1:provenance.sh __provenance_import_place2:provenance.sh _provenance_import_copy2:provenance.sh ___provenance_dump0:provenance.sh _provenance_collect0:provenance.sh __provenance_list0:provenance.sh _provenance_list1:provenance.sh __session_disconnect1:session.sh ___session_stop0:session.sh __session_stop1:session.sh _status0:session.sh _session_list0:session.sh __session_show0:session.sh _session_show1:session.sh _session_remove1:session.sh __session_start0:session.sh __session_start1:session.sh ___session_switch1:session.sh ___session_switch2:session.sh _session_connect1:session.sh __session_save0:session.sh _session_save1:session.sh _session_clean0:session.sh _session_refresh0:session.sh _session_validate0:session.sh ___session_dump0:session.sh __session_help0:session.sh ___session_inspect0:session.sh _session_enumerate0:session.sh _session_describe0:session.sh _session_create1:session.sh __session_exists1:session.sh __session_conflicts2:session.sh _interface_destroy1:session.sh __interface_check1:session.sh ___session_prepare3:session.sh _session_populate3:session.sh ___stop0:session.sh __stop1:session.sh __start1:session.sh __start0:session.sh _logs_validate0:validate.sh _logs_clean0:validate.sh _phases_validate0:validate.sh _database_validate0:validate.sh _binaries_validate0:validate.sh _network_validate0:validate.sh _permissions_validate0:validate.sh _environment_validate0:validate.sh _install_validate0:validate.sh _version_validate0:validate.sh _sudo_validate0:validate.sh ___validate0:validate.sh __wireguard_start0:wireguard.sh __wireguard_start1:wireguard.sh ___wireguard_create1:wireguard.sh _wireguard_patch2:wireguard.sh _wireguard_configure1:wireguard.sh _wireguard_connect1:wireguard.sh _wireguard_disconnect1:wireguard.sh ___wireguard_inspect0:wireguard.sh _wireguard_enumerate0:wireguard.sh ___wireguard_stop0:wireguard.sh __wireguard_stop1:wireguard.sh _wireguard_import1:wireguard.sh _wireguard_list0:wireguard.sh __wireguard_list1:wireguard.sh _wireguard_category_list1:wireguard.sh _wireguard_add1:wireguard.sh __wireguard_add2:wireguard.sh _wireguard_add3:wireguard.sh _wireguard_link2:wireguard.sh _wireguard_remove1:wireguard.sh _wireguard_remove2:wireguard.sh _wireguard_validate0:wireguard.sh ___wireguard_clean0:wireguard.sh ___wireguard_clean1:wireguard.sh _wireguard_patch1:wireguard.sh _wireguard_info1:wireguard.sh ___wireguard_dump0:wireguard.sh __wireguard_help0:wireguard.sh"
+FUNCTION_MODULES="___collect0:archive.sh _wireguard_collect0:archive.sh _openvpn_collect0:archive.sh __export3:archive.sh __export2:archive.sh __export_redacted2:archive.sh __export_full2:archive.sh __export_minimized2:archive.sh __export_pair3:archive.sh _export_fresh1:archive.sh ___export_pair4:archive.sh _dump_header1:archive.sh __dump_readable1:archive.sh __archive_key_pinned0:archive.sh __restore1:archive.sh __restore2:archive.sh __restore_v12:archive.sh __restore_v13:archive.sh __restore_v14:archive.sh __restore_v15:archive.sh ___restore_v16:archive.sh _restore_prune2:archive.sh __restore3:archive.sh __restore_serial_admissible3:archive.sh __restore_base_exists1:archive.sh __restore_replay2:archive.sh __filter2:archive.sh __filter_default2:archive.sh __filter3:archive.sh __filter_redacted2:archive.sh __filter_full2:archive.sh __filter_minimized2:archive.sh _filter_write3:archive.sh ___bundle2:archive.sh __collection_readable1:archive.sh __archiver_set0:archive.sh __bundle_archive_absolute1:archive.sh __bundle_manifest_beside1:archive.sh __bundle_collection_inside1:archive.sh _bundle_pack2:archive.sh ___seal2:archive.sh __bundle_readable1:archive.sh __seal_absent1:archive.sh __attest_absent1:archive.sh _seal_write2:archive.sh ___seal_verify2:archive.sh __seal_present1:archive.sh __seal_matches2:archive.sh __incoming_clear1:archive.sh _incoming_remove1:archive.sh ___extract2:archive.sh __extractor_set0:archive.sh __extract_destination_absolute1:archive.sh __extract_destination_empty1:archive.sh _extract_unpack2:archive.sh __import2:archive.sh __import_bootstrap2:archive.sh ___import_bootstrap5:archive.sh ___import_bootstrap6:archive.sh __import3:archive.sh __import4:archive.sh __import5:archive.sh __import6:archive.sh ___import7:archive.sh ___attest2:attest.sh __attest_file_exists1:attest.sh __openpgp_record_complete1:attest.sh _attest_sign2:attest.sh ___attest_verify2:attest.sh __attest_signer_pinned2:attest.sh __bootstrap1:database.sh ___bootstrap2:database.sh _lift1:database.sh _database_init0:database.sh __environment_profile_valid1:database.sh __environment_init0:database.sh ___environment_init1:database.sh _profile_show0:database.sh _environment_install1:database.sh ___environment_refresh0:database.sh __environment_cache0:database.sh _environment_cache1:database.sh _lift3:database.sh __phases_lift1:database.sh ___init1:database.sh __init0:database.sh _setenv2:database.sh _getenv1:database.sh _unsetenv1:database.sh ___dumpenv1:database.sh __dump0:database.sh ___dump1:database.sh ___batch0:database.sh __batch1:database.sh _batch2:database.sh _printenv0:database.sh ___sync0:database.sh _version_sync0:database.sh _version0:database.sh __import1:database.sh ___list0:database.sh _link2:database.sh _remove1:database.sh _help0:help.sh _help1:help.sh _help_environment0:help.sh _help_environment1:help.sh _help_environment2:help.sh _help_profile0:help.sh _help_profile1:help.sh _help_phases0:help.sh _help_phases1:help.sh _help2:help.sh _help3:help.sh _help4:help.sh _help5:help.sh _help6:help.sh ___help_manual0:help.sh _help_manual_title0:help.sh __help_manual_part1:help.sh _help_manual_part_print1:help.sh _help_manual_commands0:help.sh _help_manual_environment0:help.sh _complete0:help.sh _complete1:help.sh _complete2:help.sh _complete3:help.sh _complete4:help.sh _complete5:help.sh _complete6:help.sh _complete7:help.sh _complete8:help.sh _complete9:help.sh _help_env0:helpenv.sh __help_env1:helpenv.sh _help_env2:helpenv.sh _database_enumerate0:inspect.sh ___environment_inspect0:inspect.sh _system_inspect0:inspect.sh _logs_inspect0:inspect.sh _phases_inspect0:inspect.sh _summary_inspect0:inspect.sh _prologue_inspect0:inspect.sh ___inspect0:inspect.sh __setintp2:intp.sh __getintp1:intp.sh __unsetintp1:intp.sh __help_intp1:intp.sh __help_intp2:intp.sh __key_name_valid1:keys.sh ___key_import3:keys.sh __base_element_exists1:keys.sh _key_import_copy3:keys.sh _key_collect_files2:keys.sh __key_record_exists2:keys.sh ___manifest2:manifest.sh __manifest_named1:manifest.sh __manifest_entries_hashable1:manifest.sh _manifest_write2:manifest.sh ___manifest_attest2:manifest.sh ___manifest_verify3:manifest.sh ___manifest_match2:manifest.sh __manifest_readable1:manifest.sh __manifest_base_exists1:manifest.sh __manifest_tree_matches2:manifest.sh ___openpgp_add2:openpgp.sh ___openpgp_add3:openpgp.sh __openpgp_keyid_valid1:openpgp.sh _openpgp_record2:openpgp.sh _openpgp_record3:openpgp.sh _openpgp_prerequisites0:openpgp.sh ___openpgp_dump0:openpgp.sh __openpgp_import2:openpgp.sh ___openpgp_collect0:openpgp.sh __openpgp_collect1:openpgp.sh __openvpn_start0:openvpn.sh __openvpn_start1:openvpn.sh ___openvpn_create1:openvpn.sh _openvpn_patch2:openvpn.sh _openvpn_configure1:openvpn.sh _openvpn_connect1:openvpn.sh ___openvpn_stop0:openvpn.sh __openvpn_stop1:openvpn.sh _openvpn_disconnect1:openvpn.sh _openvpn_patch1:openvpn.sh ___openvpn_inspect0:openvpn.sh _openvpn_enumerate0:openvpn.sh _openvpn_import1:openvpn.sh _openvpn_list0:openvpn.sh __openvpn_list1:openvpn.sh _openvpn_group_list1:openvpn.sh _openvpn_add1:openvpn.sh __openvpn_add2:openvpn.sh _openvpn_add3:openvpn.sh _openvpn_link2:openvpn.sh _openvpn_remove1:openvpn.sh _openvpn_remove2:openvpn.sh _openvpn_validate0:openvpn.sh ___openvpn_clean0:openvpn.sh _openvpn_info1:openvpn.sh ___openvpn_dump0:openvpn.sh __openvpn_help0:openvpn.sh _phases_copy0:phase.sh ___phases_sync1:phase.sh ___phases_sync0:phase.sh __provenance_serial0:provenance.sh _provenance_serial1:provenance.sh __provenance_add2:provenance.sh __provenance_add3:provenance.sh __provenance_add4:provenance.sh __provenance_add5:provenance.sh __provenance_add6:provenance.sh ___provenance_add7:provenance.sh __provenance_bundle_readable1:provenance.sh __provenance_receipt5:provenance.sh __provenance_receipt_same3:provenance.sh _provenance_file5:provenance.sh ___provenance_import2:provenance.sh __provenance_id_valid1:provenance.sh __provenance_import_place2:provenance.sh _provenance_import_copy2:provenance.sh ___provenance_dump0:provenance.sh _provenance_collect0:provenance.sh __provenance_list0:provenance.sh _provenance_list1:provenance.sh __session_disconnect1:session.sh ___session_stop0:session.sh __session_stop1:session.sh _status0:session.sh _session_list0:session.sh __session_show0:session.sh _session_show1:session.sh _session_remove1:session.sh __session_start0:session.sh __session_start1:session.sh ___session_switch1:session.sh ___session_switch2:session.sh _session_connect1:session.sh __session_save0:session.sh _session_save1:session.sh _session_clean0:session.sh _session_refresh0:session.sh _session_validate0:session.sh ___session_dump0:session.sh __session_help0:session.sh ___session_inspect0:session.sh _session_enumerate0:session.sh _session_describe0:session.sh _session_create1:session.sh __session_exists1:session.sh __session_conflicts2:session.sh _interface_destroy1:session.sh __interface_check1:session.sh ___session_prepare3:session.sh _session_populate3:session.sh ___stop0:session.sh __stop1:session.sh __start1:session.sh __start0:session.sh _logs_validate0:validate.sh _logs_clean0:validate.sh _phases_validate0:validate.sh _database_validate0:validate.sh _binaries_validate0:validate.sh _network_validate0:validate.sh _permissions_validate0:validate.sh _environment_validate0:validate.sh _install_validate0:validate.sh _version_validate0:validate.sh _sudo_validate0:validate.sh ___validate0:validate.sh __wireguard_start0:wireguard.sh __wireguard_start1:wireguard.sh ___wireguard_create1:wireguard.sh _wireguard_patch2:wireguard.sh _wireguard_configure1:wireguard.sh _wireguard_connect1:wireguard.sh _wireguard_disconnect1:wireguard.sh ___wireguard_inspect0:wireguard.sh _wireguard_enumerate0:wireguard.sh ___wireguard_stop0:wireguard.sh __wireguard_stop1:wireguard.sh _wireguard_import1:wireguard.sh _wireguard_list0:wireguard.sh __wireguard_list1:wireguard.sh _wireguard_category_list1:wireguard.sh _wireguard_add1:wireguard.sh __wireguard_add2:wireguard.sh _wireguard_add3:wireguard.sh _wireguard_link2:wireguard.sh _wireguard_remove1:wireguard.sh _wireguard_remove2:wireguard.sh _wireguard_validate0:wireguard.sh ___wireguard_clean0:wireguard.sh ___wireguard_clean1:wireguard.sh _wireguard_patch1:wireguard.sh _wireguard_info1:wireguard.sh ___wireguard_dump0:wireguard.sh __wireguard_help0:wireguard.sh"
 # === END AUTO-GENERATED ===
 #
 # vpn-switch Unit Test Suite - Formalized Edition
@@ -37,8 +37,9 @@ set -u
 #-----------------------------------------------------------------------------
 
 # Test base directory - evaluated once at script start
-# Uses TMPDIR if set, otherwise /tmp (making TMPDIR dependency explicit)
-TEST_BASE_DIR="${TMPDIR:-/tmp}/vpn-switch-test.$$"
+# The one place this suite settles where its temporary files go
+[ "${TMPDIR+set}" = set ] || TMPDIR=/tmp
+TEST_BASE_DIR="$TMPDIR/vpn-switch-test.$$"
 
 # Test script location
 TEST_SCRIPT="./vpn-switch.sh"
@@ -70,7 +71,8 @@ done
 # the suite forks; the hard limit (256) is the user's own to take.
 case "$(uname -s)" in OpenBSD) ulimit -p "$(ulimit -H -p)" 2>/dev/null || true ;; esac
 
-TEST_PROFILE="${1:-minimal}"
+TEST_PROFILE=minimal
+[ $# -lt 1 ] || TEST_PROFILE=$1
 [ $# -ge 1 ] && shift
 
 # Dynamically generate list of all test functions
@@ -176,7 +178,8 @@ get_file_perms_full() {
 #
 test_header() {
   local description="$1"
-  local function_name="${2:-}"
+  local function_name=""
+  [ $# -lt 2 ] || function_name=$2
 
   TESTS_RUN=$((TESTS_RUN + 1))
   echo ""
@@ -304,14 +307,15 @@ test_setup() {
 #
 # Uses .env/local/ hierarchy (proper override location) to mock:
 #   - VPN_SWITCH_BINARY_wireguard: wg-quick → echo wg-quick (mock network interface ops)
-#   - VPN_SWITCH_PFCTL: pfctl → echo pfctl (mock firewall ops)
-#   - VPN_SWITCH_INSTALL: install → echo install (mock file installation ops)
+#   - VPN_SWITCH_BINARY_pfctl: pfctl → echo pfctl (mock firewall ops)
+#   - VPN_SWITCH_BINARY_install: install → echo install (mock file installation ops)
 #   - VPN_SWITCH_WG_INTERFACE: wg0 → wg_test<ID> (unique test interface name)
 #
 # Must be called AFTER test_setup() for tests that need command mocking.
 #
 setup_session_test_mocks() {
-  local test_id="${1:-9}"  # Default to 9 for backward compatibility
+  local test_id="9"
+  [ $# -lt 1 ] || test_id=$1
 
   # Determine interface names based on test_id
   local wg_interface="wg_test${test_id}"
@@ -324,18 +328,44 @@ setup_session_test_mocks() {
   run_vpn_switch setenv VPN_SWITCH_BINARY_openvpn "echo openvpn" > /dev/null 2>&1
 
   # Mock pfctl to avoid actually modifying firewall rules
-  run_vpn_switch setenv VPN_SWITCH_PFCTL "echo pfctl" > /dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_BINARY_pfctl "echo pfctl" > /dev/null 2>&1
 
   # Mock install to avoid actually writing to system directories
-  run_vpn_switch setenv VPN_SWITCH_INSTALL "echo install" > /dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_BINARY_install "echo install" > /dev/null 2>&1
 
   # Use unique test interface names to avoid conflicts between tests
   run_vpn_switch setenv VPN_SWITCH_INTERFACE_wireguard "$wg_interface" > /dev/null 2>&1
   run_vpn_switch setenv VPN_SWITCH_INTERFACE_openvpn "$ovpn_interface" > /dev/null 2>&1
 
-  # Set resolvconf script paths (base path, scripts append -up/-down)
-  run_vpn_switch setenv VPN_SWITCH_RESOLVCONF_wireguard "/usr/local/sbin/wg-resolvconf" > /dev/null 2>&1
-  run_vpn_switch setenv VPN_SWITCH_RESOLVCONF_openvpn "/usr/local/sbin/ovpn-resolvconf" > /dev/null 2>&1
+}
+
+# start_mock_wireguard_session <config-basename> - a WireGuard session made
+# through the API under the mocks of setup_session_test_mocks: add the
+# category, import the config, start it. Prints the session's PID; prints
+# nothing when the start named none.
+start_mock_wireguard_session() {
+  local name="$1" config="$TEST_BASE_DIR/$1" start_output
+  set_function_interpreter "wireguard_add1" "sh"
+  set_function_interpreter "wireguard_add2" "sh"
+  set_function_interpreter "wireguard_add3" "sh"
+  set_function_interpreter "wireguard_import1" "sh"
+  run_vpn_switch wireguard add privacy >/dev/null 2>&1
+  cat > "$config" <<'EOF'
+[Interface]
+PrivateKey = test_key_mock_session
+Address = 198.51.100.10/32
+DNS = 198.51.100.1
+
+[Peer]
+PublicKey = test_public_key_mock_session
+AllowedIPs = 0.0.0.0/0
+Endpoint = 203.0.113.10:51820
+EOF
+  chmod 0600 "$config"
+  run_vpn_switch wireguard import "$config" >/dev/null 2>&1
+  run_vpn_switch wireguard add privacy "$name" mock1 >/dev/null 2>&1
+  start_output=$(run_vpn_switch wireguard start privacy 2>&1 || true)
+  printf '%s\n' "$start_output" | grep -oE '[Ss]ession:? [0-9]+|PID:? [0-9]+|session [0-9]+' | grep -oE '[0-9]+' | head -1
 }
 
 #-----------------------------------------------------------------------------
@@ -511,6 +541,10 @@ test_export_import_pair() {
   else
     fail "bundle content wrong: $(tar -tzf "$out/vs.tar.gz")"
   fi
+  mkdir -p "$src/openpgp/unit/private-keys-v1.d" "$src/openpgp/unit/openpgp-revocs.d"
+  printf 'BAITprivate0003\n' > "$src/openpgp/unit/private-keys-v1.d/BAIT.key"
+  printf 'BAITrevoke0003\n' > "$src/openpgp/unit/openpgp-revocs.d/BAIT.rev"
+  printf 'BAITsecring0003\n' > "$src/openpgp/unit/secring.gpg"
   run_vpn_switch export redacted "$out/red.sh" "$out/red.tar.gz" > /dev/null 2>&1
   if [ -f "$out/red.tar.gz" ] && ! tar -tzf "$out/red.tar.gz" | grep -q 'wireguard/ch-zrh-01.conf' \
      && grep -q "dropped (secret).*ch-zrh-01.conf" "$TEST_DIR/export/collection" \
@@ -519,7 +553,19 @@ test_export_import_pair() {
   else
     fail "redacted export wrong: $(tar -tzf "$out/red.tar.gz" 2>&1; grep dropped "$TEST_DIR/export/collection")"
   fi
+  if tar -tzf "$out/red.tar.gz" | grep -q 'openpgp/unit/keyid' && ! tar -tzf "$out/red.tar.gz" | grep -q -e 'private-keys-v1.d' -e 'openpgp-revocs.d' -e 'secring.gpg' \
+     && [ "$(grep -c "dropped (secret).*openpgp/unit/" "$TEST_DIR/export/collection")" = 3 ]; then
+    pass "export redacted: the private halves of a GnuPG home inside the key record stay home (private-keys-v1.d, openpgp-revocs.d, secring.gpg), the record itself travels"
+  else
+    fail "redacted export carries a private keyring: $(tar -tzf "$out/red.tar.gz" 2>&1 | grep openpgp; grep 'dropped.*openpgp' "$TEST_DIR/export/collection")"
+  fi
   run_vpn_switch export minimized "$out/min.sh" "$out/min.tar.gz" > /dev/null 2>&1
+  if ! tar -tzf "$out/min.tar.gz" | grep -q -e 'private-keys-v1.d' -e 'openpgp-revocs.d' -e 'secring.gpg'; then
+    pass "export minimized: the private halves of a GnuPG home inside the key record stay home as well"
+  else
+    fail "minimized export carries a private keyring: $(tar -tzf "$out/min.tar.gz" 2>&1 | grep openpgp)"
+  fi
+  rm -rf "$src/openpgp/unit/private-keys-v1.d" "$src/openpgp/unit/openpgp-revocs.d" "$src/openpgp/unit/secring.gpg"
   if tar -tzf "$out/min.tar.gz" | grep -q 'wireguard/ch-zrh-01.conf' && tar -tzf "$out/min.tar.gz" | grep -q 'openpgp/unit/keyid'; then
     pass "export minimized: the configurations and the key travel"
   else
@@ -767,11 +813,35 @@ EOF
   fi
 
   # Fixed value sets
-  output=$(run_vpn_switch complete helpenv PATH "")
+  output=$(run_vpn_switch complete help env PATH "")
   if [ "$(printf '%s\n' "$output" | tr '\n' ' ')" = "default local template " ]; then
-    pass "'helpenv <name>' completes the layer"
+    pass "'help env <name>' completes the layer"
   else
-    fail "'helpenv PATH' gave: $(printf '%s' "$output" | tr '\n' ' ')"
+    fail "'help env PATH' gave: $(printf '%s' "$output" | tr '\n' ' ')"
+  fi
+
+  # The words after help: the topics and the two readers beside the commands
+  output=$(run_vpn_switch complete help "" | tr '\n' ' ')
+  local word missing=""
+  for word in environment profile phases env intp; do
+    case " $output" in *" $word "*) ;; *) missing="$missing $word" ;; esac
+  done
+  if [ -z "$missing" ]; then
+    pass "'help' completes environment, profile, phases, env and intp"
+  else
+    fail "'help' does not offer:$missing"
+  fi
+  output=$(run_vpn_switch complete help env VPN_SWITCH_EXT)
+  if [ "$(printf '%s\n' "$output" | tr '\n' ' ')" = "VPN_SWITCH_EXTRACTOR VPN_SWITCH_EXT_IF " ]; then
+    pass "'help env' completes a variable name"
+  else
+    fail "'help env VPN_SWITCH_EXT' gave: $(printf '%s' "$output" | tr '\n' ' ')"
+  fi
+  output=$(run_vpn_switch complete help intp wireguard_list)
+  if [ "$(printf '%s\n' "$output" | tr '\n' ' ')" = "wireguard_list wireguard_list0 wireguard_list1 " ]; then
+    pass "'help intp' completes a function name"
+  else
+    fail "'help intp wireguard_list' gave: $(printf '%s' "$output" | tr '\n' ' ')"
   fi
 
   rm -f "$test_config"
@@ -1426,16 +1496,55 @@ EOF
 }
 
 # TEST 12: Session list - display active sessions
+test_firewall_phase_files() {
+  test_header "connect, firewall phase - the three files are the values of their variables" "test_firewall_phase_files"
+
+  test_setup
+  setup_session_test_mocks
+
+  run_vpn_switch setenv VPN_SWITCH_INTERFACES_MACRO "$TEST_BASE_DIR/pf/interfaces" >/dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_VPN_DNS_TABLE "$TEST_BASE_DIR/pf/dns" >/dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_VPN_REMOTES_TABLE "$TEST_BASE_DIR/pf/remotes" >/dev/null 2>&1
+  run_vpn_switch setenv VPN_SWITCH_PF_CONF "$TEST_BASE_DIR/pf/pf.conf" >/dev/null 2>&1
+
+  local pid=$(start_mock_wireguard_session wg-TEST-FIREWALL-1.conf)
+  if [ -z "$pid" ]; then
+    fail "Could not start a session through the API"
+    return
+  fi
+
+  local script=$(run_vpn_switch session show "$pid" 2>&1)
+  local file
+  for file in interfaces dns remotes; do
+    if printf '%s\n' "$script" | grep -qF "write_firewall_file \"$TEST_BASE_DIR/pf/$file\""; then
+      pass "The connect script writes $TEST_BASE_DIR/pf/$file"
+    else
+      fail "The connect script does not write the file of its variable: pf/$file"
+      printf '%s\n' "$script" | grep -n 'write_firewall_file' | sed 's/^/    /'
+    fi
+  done
+
+  if printf '%s\n' "$script" | grep -q 'write_firewall_file "\{0,1\}/etc/'; then
+    fail "The connect script still writes a fixed path under /etc"
+    printf '%s\n' "$script" | grep -n 'write_firewall_file' | sed 's/^/    /'
+  else
+    pass "The connect script writes no fixed path under /etc"
+  fi
+
+  if printf '%s\n' "$script" | grep -qxF "pf_conf=\"$TEST_BASE_DIR/pf/pf.conf\"" \
+     && printf '%s\n' "$script" | grep -qxF '$pfctl -f "$pf_conf"'; then
+    pass "The connect script loads the pf configuration of VPN_SWITCH_PF_CONF"
+  else
+    fail "The connect script does not load the file of VPN_SWITCH_PF_CONF"
+    printf '%s\n' "$script" | grep -n 'pf_conf\|pfctl -f' | sed 's/^/    /'
+  fi
+}
+
 test_status_names_session() {
   test_header "status - the line Session names the session that owns the interface" "test_status_names_session"
 
   test_setup
   setup_session_test_mocks
-
-  set_function_interpreter "wireguard_add1" "sh"
-  set_function_interpreter "wireguard_add2" "sh"
-  set_function_interpreter "wireguard_add3" "sh"
-  set_function_interpreter "wireguard_import1" "sh"
 
   local output=$(run_vpn_switch status)
   if printf '%s\n' "$output" | grep -q "^Session:"; then
@@ -1453,28 +1562,9 @@ test_status_names_session() {
     printf '%s\n' "$output" | head -8 | sed 's/^/    /'
   fi
 
-  run_vpn_switch wireguard add privacy >/dev/null 2>&1
-  local test_config="$TEST_BASE_DIR/wg-TEST-STATUS-1.conf"
-  cat > "$test_config" <<'EOF'
-[Interface]
-PrivateKey = test_key_status1
-Address = 198.51.100.10/32
-DNS = 198.51.100.1
-
-[Peer]
-PublicKey = test_public_key_status1
-AllowedIPs = 0.0.0.0/0
-Endpoint = 203.0.113.10:51820
-EOF
-  chmod 0600 "$test_config"
-  run_vpn_switch wireguard import "$test_config" >/dev/null 2>&1
-  run_vpn_switch wireguard add privacy wg-TEST-STATUS-1.conf status1 >/dev/null 2>&1
-
-  local start_output=$(run_vpn_switch wireguard start privacy 2>&1 || true)
-  local active_pid=$(echo "$start_output" | grep -oE '[Ss]ession:? [0-9]+|PID:? [0-9]+|session [0-9]+' | grep -oE '[0-9]+' | head -1)
+  local active_pid=$(start_mock_wireguard_session wg-TEST-STATUS-1.conf)
   if [ -z "$active_pid" ]; then
-    fail "Could not extract session ID from wireguard start output"
-    echo "Start output: $start_output"
+    fail "Could not start a session through the API"
     return
   fi
 
@@ -3012,45 +3102,30 @@ test_stop_no_sessions() {
 
 # TEST 34: Stop - stop specific interface by name
 test_stop_specific_interface() {
-  test_header "stop wg_test_safe - stop specific interface by name" "test_stop_specific_interface"
+  test_header "stop <interface> - stop the session of one interface" "test_stop_specific_interface"
 
-  # Create exclusive database for this test
   test_setup
-
-  # Set up mocks for network operations
   setup_session_test_mocks
 
-  # Manually create active session with wg_test_safe interface
-  local real_pid=$$  # Current shell PID (definitely running)
-  local session_dir="$TEST_DIR/.session/$real_pid"
-  mkdir -p "$session_dir"
-  echo "$real_pid" > "$session_dir/pid"
-  echo "wireguard" > "$session_dir/protocol"
-  echo "$TEST_DIR/wireguard/test-config.conf" > "$session_dir/original"
-  echo "wg_test_safe" > "$session_dir/interface"
-  date "+%Y-%m-%d %H:%M:%S" > "$session_dir/started"
-
-  if [ -d "$session_dir" ]; then
-    pass "Active session (PID $$, interface wg_test_safe) created"
+  local pid=$(start_mock_wireguard_session wg-TEST-STOP-1.conf)
+  if [ -n "$pid" ]; then
+    pass "Session $pid on wg_test9 started through the API"
   else
-    fail "Active session not created"
+    fail "Could not start a session through the API"
     return
   fi
 
-  # Call stop with specific interface
-  local output=$(run_vpn_switch stop wg_test_safe 2>&1 || true)
+  local output=$(run_vpn_switch stop wg_test9 2>&1 || true)
 
-  # Verify interface-specific disconnect
-  if printf '%s\n' "$output" | grep -qE "Disconnect.*wg_test_safe|wg_test_safe"; then
-    pass "Stopped specific interface wg_test_safe"
+  if printf '%s\n' "$output" | grep -q "wg_test9"; then
+    pass "Stopped the session of wg_test9"
   else
     fail "Did not stop specific interface"
     printf '%s\n' "Output: $output"
   fi
 
-  # Verify wg-quick down command for specific interface
-  if printf '%s\n' "$output" | grep -q "wg-quick down.*wg_test_safe"; then
-    pass "Interface wg_test_safe disconnect command generated"
+  if printf '%s\n' "$output" | grep -q "wg-quick down"; then
+    pass "The disconnect script of the session ran wg-quick down"
   else
     fail "Interface disconnect command missing"
     printf '%s\n' "Output: $output"
@@ -3059,51 +3134,34 @@ test_stop_specific_interface() {
 
 # TEST 35: WireGuard disconnect - direct disconnect command
 test_wireguard_disconnect_interface() {
-  test_header "wireguard disconnect wg_test_safe - direct disconnect command" "test_wireguard_disconnect_interface"
+  test_header "wireguard disconnect <interface> - the session's disconnect script" "test_wireguard_disconnect_interface"
 
-  # Create exclusive database for this test
   test_setup
-
-  # Override interpreter to inspect disconnect command output
-  override_for_command_inspection "wireguard_disconnect1"
-
-  # Set up mocks for network operations
   setup_session_test_mocks
 
-  # Manually create active session
-  local real_pid=$$  # Current shell PID (definitely running)
-  local session_dir="$TEST_DIR/.session/$real_pid"
-  mkdir -p "$session_dir"
-  echo "$real_pid" > "$session_dir/pid"
-  echo "wireguard" > "$session_dir/protocol"
-  echo "$TEST_DIR/wireguard/test-config.conf" > "$session_dir/original"
-  echo "wg_test_safe" > "$session_dir/interface"
-  date "+%Y-%m-%d %H:%M:%S" > "$session_dir/started"
-
-  if [ -d "$session_dir" ]; then
-    pass "Active session (PID $$) created for disconnect test"
+  local pid=$(start_mock_wireguard_session wg-TEST-DISCONNECT-1.conf)
+  if [ -n "$pid" ]; then
+    pass "Session $pid on wg_test9 started through the API"
   else
-    fail "Active session not created"
+    fail "Could not start a session through the API"
     return
   fi
 
-  # Call disconnect directly (protocol-specific command)
-  local output=$(run_vpn_switch wireguard disconnect wg_test_safe 2>&1 || true)
+  override_for_command_inspection "wireguard_disconnect1"
+  local output=$(run_vpn_switch wireguard disconnect wg_test9 2>&1 || true)
 
-  # Verify disconnect command executed
-  if printf '%s\n' "$output" | grep -qiE "disconnect.*wg_test_safe|Stopping.*wg_test_safe"; then
-    pass "Disconnect command executed for wg_test_safe"
+  if printf '%s\n' "$output" | grep -q "wg-quick down"; then
+    pass "Disconnect prints the session's disconnect script (wg-quick down)"
   else
     fail "Disconnect command not executed"
     printf '%s\n' "Output: $output"
   fi
 
-  # Verify session PID displayed
-  if printf '%s\n' "$output" | grep -qE "Session.*PID.*$real_pid|PID.*$real_pid"; then
-    pass "Session PID displayed correctly"
+  if printf '%s\n' "$output" | grep -q "Phase: firewall"; then
+    pass "The disconnect script carries the firewall phase"
   else
-    # Not a failure - may not always show PID
-    pass "Disconnect command completed"
+    fail "The disconnect script carries no firewall phase"
+    printf '%s\n' "Output: $output"
   fi
 }
 
@@ -3778,12 +3836,13 @@ test_wireguard_patch_valid() {
   rm -f "$test_config"
   cat > "$test_config" <<'CONF'
 [Interface]
-PrivateKey = test123
+PrivateKey = BaitWgPriv7c1e
 Address = 10.2.0.2/32
 DNS = 10.2.0.1
 
 [Peer]
 PublicKey = server123
+PresharedKey = BaitWgPsk9d2f
 AllowedIPs = 0.0.0.0/0
 Endpoint = 1.2.3.4:51820
 CONF
@@ -3828,6 +3887,21 @@ CONF
   else
     fail "Patch output should inject 'PersistentKeepalive = 25'"
     printf '%s\n' "Output: $output"
+  fi
+
+  # The preview is kept in the trace: the keys show redacted, and no trace
+  # or scratch file of the database carries them
+  if printf '%s\n' "$output" | grep -q "^PrivateKey = <redacted>$" && printf '%s\n' "$output" | grep -q "^PresharedKey = <redacted>$" \
+     && ! printf '%s\n' "$output" | grep -q -e BaitWgPriv7c1e -e BaitWgPsk9d2f; then
+    pass "Patch output shows PrivateKey and PresharedKey redacted"
+  else
+    fail "Patch output carries a key"
+  fi
+  local hits; hits=$(grep -rls -e BaitWgPriv7c1e -e BaitWgPsk9d2f "$TEST_DIR/.log" "$TEST_DIR/.tmp" 2>/dev/null || true)
+  if [ -z "$hits" ]; then
+    pass "No trace and no scratch file carries the keys"
+  else
+    fail "A key is in: $(printf '%s\n' "$hits" | head -3)"
   fi
 
   # Cleanup
@@ -3988,6 +4062,12 @@ test_wireguard_start_handshake() {
     fail "connect.sh: $(grep -nE 'Phase:|handshake_timeout=' "$script" 2>&1 | tr '\n' ' ')"
   fi
 
+  if grep -q '^wg="wg"$' "$script" && grep -q '^    if \$wg show ' "$script"; then
+    pass "the handshake phase calls the program of VPN_SWITCH_BINARY_wg"
+  else
+    fail "connect.sh: $(grep -n 'wg show\|^wg=' "$script" 2>&1 | tr '\n' ' ')"
+  fi
+
   # The phase's own lines, run against a wg that answers as told: the verify
   # function and the prepare and execute steps cut out of the script, the
   # session's disconnect.sh replaced by a marker.
@@ -3998,6 +4078,7 @@ test_wireguard_start_handshake() {
   printf '%s\n' 'echo down > "$(dirname "$0")/taken-down"' > "$box/session/disconnect.sh"
   {
     printf '%s\n' "session_dir='$box/session'" "interface='$test_interface'"
+    grep '^wg=' "$script"          # the program, as the prologue names it (VPN_SWITCH_BINARY_wg)
     awk '/^# Verify function for handshake phase/ { on = 1 } /^echo "==> Phase: dns/ { on = 0 } on' "$script"
     printf '%s\n' 'echo reached-the-end'
   } > "$box/phase.sh"
@@ -4995,7 +5076,7 @@ EOF
     pass "Delegates to wireguard commands for WireGuard-only config (session.protocol=wireguard)"
   else
     fail "Did not delegate to wireguard start"
-    printf '%s\n' "  session: ${sess:-none}, session.protocol: ${sess_protocol:-none}"
+    printf '%s\n' "  session: $sess, session.protocol: $sess_protocol"
     ls -la "$TEST_DIR/.session/" 2>/dev/null
   fi
 }
@@ -5027,7 +5108,7 @@ EOF
     pass "Delegates to openvpn commands for OpenVPN-only config (session.protocol=openvpn)"
   else
     fail "Did not delegate to openvpn start"
-    printf '%s\n' "  session: ${sess:-none}, session.protocol: ${sess_protocol:-none}"
+    printf '%s\n' "  session: $sess, session.protocol: $sess_protocol"
     ls -la "$TEST_DIR/.session/" 2>/dev/null
   fi
 }
@@ -5345,6 +5426,39 @@ test_environment_init() {
   fi
 }
 
+test_environment_unset_variable_stops() {
+  test_header "environment - a variable the database lacks stops the call by name; environment init brings it back; empty is a value" "test_environment_unset_variable_stops"
+
+  test_setup
+  local output rc
+  rm -f "$TEST_DIR/.env/default/VPN_SWITCH_KEEPALIVE_wireguard"
+  rc=0; output=$(run_vpn_switch status 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ] && printf '%s\n' "$output" | grep -q "CRITICAL: variable VPN_SWITCH_KEEPALIVE_wireguard is not set"; then
+    pass "status on a database without VPN_SWITCH_KEEPALIVE_wireguard: stopped, the variable named"
+  else
+    fail "status ran on a database that lacks a variable of its profile (exit $rc): $(printf '%s\n' "$output" | head -3 | tr '\n' ' ')"
+  fi
+  if printf '%s\n' "$output" | grep -q "Status:"; then
+    fail "status printed a state in spite of the missing variable"
+  else
+    pass "nothing ran in place of the stopped call"
+  fi
+  run_vpn_switch environment init > /dev/null 2>&1 || true
+  rc=0; output=$(run_vpn_switch status 2>&1) || rc=$?
+  if [ -f "$TEST_DIR/.env/default/VPN_SWITCH_KEEPALIVE_wireguard" ] && printf '%s\n' "$output" | grep -q "Status:"; then
+    pass "environment init brought the variable back; status runs"
+  else
+    fail "after environment init (exit $rc): $(printf '%s\n' "$output" | head -3 | tr '\n' ' ')"
+  fi
+  : > "$TEST_DIR/.env/default/VPN_SWITCH_CREDENTIALS_openvpn"
+  rc=0; output=$(run_vpn_switch status 2>&1) || rc=$?
+  if printf '%s\n' "$output" | grep -q "Status:" && ! printf '%s\n' "$output" | grep -q "CRITICAL"; then
+    pass "an empty variable is set: the call runs"
+  else
+    fail "an empty variable stopped the call (exit $rc)"
+  fi
+}
+
 test_environment_init_platform_template() {
   test_header "environment init - a platform variant of a template wins over the generic one" "test_environment_init_platform_template"
 
@@ -5541,7 +5655,7 @@ EOF
     pass "Extension link used for fast protocol resolution (session.protocol=wireguard)"
   else
     fail "Extension link not used for resolution"
-    printf '%s\n' "  session: ${sess:-none}, session.protocol: ${sess_protocol:-none}"
+    printf '%s\n' "  session: $sess, session.protocol: $sess_protocol"
     ls -la "$TEST_DIR/.session/" 2>/dev/null
   fi
 }
@@ -5982,6 +6096,16 @@ persist-tun
 cipher AES-256-CBC
 auth SHA256
 verb 3
+<ca>
+PublicCaLine
+</ca>
+<key>
+BaitOvpnKey4a6b
+BaitOvpnKey4a6c
+</key>
+<tls-crypt>
+BaitOvpnTls8e1d
+</tls-crypt>
 CONF
   chmod 0400 "$test_config"
 
@@ -5990,6 +6114,20 @@ CONF
 
   # Run patch command
   local output=$(run_vpn_switch openvpn patch us-TEST-PATCH-1.ovpn 2>&1)
+
+  # The preview is kept in the trace: inline key blocks show redacted, public
+  # blocks pass, and no trace or scratch file of the database carries a key
+  if [ "$(printf '%s\n' "$output" | grep -c '^<redacted>$')" = 2 ] && printf '%s\n' "$output" | grep -q '^PublicCaLine$' \
+     && printf '%s\n' "$output" | grep -q '^</key>$' && ! printf '%s\n' "$output" | grep -q BaitOvpn; then
+    pass "Patch output shows inline key blocks redacted, the ca block in full"
+  else
+    fail "Patch output carries an inline key: $(printf '%s\n' "$output" | grep -c BaitOvpn) line(s)"
+  fi
+  if [ -z "$(grep -rls BaitOvpn "$TEST_DIR/.log" "$TEST_DIR/.tmp" 2>/dev/null || true)" ]; then
+    pass "No trace and no scratch file carries the inline keys"
+  else
+    fail "An inline key is in: $(grep -rls BaitOvpn "$TEST_DIR/.log" "$TEST_DIR/.tmp" | head -3)"
+  fi
 
   # Phase-based approach: DNS handled by DNS phase, not up/down scripts
   # Verify up/down scripts are NOT present (they should be stripped)
@@ -6164,7 +6302,7 @@ CONF
   override_for_command_inspection "openvpn_patch2"
   run_vpn_switch setenv VPN_SWITCH_CREDENTIALS_openvpn "/path/to/credentials.txt" >/dev/null 2>&1
   output=$(run_vpn_switch openvpn patch 4711 "$test_config" 2>&1)
-  if printf '%s\n' "$output" | grep -q "awk .* -v credentials=\"/path/to/credentials.txt\" .* -v hooks=\"strip\" -f \".*/awk/openvpn-patch.awk\" \"$test_config\" > \".*/.session/4711/.*\\.ovpn\" || exit 1" \
+  if printf '%s\n' "$output" | grep -q "awk .* -v credentials=\"/path/to/credentials.txt\" .* -v hooks=\"strip\" -v secrets=keep -f \".*/awk/openvpn-patch.awk\" \"$test_config\" > \".*/.session/4711/.*\\.ovpn\" || exit 1" \
      && ! printf '%s\n' "$output" | grep -q "sed"; then
     pass "the session patch is the same program, with the credentials file and the choice"
   else
@@ -6499,11 +6637,11 @@ EOF
 
 # TEST: openvpn disconnect - tear down interface
 test_openvpn_disconnect_interface() {
-  test_header "openvpn disconnect - tear down OpenVPN interface" "test_openvpn_disconnect_interface"
+  test_header "disconnect - a session without a disconnect script is refused" "test_openvpn_disconnect_interface"
   test_setup
-  override_for_command_inspection "openvpn_disconnect1"
 
-  # Create a fake session directory
+  # A session of the time before the phases: no API makes one any more, so
+  # the broken state is laid down by hand, one per protocol.
   local session_dir="$TEST_DIR/.session/99999"
   mkdir -p "$session_dir"
   echo "tun0" > "$session_dir/interface"
@@ -6511,17 +6649,36 @@ test_openvpn_disconnect_interface() {
   echo "12345" > "$session_dir/openvpn.pid"
   echo "$TEST_DIR/openvpn/test.ovpn" > "$session_dir/original"
   chmod 0600 "$session_dir"/*
+  session_dir="$TEST_DIR/.session/99998"
+  mkdir -p "$session_dir"
+  echo "wg0" > "$session_dir/interface"
+  echo "wireguard" > "$session_dir/protocol"
+  echo "$TEST_DIR/wireguard/test.conf" > "$session_dir/original"
+  chmod 0600 "$session_dir"/*
 
-  # Run disconnect with interface name (not PID)
-  local output=$(run_vpn_switch openvpn disconnect tun0 2>&1 || true)
-
-  # Verify disconnect generates kill commands
-  if printf '%s\n' "$output" | grep -qi "kill"; then
-    pass "Disconnect generates process termination commands"
-  else
-    fail "Disconnect missing termination logic"
-    printf '%s\n' "Output: $output"
-  fi
+  local output protocol pid interface
+  for protocol in openvpn:99999:tun0 wireguard:99998:wg0; do
+    interface=${protocol##*:}; pid=${protocol#*:}; pid=${pid%%:*}; protocol=${protocol%%:*}
+    override_for_command_inspection "${protocol}_disconnect1"
+    output=$(run_vpn_switch "$protocol" disconnect "$interface" 2>&1 || true)
+    if printf '%s\n' "$output" | grep -q "Session $pid has no disconnect script"; then
+      pass "$protocol: the session without a disconnect script is refused"
+    else
+      fail "$protocol: no refusal for a session without a disconnect script"
+      printf '%s\n' "Output: $output"
+    fi
+    if printf '%s\n' "$output" | grep -q "session remove $pid"; then
+      pass "$protocol: the refusal names the way to create the session again"
+    else
+      fail "$protocol: the refusal names no way out"
+    fi
+    if printf '%s\n' "$output" | grep -qE "kill|pfctl|flush"; then
+      fail "$protocol: a teardown is generated without a disconnect script"
+      printf '%s\n' "Output: $output"
+    else
+      pass "$protocol: no teardown is generated"
+    fi
+  done
 }
 
 # TEST: openvpn clean - generate cleanup commands
@@ -6683,12 +6840,12 @@ test_getenv_fallback_chain() {
 
   # Test 3: a variable the profile leaves out lies in the template only --
   # no run reads it, and the source line must say so (getintp is getenv)
-  run_vpn_switch unsetenv VPN_SWITCH_PF_CONF > /dev/null 2>&1 || true
-  if [ -e "$TEST_DIR/.env/default/VPN_SWITCH_PF_CONF" ]; then
+  run_vpn_switch unsetenv VPN_SWITCH_INTERPRETER_stop > /dev/null 2>&1 || true
+  if [ -e "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_stop" ]; then
     pass "profile $TEST_PROFILE carries every template variable -- no template-only case here"
   else
-    output=$(run_vpn_switch getenv VPN_SWITCH_PF_CONF 2>&1)
-    if printf '%s\n' "$output" | grep -q "Source: template/environment/VPN_SWITCH_PF_CONF (template only: not in this database, no run reads it -- setenv VPN_SWITCH_PF_CONF <value> puts it in force)"; then
+    output=$(run_vpn_switch getenv VPN_SWITCH_INTERPRETER_stop 2>&1)
+    if printf '%s\n' "$output" | grep -q "Source: template/environment/VPN_SWITCH_INTERPRETER_stop (template only: not in this database, no run reads it -- setenv VPN_SWITCH_INTERPRETER_stop <value> puts it in force)"; then
       pass "a variable in the template only is named as not in force"
     else
       fail "template-only source line: $output"
@@ -7811,7 +7968,7 @@ test_batch_infrastructure_lifecycle() {
 # Tests use the public CLI surface only — no internal-state inspection.
 
 test_sync_batch_outputs_three_subcommands() {
-  test_header "sync - batch combinator emits database init + phases/env/version sync" "test_sync_batch_outputs_three_subcommands"
+  test_header "sync - batch combinator emits database init, phases sync, environment init, version sync" "test_sync_batch_outputs_three_subcommands"
   test_setup
 
   override_for_command_inspection "sync"
@@ -7830,10 +7987,10 @@ test_sync_batch_outputs_three_subcommands() {
     fail "sync missing 'phases sync' subcommand"
   fi
 
-  if printf '%s\n' "$output" | grep -qE '"\$VPN_SWITCH_CONTEXT_SCRIPT" env sync$'; then
-    pass "sync emits 'env sync' subcommand"
+  if printf '%s\n' "$output" | grep -qE '"\$VPN_SWITCH_CONTEXT_SCRIPT" environment init$'; then
+    pass "sync emits 'environment init' subcommand"
   else
-    fail "sync missing 'env sync' subcommand"
+    fail "sync missing 'environment init' subcommand"
   fi
 
   if printf '%s\n' "$output" | grep -qE '"\$VPN_SWITCH_CONTEXT_SCRIPT" version sync$'; then
@@ -7843,28 +8000,148 @@ test_sync_batch_outputs_three_subcommands() {
   fi
 }
 
-test_env_sync_per_file_chmod() {
-  test_header "env sync - 0600 per file without -R (regression guard)" "test_env_sync_per_file_chmod"
+test_environment_install_per_file_chmod() {
+  test_header "environment install - 0600 per file without -R (regression guard)" "test_environment_install_per_file_chmod"
   test_setup
 
-  override_for_command_inspection "env_sync"
+  override_for_command_inspection "environment_install"
 
-  local output=$(run_vpn_switch env sync)
+  local output=$(run_vpn_switch environment install minimal)
 
   # Regression guard: -R 0600 would strip the directory's traverse bit.
-  # Strip comment lines first so the explanatory comment in _env_sync0
-  # doesn't trigger a false positive.
-  local non_comment=$(printf '%s\n' "$output" | grep -v '^#')
-  if ! printf '%s\n' "$non_comment" | grep -qE 'chmod -R 0600|0600 -R'; then
-    pass "env sync does not use recursive chmod 0600"
+  if ! printf '%s\n' "$output" | grep -qE 'chmod -R 0600|0600 -R'; then
+    pass "environment install does not use recursive chmod 0600"
   else
-    fail "env sync uses recursive chmod 0600 (would lock out .env/default)"
+    fail "environment install uses recursive chmod 0600 (would lock out .env/default)"
   fi
 
-  if printf "%s\n" "$output" | grep -qF "0600 \"$TEST_DIR/.env/default/\"*"; then
-    pass "env sync sets 0600 on the default files in one glob line"
+  if printf "%s\n" "$output" | grep -qF "0600 '$TEST_DIR/.env/default/VPN_SWITCH_EXT_IF'"; then
+    pass "environment install sets 0600 on each installed file"
   else
-    fail "env sync missing the 0600 glob line for .env/default/*"
+    fail "environment install missing the 0600 line for .env/default/VPN_SWITCH_EXT_IF"
+  fi
+}
+
+test_environment_init_profile() {
+  test_header "environment init - without a name the database's own profile; the variables of that profile only; profile show names it" "test_environment_init_profile"
+  test_setup
+
+  local output rc
+  output=$(run_vpn_switch profile show 2>&1)
+  if printf '%s\n' "$output" | grep -q "^# profile minimal: "; then
+    pass "profile show names the installed profile"
+  else
+    fail "profile show: $output"
+  fi
+  rm -f "$TEST_DIR/.env/default/VPN_SWITCH_EXT_IF"
+  : > "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_no_such_function"
+  output=$(run_vpn_switch environment init 2>&1)
+  if [ -f "$TEST_DIR/.env/default/VPN_SWITCH_EXT_IF" ] && printf '%s\n' "$output" | grep -q "Installed minimal profile"; then
+    pass "environment init without a name installs the database's profile"
+  else
+    fail "environment init: $(printf '%s\n' "$output" | tail -3 | tr '\n' ' ')"
+  fi
+  if [ ! -e "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_no_such_function" ]; then
+    pass "a default the profile does not list is removed"
+  else
+    fail "a stale default stayed in .env/default"
+  fi
+  if [ ! -e "$TEST_DIR/.env/default/VPN_SWITCH_INTERPRETER_stop" ]; then
+    pass "a variable of another profile is not installed"
+  else
+    fail "environment init installed a variable the profile does not list"
+  fi
+  rc=0; output=$(run_vpn_switch environment init nosuch 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ] && [ -f "$TEST_DIR/.env/default/VPN_SWITCH_PROFILE_MINIMAL" ]; then
+    pass "an unknown profile is refused, the database keeps its own"
+  else
+    fail "environment init nosuch (exit $rc): $(printf '%s\n' "$output" | tail -2 | tr '\n' ' ')"
+  fi
+  : > "$TEST_DIR/.env/default/VPN_SWITCH_PROFILE_ALL"
+  rc=0; output=$(run_vpn_switch environment init 2>&1) || rc=$?
+  if [ "$rc" -ne 0 ] && printf '%s\n' "$output" | grep -q "profiles installed"; then
+    pass "two installed profiles and no name: an error that asks for the name"
+  else
+    fail "environment init with two profiles (exit $rc): $(printf '%s\n' "$output" | tail -2 | tr '\n' ' ')"
+  fi
+}
+
+test_help_environment_paths() {
+  test_header "help environment: alone the topic, with further words the command of that path; profile and phases likewise" "test_help_environment_paths"
+  test_setup
+  local out
+  out=$(run_vpn_switch help environment)
+  if printf '%s\n' "$out" | grep -q "^Environment System and Safety-First Design"; then
+    pass "help environment alone prints the topic"
+  else
+    fail "help environment: $(printf '%s\n' "$out" | head -3)"
+  fi
+  out=$(run_vpn_switch help environment init 2>&1)
+  if printf '%s\n' "$out" | grep -q "^vpn-switch environment init"; then
+    pass "help environment init shows the command, not an arity error of the topic"
+  else
+    fail "help environment init: $(printf '%s\n' "$out" | head -3)"
+  fi
+  out=$(run_vpn_switch help profile)
+  if printf '%s\n' "$out" | grep -q "^Profiles"; then
+    pass "help profile alone prints the topic"
+  else
+    fail "help profile: $(printf '%s\n' "$out" | head -3)"
+  fi
+  out=$(run_vpn_switch help profile show 2>&1)
+  if printf '%s\n' "$out" | grep -q "^vpn-switch profile show"; then
+    pass "help profile show shows the command"
+  else
+    fail "help profile show: $(printf '%s\n' "$out" | head -3)"
+  fi
+  out=$(run_vpn_switch help phases)
+  if printf '%s\n' "$out" | grep -q "^Phases and the Patch Step"; then
+    pass "help phases alone prints the topic"
+  else
+    fail "help phases: $(printf '%s\n' "$out" | head -3)"
+  fi
+  out=$(run_vpn_switch help phases sync 2>&1)
+  if printf '%s\n' "$out" | grep -q "^vpn-switch phases sync"; then
+    pass "help phases sync shows the command"
+  else
+    fail "help phases sync: $(printf '%s\n' "$out" | head -3)"
+  fi
+}
+
+test_help_env_guides() {
+  test_header "help env: without a name the documented variables, with a name the variable from its layer; help intp shows the pin" "test_help_env_guides"
+  test_setup
+  local out
+  out=$(run_vpn_switch help env)
+  if printf '%s\n' "$out" | grep -q "^Documented environment variables" && printf '%s\n' "$out" | grep -q "^  VPN_SWITCH_EXT_IF$" && printf '%s\n' "$out" | grep -q "^  VPN_SWITCH_INTERPRETER_wireguard_list0$"; then
+    pass "help env alone lists the documented variables by name"
+  else
+    fail "help env: $(printf '%s\n' "$out" | head -5)"
+  fi
+  out=$(run_vpn_switch help env EXT_IF)
+  if printf '%s\n' "$out" | grep -q "^# Source: .*VPN_SWITCH_EXT_IF (default)" && printf '%s\n' "$out" | grep -q "^VPN_SWITCH_EXT_IF = em0"; then
+    pass "help env <name> resolves the short name and shows source, value and documentation"
+  else
+    fail "help env EXT_IF: $out"
+  fi
+  run_vpn_switch setenv VPN_SWITCH_EXT_IF igb0 > /dev/null 2>&1
+  out=$(run_vpn_switch help env EXT_IF)
+  if printf '%s\n' "$out" | grep -q "^# Source: .*/.env/local/VPN_SWITCH_EXT_IF (override)" && printf '%s\n' "$out" | grep -q "^VPN_SWITCH_EXT_IF = igb0"; then
+    pass "a value set with setenv is shown from .env/local"
+  else
+    fail "help env EXT_IF after setenv: $(printf '%s\n' "$out" | head -3)"
+  fi
+  out=$(run_vpn_switch help env VPN_SWITCH_EXT_IF template)
+  if printf '%s\n' "$out" | grep -q "^VPN_SWITCH_EXT_IF = em0"; then
+    pass "help env <name> template shows the shipped value"
+  else
+    fail "help env VPN_SWITCH_EXT_IF template: $(printf '%s\n' "$out" | head -3)"
+  fi
+  out=$(run_vpn_switch help intp wireguard_list0)
+  if printf '%s\n' "$out" | grep -q "VPN_SWITCH_INTERPRETER_wireguard_list0"; then
+    pass "help intp <function> shows the pin of the function"
+  else
+    fail "help intp wireguard_list0: $(printf '%s\n' "$out" | head -3)"
   fi
 }
 
@@ -8127,7 +8404,7 @@ test_version_command_unstamped() {
 # replay the outputs in list order and print an aggregated summary.
 parallel_main() {
   local outdir rc=0 t aborted=""
-  outdir=$(mktemp -d "${TMPDIR:-/tmp}/vsw-par.XXXXXX") || exit 1
+  outdir=$(mktemp -d "$TMPDIR/vsw-par.XXXXXX") || exit 1
   echo "vpn-switch Unit Test Suite (parallel, -P $MAXPROCS)"
   echo ""
   local tests
@@ -8225,6 +8502,7 @@ main() {
   should_run_test test_complete_command
   should_run_test test_status_command
   should_run_test test_status_names_session
+  should_run_test test_firewall_phase_files
   should_run_test test_error_command_single_line
   should_run_test test_error_command_two_lines
   should_run_test test_error_command_three_lines
@@ -8383,6 +8661,7 @@ main() {
   # Phase 4.4: Init function tests
   should_run_test test_database_init
   should_run_test test_environment_init
+  should_run_test test_environment_unset_variable_stops
   should_run_test test_environment_init_platform_template
   should_run_test test_phases_copy
   should_run_test test_phases_lift
@@ -8437,7 +8716,10 @@ main() {
 
   # Sync command tests
   should_run_test test_sync_batch_outputs_three_subcommands
-  should_run_test test_env_sync_per_file_chmod
+  should_run_test test_environment_install_per_file_chmod
+  should_run_test test_environment_init_profile
+  should_run_test test_help_environment_paths
+  should_run_test test_help_env_guides
   should_run_test test_version_sync_outputs_copy_and_perms
   should_run_test test_version_command_stamped
   should_run_test test_version_command_unstamped

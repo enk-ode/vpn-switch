@@ -1,0 +1,14 @@
+sh
+#
+# @summary Interpreter for 'environment install' (copies the profile's templates into .env/default)
+# @default sh
+# @see VPN_SWITCH_INTERPRETER_environment_cache
+#
+# Act terminal of 'environment init': sh, so the command that brings a
+# database to the template acts when typed. Under the class default cat it
+# would only show its script.
+#
+# To see first what it would do:
+#   vpn-switch setintp environment_install cat
+#   vpn-switch environment init
+#   vpn-switch unsetintp environment_install

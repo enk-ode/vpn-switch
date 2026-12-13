@@ -1,4 +1,5 @@
 1
+# @summary Days the trace files under .log/ are kept; 0 writes none
 #
 # Trace retention period (in days) - DEBUGGING INFRASTRUCTURE
 #

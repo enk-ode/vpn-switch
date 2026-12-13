@@ -100,7 +100,7 @@
 #
 # Environment:
 #   VPN_SWITCH_PHASES_CONNECT  add your phase name here to activate it
-#   (details: vpn-switch helpenv VPN_SWITCH_PHASES_CONNECT)
+#   (details: vpn-switch help env VPN_SWITCH_PHASES_CONNECT)
 
 #-----------------------------------------------------------------------------
 # YOUR CUSTOM COMMANDS GO HERE
@@ -115,7 +115,7 @@ echo "    Interface: $interface" >&2
 # Replace this section with your actual implementation
 
 # Example: Create a simple config file
-cat > /tmp/vpn-custom.conf <<EOF
+cat > "$VPN_SWITCH_BASE/.tmp/vpn-custom.conf" <<EOF
 # Custom VPN configuration
 dns_server = $dns_server
 interface = $interface

@@ -20,8 +20,13 @@
 #   - credentials not empty: a bare auth-user-pass line names that file; a line
 #     that names a file already stays.
 #   - Inline blocks (<ca> ... </ca>) pass through unread.
+#   - secrets = redact: the content of an inline block that holds a secret (key,
+#     tls-auth, tls-crypt, tls-crypt-v2, secret, pkcs12, auth-user-pass,
+#     http-proxy-user-pass, askpass) shows as one line <redacted> -- the preview's
+#     output is kept in the trace; secrets = keep: it passes through (the session
+#     patch, which writes from file to file).
 #   awk -v iface=<name> -v pidfile=<path> -v credentials=<path|> -v user=<name|> \
-#       -v group=<name|> -v dnsupdown=<value|> -v hooks=<keep|strip> -f openvpn-patch.awk <config>
+#       -v group=<name|> -v dnsupdown=<value|> -v hooks=<keep|strip> -v secrets=<keep|redact> -f openvpn-patch.awk <config>
 function trim(s) {
         sub(/^[ \t]+/, "", s); sub(/[ \t\r]+$/, "", s)
         return s
@@ -32,12 +37,21 @@ BEGIN {
                 failed = 1
                 exit 1
         }
+        if (secrets != "keep" && secrets != "redact") {
+                printf "# Error: openvpn patch: secrets is '%s' (keep or redact)\n", secrets > "/dev/stderr"
+                failed = 1
+                exit 1
+        }
+        m = split("key tls-auth tls-crypt tls-crypt-v2 secret pkcs12 auth-user-pass http-proxy-user-pass askpass", sword, " ")
+        for (i = 1; i <= m; i++) secretblock[sword[i]] = 1
         n = split("auth-user-pass-verify client-connect client-crresponse client-disconnect ipchange learn-address route-up route-pre-down tls-verify tls-crypt-v2-verify iproute plugin script-security config", word, " ")
         for (i = 1; i <= n; i++) command[word[i]] = 1
 }
 block != "" {
-        print
-        if (trim($0) == "</" block ">") block = ""
+        closing = (trim($0) == "</" block ">")
+        if (closing || secrets == "keep" || !(block in secretblock)) print
+        else if (!masked) { print "<redacted>"; masked = 1 }
+        if (closing) { block = ""; masked = 0 }
         next
 }
 {

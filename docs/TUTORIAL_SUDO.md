@@ -146,7 +146,7 @@ The platform vars split into two kinds, distinguished by prefix:
   may only appear in terminal functions, because combinators are supposed to
   emit shell *commands*, not execute them.
 
-This split is documented inline at `template/platform/freebsd.sh:6-9`.
+This split is documented inline at `template/platform/freebsd.sh`.
 
 ### Why most MODIFY_* vars don't need a sudo prefix
 
@@ -182,9 +182,9 @@ scenarios:
 
 | Variable                    | Called from                          | When sudo helps                          |
 |-----------------------------|--------------------------------------|------------------------------------------|
-| `EXAMINE_PROCESS_EXISTS`    | `is_session_alive()` in `vpn-switch.sh:1203` | Checking a root-owned VPN process from the user's `session list` |
-| `EXAMINE_FILE_OWNER`        | `_setenv2` in `include/database.sh:501` | Reading `.env/default` ownership when DB is root-owned |
-| `MODIFY_FILE_OWNER`         | `_setenv2` in `include/database.sh:520` | Keeping `.env/local/*` ownership aligned with `.env/default` across user boundaries |
+| `EXAMINE_PROCESS_EXISTS`    | `is_session_alive()` in `include/session.sh` | Checking a root-owned VPN process from the user's `session list` |
+| `EXAMINE_FILE_OWNER`        | `_setenv2` in `include/database.sh` | Reading `.env/default` ownership when DB is root-owned |
+| `MODIFY_FILE_OWNER`         | `_setenv2` in `include/database.sh` | Keeping `.env/local/*` ownership aligned with `.env/default` across user boundaries |
 
 Configure them only if you actually hit the corresponding scenario:
 
@@ -454,7 +454,7 @@ $ vpn-switch setintp status0 'sudo sh'
 
 ### `vpn-switch status` says `Disconnected` even though the VPN is up
 
-`_status0` (in `include/help.sh:219`) detects an active VPN by running
+`_status0` (in `include/session.sh`) detects an active VPN by running
 `pgrep -q -f "wg-quick.*$VPN_SWITCH_BASE"`. On Linux, `wg-quick`
 exits as soon as it has finished setting up the interface — there's no
 long-running daemon — so `pgrep` finds nothing and `status` reports

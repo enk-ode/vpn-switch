@@ -1,0 +1,9 @@
+cat
+#
+# @summary Interpreter for 'help environment' (the concept topic as text)
+# @default cat
+# @see VPN_SWITCH_INTERPRETER_help
+#
+# Text terminal of 'help environment': the topic is shown, also when the
+# terminal default is set to sh. The pin of the 'help' family does not reach
+# it: its name is help_environment.

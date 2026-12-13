@@ -1,0 +1,14 @@
+ovpn-resolvconf-up
+# @summary The resolvconf helper script of OpenVPN for 'up' (ovpn-resolvconf-up), installed under <prefix>/sbin
+# VPN_SWITCH_BINARY_ovpn_resolvconf_up - resolvconf helper of OpenVPN, up
+#
+# One program, one variable: VPN_SWITCH_BINARY_<name>. The value is the name
+# of the program (found in VPN_SWITCH_PATH, which the generated scripts run
+# under) or a path; a prefix such as 'doas' may stand in front.
+#
+# Default: ovpn-resolvconf-up (installed by vpn-switch under <prefix>/sbin; the prefix's
+# sbin belongs into VPN_SWITCH_PATH)
+#
+# Used by:
+#   - phase dns (connect, inspect): whether the helper is there
+#   - binaries validate, install validate

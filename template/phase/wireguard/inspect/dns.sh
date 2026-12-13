@@ -14,9 +14,9 @@ echo "Current DNS Configuration:"
 cat /etc/resolv.conf 2>/dev/null || echo "⚠ Cannot read /etc/resolv.conf"
 echo ""
 echo "Resolvconf Helper Status:"
-if [ -x /usr/local/sbin/wg-resolvconf-up ]; then
-    echo "✓ wg-resolvconf-up available"
+if command -v "$resolvconf_up" >/dev/null 2>&1; then
+    echo "✓ $resolvconf_up available"
 else
-    echo "⚠ wg-resolvconf-up not found (DNS may not be configured)"
+    echo "⚠ $resolvconf_up not found (DNS may not be configured)"
 fi
 EOF

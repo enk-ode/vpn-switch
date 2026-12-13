@@ -66,6 +66,7 @@ __openpgp_record_complete1() {
 # @summary Act terminal: rm -f of a stale signature, GPG_TTY pointed at the terminal for a card's pinentry (the isolated environment carries none and stdin is the emission), gpg --detach-sign with the record's keyid (the signature 0600, the pair's files are the owner's alone) and GNUPGHOME; a failed signature leaves no file
 # @group   database
 # @internal
+# @secret  the OpenPGP signing key and its passphrase or token PIN: gpg asks on the terminal (pinentry); nothing of it passes this tool
 # @see     attest
 #@end
 _attest_sign2() {
@@ -121,11 +122,11 @@ __attest_signer_pinned2() {
         elif ! test -f "$1.asc"; then
                 why="unsigned: no $1.asc"
         elif test -n "$gh"; then
-                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                status=$(GNUPGHOME="$gh" gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
         else
-                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"${LOG_FILE:-/dev/null}")
+                status=$(gpg --batch --status-fd 1 --verify "$1.asc" "$1" 2>>"$LOG_FILE")
         fi
-        printf '%s\n' "$status" >>"${LOG_FILE:-/dev/null}"
+        printf '%s\n' "$status" >>"$LOG_FILE"
         fpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $3; exit}')
         pfpr=$(printf '%s\n' "$status" | awk '/^\[GNUPG:\] VALIDSIG /{print $NF; exit}')
         test -n "$why" || case "$status" in

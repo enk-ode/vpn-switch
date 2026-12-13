@@ -1,4 +1,5 @@
 20
+# @summary Seconds the connect phase handshake waits for the peer's answer before it takes the connection down and fails
 # VPN_SWITCH_HANDSHAKE_TIMEOUT - seconds the handshake phase waits
 #
 # How long the connect phase 'handshake' waits for the peer's answer before

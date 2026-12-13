@@ -55,7 +55,7 @@ $ vpn-switch setenv VPN_SWITCH_CREDENTIALS_openvpn /home/alice/.vpn-switch/crede
 ```
 
 An absolute path. The pin lives in the database's `.env/local/` like every
-other `setenv`; `vpn-switch helpenv VPN_SWITCH_CREDENTIALS_openvpn` shows
+other `setenv`; `vpn-switch help env VPN_SWITCH_CREDENTIALS_openvpn` shows
 its documentation and current value.
 
 ## Step 3: Import and preview
@@ -130,7 +130,7 @@ file at that path (or pin a new one) before the first `openvpn start`.
 
 ## See also
 
-- `vpn-switch helpenv VPN_SWITCH_CREDENTIALS_openvpn`
+- `vpn-switch help env VPN_SWITCH_CREDENTIALS_openvpn`
 - [TUTORIAL_SESSIONS.md](TUTORIAL_SESSIONS.md) -- what a session keeps
 - [TUTORIAL_MIGRATION.md](TUTORIAL_MIGRATION.md) -- what an export carries
 - [TUTORIAL_SUDO.md](TUTORIAL_SUDO.md) -- the connect interpreter and privileges

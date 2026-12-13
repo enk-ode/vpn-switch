@@ -182,29 +182,35 @@ This is the recommended approach — it's explicit and reproducible.
 **On the source host (debian-host):**
 
 ```console
-debian-host$ vpn-switch dump > /tmp/backup.sh
-debian-host$ tar czf /tmp/wg-configs.tar.gz -C $VPN_SWITCH_BASE wireguard
-debian-host$ ls -la /tmp/backup.sh /tmp/wg-configs.tar.gz
--rw-r--r--  1 user  user  1802 May 21 16:08 /tmp/backup.sh
--rw-r--r--  1 user  user   434 May 21 16:08 /tmp/wg-configs.tar.gz
+debian-host$ mkdir -m 700 ~/migrate && umask 077
+debian-host$ vpn-switch dump > ~/migrate/backup.sh
+debian-host$ tar czf ~/migrate/wg-configs.tar.gz -C $VPN_SWITCH_BASE wireguard
+debian-host$ ls -la ~/migrate/backup.sh ~/migrate/wg-configs.tar.gz
+-rw-------  1 user  user  1802 May 21 16:08 /home/user/migrate/backup.sh
+-rw-------  1 user  user   434 May 21 16:08 /home/user/migrate/wg-configs.tar.gz
 ```
+
+The archive holds your private keys in clear. It belongs in a directory
+only you can read (hence `mkdir -m 700` and `umask 077`), never in a
+place others can read.
 
 (Repeat the `tar` with `openvpn` if you use OpenVPN configs.)
 
 **Transfer to the target host:**
 
 ```console
-freebsd-host$ scp debian-host.local:/tmp/backup.sh /tmp/debian-host-backup.sh
-freebsd-host$ scp debian-host.local:/tmp/wg-configs.tar.gz /tmp/debian-host-configs.tar.gz
+freebsd-host$ mkdir -m 700 ~/migrate && umask 077
+freebsd-host$ scp debian-host.local:migrate/backup.sh ~/migrate/debian-host-backup.sh
+freebsd-host$ scp debian-host.local:migrate/wg-configs.tar.gz ~/migrate/debian-host-configs.tar.gz
 ```
 
 **On the target host (freebsd-host) — extract configs to a staging dir
 *outside* the new DB:**
 
 ```console
-freebsd-host$ mkdir -p /tmp/debian-host-staging
-freebsd-host$ tar xzf /tmp/debian-host-configs.tar.gz -C /tmp/debian-host-staging
-freebsd-host$ ls /tmp/debian-host-staging/wireguard/
+freebsd-host$ mkdir -p ~/migrate/staging
+freebsd-host$ tar xzf ~/migrate/debian-host-configs.tar.gz -C ~/migrate/staging
+freebsd-host$ ls ~/migrate/staging/wireguard/
 wg-CH-12.conf
 ```
 
@@ -221,23 +227,23 @@ session block:
 
 ```console
 freebsd-host$ sed \
-    -e 's|/home/user/.vpn-switch/tutorial/wireguard/|/tmp/debian-host-staging/wireguard/|g' \
+    -e 's|/home/user/.vpn-switch/tutorial/wireguard/|/home/user/migrate/staging/wireguard/|g' \
     -e '/^# Session dump/,/^# Epilogue/d' \
-    /tmp/debian-host-backup.sh > /tmp/restore.sh
+    ~/migrate/debian-host-backup.sh > ~/migrate/restore.sh
 ```
 
 Replace the first pattern with whatever the source's `$VPN_SWITCH_BASE`
 was. Inspect the result before running:
 
 ```console
-freebsd-host$ grep 'wireguard import' /tmp/restore.sh
-"$VPN_SWITCH_CONTEXT_SCRIPT" wireguard import "/tmp/debian-host-staging/wireguard/wg-CH-12.conf"
+freebsd-host$ grep 'wireguard import' ~/migrate/restore.sh
+"$VPN_SWITCH_CONTEXT_SCRIPT" wireguard import "/home/user/migrate/staging/wireguard/wg-CH-12.conf"
 ```
 
 **Restore:**
 
 ```console
-freebsd-host$ VPN_SWITCH_BASE=~/.vpn-switch/db-from-debian-host vpn-switch restore /tmp/restore.sh
+freebsd-host$ VPN_SWITCH_BASE=~/.vpn-switch/db-from-debian-host vpn-switch restore ~/migrate/restore.sh
 ```
 
 **Verify:**
@@ -264,6 +270,8 @@ wireguard/wg-CH-12.conf
 
 Done — env vars and configs match the source, and you can now use the DB
 to start a session as in [TUTORIAL_QUICKSTART.md](TUTORIAL_QUICKSTART.md).
+Remove `~/migrate` on both hosts once the restore is verified: it holds a
+second copy of your private keys.
 
 ### Approach B: Pure-tar backup (no `dump` at all)
 
@@ -329,8 +337,8 @@ The dump file path passed to `restore` doesn't exist or isn't readable
 by the calling user.
 
 ```console
-$ vpn-switch restore /tmp/backup.sh
-# Error: Restore file not found: /tmp/backup.sh
+$ vpn-switch restore ~/migrate/backup.sh
+# Error: Restore file not found: /home/user/migrate/backup.sh
 ```
 
 Verify with `ls -la` and use an absolute path.
@@ -361,7 +369,7 @@ the import silently failed, or the configs went into a separate location.
 Confirm the dump's import lines now reference the staging dir:
 
 ```console
-$ grep 'wireguard import' /tmp/restore.sh
+$ grep 'wireguard import' ~/migrate/restore.sh
 ```
 
 If they don't, redo the `sed` substitution.

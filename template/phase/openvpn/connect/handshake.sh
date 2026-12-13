@@ -14,7 +14,7 @@
 #
 # Environment:
 #   VPN_SWITCH_HANDSHAKE_TIMEOUT  seconds to wait for the device's address
-#   (details: vpn-switch helpenv <VAR>)
+#   (details: vpn-switch help env <VAR>)
 
 # Unpack context variables (for generation-time expansion)
 eval "$VPN_SWITCH_CONTEXT_CONNECT"

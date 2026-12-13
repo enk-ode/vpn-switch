@@ -9,8 +9,11 @@
 #
 # Environment:
 #   VPN_SWITCH_EXT_IF            external interface the PF rules anchor on
+#   VPN_SWITCH_PF_CONF           pf configuration that is loaded (pf_conf of the prologue)
 #   VPN_SWITCH_INTERFACES_MACRO  file the interface macros are written to
-#   (details: vpn-switch helpenv <VAR>)
+#   VPN_SWITCH_VPN_DNS_TABLE     file of the pf table vpn_dns
+#   VPN_SWITCH_VPN_REMOTES_TABLE file of the pf table vpn_remotes
+#   (details: vpn-switch help env <VAR>)
 
 # Unpack context variables (for generation-time expansion)
 eval "$VPN_SWITCH_CONTEXT_CONNECT"
@@ -41,12 +44,14 @@ verify_firewall() {
     esac
 }
 
+EOF
+        cat <<EOF
 write_firewall_file() {
     local tmp
-    tmp=$(mktemp) || return 1
-    cat > "$tmp" || { rm -f "$tmp"; return 1; }
-    $install -m 0644 -o root -g wheel "$tmp" "$1" || { rm -f "$tmp"; return 1; }
-    rm -f "$tmp"
+    tmp=\$(mktemp '$VPN_SWITCH_BASE/.tmp/firewall.XXXXXX') || return 1
+    cat > "\$tmp" || { rm -f "\$tmp"; return 1; }
+    \$install -m 0644 -o root -g wheel "\$tmp" "\$1" || { rm -f "\$tmp"; return 1; }
+    rm -f "\$tmp"
 }
 EOF
         ;;
@@ -60,7 +65,7 @@ EOF
         ;;
 
     execute)
-        for name in VPN_SWITCH_EXT_IF VPN_SWITCH_INTERFACES_MACRO; do
+        for name in VPN_SWITCH_EXT_IF VPN_SWITCH_INTERFACES_MACRO VPN_SWITCH_VPN_DNS_TABLE VPN_SWITCH_VPN_REMOTES_TABLE; do
             eval "value=\$$name"
             [ -n "$value" ] && continue
             printf 'echo "ERROR: %s is not set" >&2\nverify_firewall execute 1\n' "$name"
@@ -74,15 +79,15 @@ ext_if = "$VPN_SWITCH_EXT_IF"
 vpn_if = "$VPN_INTERFACE"
 PFEOF
 
-write_firewall_file /etc/pf.tables/vpn_dns <<'PFEOF' || verify_firewall execute 1
+write_firewall_file "$VPN_SWITCH_VPN_DNS_TABLE" <<'PFEOF' || verify_firewall execute 1
 $VPN_DNS_SERVER
 PFEOF
 
-write_firewall_file /etc/pf.tables/vpn_remotes <<'PFEOF' || verify_firewall execute 1
+write_firewall_file "$VPN_SWITCH_VPN_REMOTES_TABLE" <<'PFEOF' || verify_firewall execute 1
 $VPN_REMOTE_IPS
 PFEOF
 
-\$pfctl -f /etc/pf.conf
+\$pfctl -f "\$pf_conf"
 verify_firewall execute \$?
 EOF
         ;;

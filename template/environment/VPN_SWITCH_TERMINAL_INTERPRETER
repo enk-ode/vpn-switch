@@ -1,4 +1,5 @@
 cat
+# @summary Interpreter of terminal functions without a pin (one underscore): cat shows their shell lines, sh runs them
 #
 # Default interpreter for terminal functions (single underscore prefix: _).
 #

@@ -76,6 +76,7 @@ _key_import_copy3() {
 # @summary Text terminal: the files of one key record by their real path, written against "$VPN_SWITCH_ARCHIVE_BASE"
 # @group   keys
 # @internal
+# @secret  whatever lies below the key record: listed by path for the collection; the private halves of a GnuPG home kept there are dropped by the strategies redacted and minimized (private-keys-v1.d, openpgp-revocs.d, secring.gpg)
 # @see     openpgp collect
 #@end
 _key_collect_files2() {

@@ -1,4 +1,5 @@
 em0
+# @summary External network interface, written into the pf macros by the firewall phase
 # External network interface (WAN interface)
 # Default: em0 (common FreeBSD interface name)
 # Set to your actual external interface name (e.g., lagg0, igb0, re0)

@@ -1,0 +1,14 @@
+pfctl
+# @summary The pf control utility: the firewall phase reloads the rules with it, validate and inspect look for it
+# VPN_SWITCH_BINARY_pfctl - pf control utility
+#
+# One program, one variable: VPN_SWITCH_BINARY_<name>. The value is the name
+# of the program (found in VPN_SWITCH_PATH, which the generated scripts run
+# under) or a path; a prefix such as 'doas' may stand in front.
+#
+# Default: pfctl (FreeBSD, OpenBSD base system)
+# For tests: echo pfctl (shows the call, changes nothing)
+#
+# Used by:
+#   - phase firewall (connect, disconnect, inspect): pfctl -f, -sr, -t
+#   - binaries validate, inspect

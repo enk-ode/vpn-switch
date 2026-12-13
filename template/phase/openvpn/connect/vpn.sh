@@ -9,7 +9,7 @@
 #
 # Environment:
 #   VPN_SWITCH_BINARY_openvpn  path of the openvpn binary invoked
-#   (details: vpn-switch helpenv <VAR>)
+#   (details: vpn-switch help env <VAR>)
 
 # Unpack context variables (for generation-time expansion)
 eval "$VPN_SWITCH_CONTEXT_CONNECT"

@@ -29,7 +29,7 @@ vpn-switch getenv VPN_SWITCH_TERMINAL_INTERPRETER
 
 # Compare two databases
 diff <(env VPN_SWITCH_BASE=/data/vpn   vpn-switch printenv) \
-     <(env VPN_SWITCH_BASE=/tmp/test-db vpn-switch printenv)
+     <(env VPN_SWITCH_BASE=/data/test  vpn-switch printenv)
 ```
 
 ### Common environment issues
@@ -165,7 +165,7 @@ must contain a directory component). The whole recursive chain lands in that one
 regardless of retention settings:
 
 ```bash
-VPN_SWITCH_TRACE_FILE=/tmp/trace.log vpn-switch wireguard start privacy
+VPN_SWITCH_TRACE_FILE=$HOME/trace.log vpn-switch wireguard start privacy
 ```
 
 ### File layout
@@ -175,15 +175,15 @@ Both log and trace files are written under `$VPN_SWITCH_BASE/.log/<date>/`:
 ```
 ${VPN_SWITCH_BASE}/.log/
 └── 2026-06-19/
-    ├── 140523.12345_wireguard_start1.log
-    ├── 140523.12345_wireguard_start1.trace
+    ├── 140523.12345__wireguard_start1.log
+    ├── 140523.12345__wireguard_start1.trace
     └── 140524.12346_wireguard_connect1.log
 ```
 
 Filename format: `HHMMSS.PID_functionname.{log,trace}`.
 
 One **top-level invocation** produces one `.log`/`.trace` pair, named after the function the
-command resolved to (`vpn-switch wireguard list` → `…__wireguard_list0.trace`). Nested
+command resolved to (`vpn-switch wireguard list` → `…_wireguard_list0.trace`). Nested
 dispatches (combinator rewrites, batch steps) inherit `VPN_SWITCH_TRACE_FILE` and append to
 the **same** trace file, indented by call depth — you get the whole rewrite chain in one file.
 The PID in the filename is the vpn-switch process, **not** a VPN session PID; to find the trace
@@ -257,8 +257,8 @@ it for the `resolve to function call:` line and dispatch/argument problems.
 ls -lt "$VPN_SWITCH_BASE/.log/$(date +%Y-%m-%d)/"
 
 # A specific command's stderr / trace
-cat "$VPN_SWITCH_BASE/.log/2026-06-19/140523.12345_wireguard_start1.log"
-cat "$VPN_SWITCH_BASE/.log/2026-06-19/140523.12345_wireguard_start1.trace"
+cat "$VPN_SWITCH_BASE/.log/2026-06-19/140523.12345__wireguard_start1.log"
+cat "$VPN_SWITCH_BASE/.log/2026-06-19/140523.12345__wireguard_start1.trace"
 
 # Search all logs for errors
 grep -ri error "$VPN_SWITCH_BASE/.log/"

@@ -33,6 +33,10 @@ __wireguard_start0() {
 # @group   wireguard
 # @param   category  config category, config name or alias; omit for the default-or-random config
 # @returns connect commands (run under the connect interpreter)
+# @env     VPN_SWITCH_INTERFACE_wireguard  the interface of the session
+# @env     VPN_SWITCH_DNS_wireguard        the DNS server when the config names none
+# @env     VPN_SWITCH_PHASES_CONNECT       the phases of the connect script, in order
+# @env     VPN_SWITCH_PHASES_DISCONNECT    the phases of the disconnect script, in order
 # @example vpn-switch wireguard start privacy
 # @example vpn-switch wireguard start
 # @see     wireguard stop
@@ -147,6 +151,7 @@ EOF
 
 #@help _wireguard_patch2
 # @internal session-scoped patch variant (used during connect)
+# @secret  the WireGuard configuration (PrivateKey, PresharedKey): wireguard/<name>.conf -> .session/<pid>/<interface>.conf (0640 inside .session 0700), by awk file to file; wg-quick reads the copy, it goes with the session
 #@end
 _wireguard_patch2() {
   local session_pid="$1"
@@ -155,7 +160,7 @@ _wireguard_patch2() {
   local patched_config="$session_dir/${VPN_SWITCH_INTERFACE_wireguard}.conf"
 
   # Keepalive to inject (0 disables, non-numeric falls back to the default)
-  local keepalive="${VPN_SWITCH_KEEPALIVE_wireguard:-25}"
+  local keepalive="$VPN_SWITCH_KEEPALIVE_wireguard"
   case "$keepalive" in
     ''|*[!0-9]*) keepalive=25 ;;
   esac
@@ -173,7 +178,7 @@ echo "$config_path" > "$session_dir/original"
 $MODIFY_FILE_PERMS 0640 "$session_dir/original"
 
 # Write the patched config
-awk -v keepalive="$keepalive" -v ipv6="$VPN_SWITCH_IPV6_wireguard" -v hooks="$VPN_SWITCH_HOOKS_wireguard" -f "$VPN_SWITCH_TEMPLATE_DIR/awk/wireguard-patch.awk" "$config_path" > "$patched_config" || exit 1
+awk -v keepalive="$keepalive" -v ipv6="$VPN_SWITCH_IPV6_wireguard" -v hooks="$VPN_SWITCH_HOOKS_wireguard" -v secrets=keep -f "$VPN_SWITCH_TEMPLATE_DIR/awk/wireguard-patch.awk" "$config_path" > "$patched_config" || exit 1
 $MODIFY_FILE_PERMS 0640 "$patched_config"
 EOF
 }
@@ -235,14 +240,14 @@ _wireguard_connect1() {
 
   # Extract DNS server for firewall table (from patched config)
   local dns_server=$(grep '^DNS' "$patched_config" | head -1 | awk -F= '{print $2}')
-  dns_server="${dns_server:-${VPN_SWITCH_DNS_wireguard:-10.2.0.1}}"  # VPN provider WireGuard uses 10.2.0.1
+  dns_server=$(optional_get_or_else dns_server "$VPN_SWITCH_DNS_wireguard")
 
   # Extract remote server IPs for firewall table (from patched config)
   local remote_ips=$(get_wireguard_remotes "$patched_config")
 
   # Get phase lists
-  local phases_connect="${VPN_SWITCH_PHASES_CONNECT:-firewall vpn dns}"
-  local phases_disconnect="${VPN_SWITCH_PHASES_DISCONNECT:-dns vpn firewall}"
+  local phases_connect="$VPN_SWITCH_PHASES_CONNECT"
+  local phases_disconnect="$VPN_SWITCH_PHASES_DISCONNECT"
 
   # Phase script directory
   local phase_dir="$VPN_SWITCH_BASE/.include/phase/wireguard"
@@ -403,49 +408,11 @@ export VPN_PROTOCOL='wireguard'
 "
   export VPN_SWITCH_CONTEXT_DISCONNECT
 
-  # If disconnect.sh exists (phase-based sessions), use it
-  if [ -f "$disconnect_script" ]; then
-    cat "$disconnect_script"
-  else
-    # Legacy fallback for old sessions created before phase-based implementation
-    local original_config=$(cat "$session_dir/original" 2>>"$LOG_FILE" || echo "unknown")
-    local original_config_relative="${original_config#$VPN_SWITCH_BASE/}"
-    original_config_relative="../../$original_config_relative"
-
-    local wg_quick="$VPN_SWITCH_BINARY_wireguard"
-    local pfctl="${VPN_SWITCH_PFCTL:-pfctl}"
-    local vpn_dns_table="${VPN_SWITCH_VPN_DNS_TABLE:-vpn_dns}"
-    local vpn_remotes_table="${VPN_SWITCH_VPN_REMOTES_TABLE:-vpn_remotes}"
-
-    # Generate legacy cleanup commands
-    cat <<EOF
-# Disconnect WireGuard interface: $interface (legacy mode - no disconnect.sh found)
-# Session PID: $session_pid
-# Original config: $original_config_relative
-
-# Kill wg-quick process group (including background route monitors)
-if [ -f "$session_dir/wg_quick_pid" ]; then
-  wg_quick_pid=\$(cat "$session_dir/wg_quick_pid" 2>>"$LOG_FILE")
-  if [ -n "\$wg_quick_pid" ]; then
-    echo "Killing wg-quick process group (PID: \$wg_quick_pid)..."
-    kill -TERM -- -\$wg_quick_pid 2>>"$LOG_FILE" || true
-    sleep 1
+  if [ ! -f "$disconnect_script" ]; then
+    generate_error "Session $session_pid has no disconnect script: $disconnect_script" "It was created before the phases; create it again: vpn-switch session remove $session_pid, then vpn-switch wireguard start <config>"
+    return 0
   fi
-fi
-
-# Stop WireGuard interface
-echo "Stopping WireGuard interface: $interface"
-$wg_quick down "$interface" 2>>"$LOG_FILE" || true
-
-# Clean up firewall tables
-echo "Cleaning up firewall tables..."
-$pfctl -t "$vpn_dns_table" -T flush 2>>"$LOG_FILE" || true
-$pfctl -t "$vpn_remotes_table" -T flush 2>>"$LOG_FILE" || true
-
-echo "VPN disconnected: $interface"
-echo "Note: Session metadata will be cleaned up by 'session stop'"
-EOF
-  fi
+  cat "$disconnect_script"
 }
 
 #@help ___wireguard_inspect0
@@ -571,6 +538,7 @@ __wireguard_stop1() {
 # @param   file  path to a .conf file to import
 # @returns shell commands (copy config into the database)
 # @example vpn-switch wireguard import ~/Downloads/wg-CH-201.conf
+# @secret  the WireGuard configuration (PrivateKey, PresharedKey): <file> -> wireguard/<name>.conf in the database, by a copy in the running script (the path is the argument)
 # @see     wireguard list
 #@end
 _wireguard_import1() {
@@ -835,6 +803,7 @@ EOF
 # @param   name  config, link or category to remove
 # @returns shell commands (remove the target)
 # @example vpn-switch wireguard remove old-server
+# @secret  the WireGuard configuration (PrivateKey, PresharedKey): the stored file removed
 #@end
 _wireguard_remove1() {
   local name="$1"
@@ -1262,8 +1231,9 @@ ___wireguard_clean1() {
 # @env     VPN_SWITCH_KEEPALIVE_wireguard  the PersistentKeepalive appended when the config sets none (0: none)
 # @group   wireguard
 # @param   config  config to preview
-# @returns the patched configuration
+# @returns the patched configuration; PrivateKey, PresharedKey and inline key blocks show as <redacted> (the output is kept in the trace)
 # @example vpn-switch wireguard patch wg-CH-201.conf
+# @secret  the WireGuard configuration (PrivateKey, PresharedKey): read by awk from the stored file; the preview prints <redacted> in place of the keys
 #@end
 _wireguard_patch1() {
   local config_name="$1"
@@ -1491,16 +1461,17 @@ __wireguard_help0() {
 }
 
 # Each of the two variables names one of the two things the patch can do
-# (with IPv6 elements, with command lines); anything else (also: unset, a
-# database from before the variable) is an error line and status 1.
+# (with IPv6 elements, with command lines); anything else is an error line and
+# status 1. (A database from before the variable is stopped earlier, by
+# environment_complete.)
 check_wireguard_patch_choices() {
   local name="" value=""
   for name in VPN_SWITCH_IPV6_wireguard VPN_SWITCH_HOOKS_wireguard; do
-    eval "value=\${$name:-}"
+    eval "value=\$$name"
     case "$value" in
       keep|strip) ;;
       *)
-        generate_error "$name is '$value' (keep or strip; a database from before this variable: vpn-switch env sync)"
+        generate_error "$name is '$value' (keep or strip; a database from before this variable: vpn-switch environment init)"
         return 1
         ;;
     esac
@@ -1512,7 +1483,7 @@ patch_wireguard_config() {
   local source_config="$1"
 
   # Keepalive to inject (0 disables, non-numeric falls back to the default)
-  local keepalive="${VPN_SWITCH_KEEPALIVE_wireguard:-25}"
+  local keepalive="$VPN_SWITCH_KEEPALIVE_wireguard"
   case "$keepalive" in
     ''|*[!0-9]*) keepalive=25 ;;
   esac
@@ -1522,7 +1493,7 @@ patch_wireguard_config() {
   # One program for the preview and for the session patch
   # (template/awk/wireguard-patch.awk): DNS hooks out, keepalive in, IPv6
   # and command lines as the variables say.
-  awk -v keepalive="$keepalive" -v ipv6="$VPN_SWITCH_IPV6_wireguard" -v hooks="$VPN_SWITCH_HOOKS_wireguard" -f "$VPN_SWITCH_TEMPLATE_DIR/awk/wireguard-patch.awk" "$source_config"
+  awk -v keepalive="$keepalive" -v ipv6="$VPN_SWITCH_IPV6_wireguard" -v hooks="$VPN_SWITCH_HOOKS_wireguard" -v secrets=redact -f "$VPN_SWITCH_TEMPLATE_DIR/awk/wireguard-patch.awk" "$source_config"
 }
 
 get_wireguard_remotes() {

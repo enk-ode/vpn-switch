@@ -61,7 +61,7 @@ location, not by parsing:
 3. **No argument** → resolve the protocol directory itself.
 
 Picking inside a directory uses `resolve_default_or_random()`
-(`vpn-switch.sh:941`):
+(`include/session.sh`):
 
 - if the directory has a **`default` symlink**, follow it;
 - otherwise **pick at random** among the entries (excluding `default`,
@@ -71,7 +71,7 @@ So `ln -s wg-CH-12.conf wireguard/streaming/default` pins a category to one
 server; without it, the category load-balances by random choice. The same
 helper drives no-arg `start` (random server) and category selection.
 
-Phases resolve by `resolve_phase_script()` (`vpn-switch.sh:1764`):
+Phases resolve by `resolve_phase_script()` (`include/phase.sh`):
 
 - a **bare** phase name (`firewall`) → the protocol-specific script
   `.include/phase/<protocol>/<direction>/<phase>.sh`;

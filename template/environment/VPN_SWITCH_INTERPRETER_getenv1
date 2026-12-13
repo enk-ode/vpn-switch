@@ -5,8 +5,8 @@ sh
 # Default value: "sh"
 #   Executes commands to show variable value from environment hierarchy
 #   Checks .env/local/ first (overrides)
-#   Falls back to .env/default/ (defaults)
-#   Falls back to .env-templates/ (templates)
+#   Then .env/default/ (the profile)
+#   A variable only in template/environment/ is reported as not in force
 #   Shows source location and value
 #
 # Function behavior:

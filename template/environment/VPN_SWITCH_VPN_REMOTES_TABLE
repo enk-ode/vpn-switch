@@ -1,0 +1,7 @@
+/etc/pf.tables/vpn_remotes
+# @summary The pf table file the firewall phase writes the addresses of the VPN servers to
+# PF table file for the addresses of the VPN servers (the endpoints of the config)
+# The firewall phase of connect writes it before pf is reloaded
+#
+# Default: /etc/pf.tables/vpn_remotes
+# Used in pf.conf as: table <vpn_remotes> persist file "/etc/pf.tables/vpn_remotes"

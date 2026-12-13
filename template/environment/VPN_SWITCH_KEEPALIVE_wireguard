@@ -1,4 +1,5 @@
 25
+# @summary PersistentKeepalive in seconds, put into a patched WireGuard config that sets none; 0: nothing is put in
 # VPN_SWITCH_KEEPALIVE_wireguard - PersistentKeepalive for patched configs
 #
 # Injected into patched WireGuard configs as "PersistentKeepalive = <value>"

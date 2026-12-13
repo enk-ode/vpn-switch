@@ -15,28 +15,32 @@
 #   VPN_SWITCH_PATH          PATH baked into the generated script
 #   VPN_SWITCH_PHASES_CONNECT  ordered phase list this prologue heads
 #   VPN_SWITCH_SCRIPT_SHELL  shebang/shell of the generated script
-#   (details: vpn-switch helpenv <VAR>)
+#   (details: vpn-switch help env <VAR>)
 
 # Unpack context from environment
 eval "$VPN_SWITCH_CONTEXT_CONNECT"
 
 # Check mode
-mode="${1:-connect}"
+mode=connect
+[ $# -eq 0 ] || mode=$1
 
 # Helper function to output variable definitions (used by both modes)
 output_variables() {
   cat <<'EOF'
-# Commands (hardcoded from VPN_SWITCH_* variables at generation time)
+# Programs (from VPN_SWITCH_BINARY_* at generation time)
 EOF
   cat <<EOF
-pfctl="$VPN_SWITCH_PFCTL"
+pfctl="$VPN_SWITCH_BINARY_pfctl"
 openvpn="$VPN_SWITCH_BINARY_openvpn"
-install="$VPN_SWITCH_INSTALL"
+install="$VPN_SWITCH_BINARY_install"
+resolvconf_up="$VPN_SWITCH_BINARY_ovpn_resolvconf_up"
+resolvconf_down="$VPN_SWITCH_BINARY_ovpn_resolvconf_down"
 
 # Standard context
 session_dir="$VPN_SESSION_DIR"
 protocol="openvpn"
 interface="$VPN_INTERFACE"
+pf_conf="$VPN_SWITCH_PF_CONF"
 config_path="$VPN_CONFIG_FILE"
 
 # OpenVPN-specific context
@@ -90,13 +94,13 @@ cat <<EOF
 # =============================================================================
 
 # Isolation: Re-exec with clean environment (once)
-if [ -z "\${ISOLATED:-}" ]; then
+if [ "\${ISOLATED+set}" != set ]; then
   exec env - \\
     ISOLATED=1 \\
     PATH="${VPN_SWITCH_PATH}" \\
     HOME="\${HOME}" \\
     USER="\${USER}" \\
-    SHELL="\${SHELL:-/bin/sh}" \\
+    SHELL="/bin/sh" \\
     ${script_shell} -c '[ "\$0" = "--" ] && exec "\$@" || exec "\$0" "\$@"' -- "${connect_script}" "\$@"
 fi
 

@@ -12,12 +12,15 @@ eval "$VPN_SWITCH_CONTEXT_CONNECT"
 
 # Output variable definitions
 cat <<'EOF'
-# Commands (hardcoded from VPN_SWITCH_* variables at generation time)
+# Programs (from VPN_SWITCH_BINARY_* at generation time)
 EOF
 cat <<EOF
-pfctl="$VPN_SWITCH_PFCTL"
+pfctl="$VPN_SWITCH_BINARY_pfctl"
 wg_quick="$VPN_SWITCH_BINARY_wireguard"
-install="$VPN_SWITCH_INSTALL"
+wg="$VPN_SWITCH_BINARY_wg"
+install="$VPN_SWITCH_BINARY_install"
+resolvconf_up="$VPN_SWITCH_BINARY_wg_resolvconf_up"
+resolvconf_down="$VPN_SWITCH_BINARY_wg_resolvconf_down"
 ifconfig_cmd="$EXAMINE_NETWORK_INTERFACE_EXISTS"
 
 # Standard context

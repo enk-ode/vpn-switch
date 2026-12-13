@@ -18,8 +18,8 @@ For depth, the guide points to the documents that already exist:
 
 A sandbox for your own reading:
 
-    ./vpn-switch.sh bootstrap /tmp/vsw/sand minimal
-    export VPN_SWITCH_BASE=/tmp/vsw/sand
+    ./vpn-switch.sh bootstrap ~/vsw/sand minimal
+    export VPN_SWITCH_BASE=~/vsw/sand
     for f in wireguard_connect1 wireguard_disconnect1 openvpn_connect1 \
              openvpn_disconnect1 interface_destroy; do
         ./vpn-switch.sh setintp $f cat
@@ -89,7 +89,7 @@ way, down to functions that print plain shell, such as
     }
 
 The same chain is in the trace of the call,
-`<db>/.log/<date>/<time>.<pid>___start1.trace` (chapter 13):
+`<db>/.log/<date>/<time>.<pid>__start1.trace` (chapter 13):
 
     | process_arguments: provided arguments 'start ch' resolve to function call: '__start1 'ch''
     | process_arguments: Interpreter resolved: cat
@@ -340,8 +340,11 @@ these are `produce_with_exit | consume_with_exit` and
 The interpreter of a call is found in this order (`lookup_interpreter`,
 `include/engine.sh`):
 
-    eval "override=\${VPN_SWITCH_INTERPRETER_${mangled_with_arity}:-}"
-    [ -n "$override" ] || eval "override=\${VPN_SWITCH_INTERPRETER_${mangled}:-}"
+    local override="" pin
+    for pin in "VPN_SWITCH_INTERPRETER_${mangled_with_arity}" "VPN_SWITCH_INTERPRETER_${mangled}"; do
+      ! variable_is_set "$pin" || eval "override=\$$pin"
+      [ -z "$override" ] || break
+    done
     if [ -n "$override" ]; then
       printf '%s\n' "$override"
       exit 0
@@ -375,8 +378,8 @@ shell; the user reads it and pipes it to `sh`:
 
     $ vpn-switch wireguard add ch
     # Create WireGuard category: ch
-    mkdir -p "/tmp/vsw-guide/sand/wireguard/ch"
-    chmod 0755 "/tmp/vsw-guide/sand/wireguard/ch"
+    mkdir -p "/home/user/vsw-guide/sand/wireguard/ch"
+    chmod 0755 "/home/user/vsw-guide/sand/wireguard/ch"
     echo "# Created category: wireguard/ch" >&2
     $ vpn-switch wireguard add ch | sh
     # Created category: wireguard/ch
@@ -393,14 +396,12 @@ lines behind `# `:
     # Source: .env/default/VPN_SWITCH_INTERPRETER_session_list0 (default)
     cut -b3-
 
-- `setintp <fn> <value>`, `getintp <fn>`, `unsetintp <fn>` are shorthand
+- `setintp <function> <interpreter>`, `getintp <function>`, `unsetintp <function>` are shorthand
   for `setenv`, `getenv`, `unsetenv` of the pin, nothing more
-  (`include/helpenv.sh`):
+  (`include/intp.sh`):
 
       __setintp2() {
-        local fn="$1" val="$2" q
-        q=$(printf '%s\n' "$val" | sed "s/'/'\\\\''/g; s/^/'/; s/\$/'/")
-        echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" setenv VPN_SWITCH_INTERPRETER_$fn $q"
+        printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" setenv VPN_SWITCH_INTERPRETER_$1 $(sq "$2")"
       }
 
   A class default is set with `setenv` under its full name.
@@ -462,7 +463,7 @@ argument, not `VPN_SWITCH_BASE`.
     "$VPN_SWITCH_CONTEXT_SCRIPT" version
     "$VPN_SWITCH_CONTEXT_SCRIPT" error boom
     "$VPN_SWITCH_CONTEXT_SCRIPT" version
-    $ sh vpn-switch-binary.sh /tmp/vsw-guide/sand batch plan.txt
+    $ sh vpn-switch-binary.sh /home/user/vsw-guide/sand batch plan.txt
     db: 7c0f58a3eca650fc832cbb774076e27dbf76f44f
     source: 7c0f58a3eca650fc832cbb774076e27dbf76f44f
     # Error: boom
@@ -480,17 +481,17 @@ times.
 the database as it is. Checks are answered now; every act is shown under
 the function that emits it:
 
-    $ sh vpn-switch-walkthrough.sh /tmp/vsw-guide/sand error boom
+    $ sh vpn-switch-walkthrough.sh /home/user/vsw-guide/sand error boom
     # -- _error1 error boom
     printf "# Error: %s\n" "boom" >&2
     exit 1
 
-    $ sh vpn-switch-walkthrough.sh /tmp/vsw-guide/sand start ch
+    $ sh vpn-switch-walkthrough.sh /home/user/vsw-guide/sand start ch
     ...
-    # -- _wireguard_patch2 wireguard patch 62873 /tmp/vsw-guide/sand/wireguard/wg-TEST-CH-1.conf
+    # -- _wireguard_patch2 wireguard patch 62873 /home/user/vsw-guide/sand/wireguard/wg-TEST-CH-1.conf
     # Record original config
-    echo "/tmp/vsw-guide/sand/wireguard/wg-TEST-CH-1.conf" > "/tmp/vsw-guide/sand/.session/62873/original"
-    chmod 0640 "/tmp/vsw-guide/sand/.session/62873/original"
+    echo "/home/user/vsw-guide/sand/wireguard/wg-TEST-CH-1.conf" > "/home/user/vsw-guide/sand/.session/62873/original"
+    chmod 0640 "/home/user/vsw-guide/sand/.session/62873/original"
     ...
     # -- _wireguard_configure1 wireguard configure 62873
     ...
@@ -505,16 +506,16 @@ database and sources the runner, then the acts as fragments in order. A
 check stays a call (`main <words> || exit 1`), because its answer belongs
 to the moment the script runs.
 
-    $ sh vpn-switch-compile.sh /tmp/vsw-guide/sand wireguard add de
+    $ sh vpn-switch-compile.sh /home/user/vsw-guide/sand wireguard add de
     #!/bin/sh
     # compiled by vpn-switch-compile.sh from: wireguard add de
-    # database /tmp/vsw-guide/sand, 2026-11-26T05:32:43Z
-    VPN_SWITCH_BASE='/tmp/vsw-guide/sand'; export VPN_SWITCH_BASE
+    # database /home/user/vsw-guide/sand, 2026-11-26T05:32:43Z
+    VPN_SWITCH_BASE='/home/user/vsw-guide/sand'; export VPN_SWITCH_BASE
     ELV_SOURCED=1; ELV_LIBDIR='/home/brj/git/local/vpn-switch'; . '/home/brj/git/local/vpn-switch/vpn-switch-binary.sh'          # main: the checks below ask the database when they run
     VPN_SWITCH_BATCH_KEEP_GOING=0
     # Create WireGuard category: de
-    mkdir -p "/tmp/vsw-guide/sand/wireguard/de"
-    chmod 0755 "/tmp/vsw-guide/sand/wireguard/de"
+    mkdir -p "/home/user/vsw-guide/sand/wireguard/de"
+    chmod 0755 "/home/user/vsw-guide/sand/wireguard/de"
     echo "# Created category: wireguard/de" >&2
 
 Use it to keep what a command did as one readable file, or to run it
@@ -534,9 +535,9 @@ documentation.
 |---|---|---|---|
 | local | `<db>/.env/local/<VAR>` | `setenv`, `setintp` | the run, `getenv` |
 | default | `<db>/.env/default/<VAR>` | `bootstrap`, `sync` (from the profile) | the run, `getenv` |
-| template | `template/environment/<VAR>` | the checkout or package | `getenv`, `helpenv` only |
+| template | `template/environment/<VAR>` | the checkout or package | `getenv`, `help env` only |
 
-    $ vpn-switch helpenv VPN_SWITCH_TERMINAL_INTERPRETER
+    $ vpn-switch help env VPN_SWITCH_TERMINAL_INTERPRETER
     # Source: .env/default/VPN_SWITCH_TERMINAL_INTERPRETER (default)
     VPN_SWITCH_TERMINAL_INTERPRETER = cat
 
@@ -556,7 +557,7 @@ documentation.
       ___sync0() {
         echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" database init"
         echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" phases sync"
-        echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" env sync"
+        echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" environment init"
         echo "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" version sync"
       }
 
@@ -577,7 +578,7 @@ line of the same text creates.
 
 - In `_session_create1` (chapter 1) `$session_dir` and
   `$MODIFY_DIR_CREATE` are expanded when generating; the emission
-  contains `mkdir -p "/tmp/.../.session/93604"`, no variable.
+  contains `mkdir -p "/home/.../.session/93604"`, no variable.
 - A list is unrolled when generating, one line per element. `stop` walks
   the protocol directories now and prints one command each
   (`include/session.sh`, comments shortened):
@@ -697,7 +698,7 @@ behind them.
     __restore2() {
             local format=""
             format=$(sed -n "s/^# Version: //p" "$1" 2>/dev/null | head -n1)
-            printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" restore 'v${format:-?}' '$1' '$2'"
+            printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" restore 'v$(optional_get_or_else format '?')' '$1' '$2'"
     }
 
 `stop` is the same idea over a list: the protocol found in the database
@@ -767,15 +768,16 @@ Every function has a block directly above it.
 (`test_help_blocks_present`)
 
     #@help __setintp2
-    # @command setintp <fn> <value>
-    # @summary Pin a function's interpreter: setenv VPN_SWITCH_INTERPRETER_<fn> <value> -- sugar for the pin's name, nothing more; a class default is set with setenv by its own name
-    # @group configuration
-    # @param fn     function name, with or without its arity digit (e.g. wireguard_start0)
-    # @param value  interpreter command
-    # @example vpn-switch setintp wireguard_start0 'sudo sh'
-    # @see getintp
-    # @see unsetintp
-    # @see setenv
+    # @command setintp <function> <interpreter>
+    # @summary Pin a function's interpreter: rewrite to 'setenv VPN_SWITCH_INTERPRETER_<function> <interpreter>' -- sugar for the pin's name, nothing more; a class default is set with setenv by its own name
+    # @group   configuration
+    # @param   function     a function name, with or without its arity digit (e.g. wireguard_list0, session_save)
+    # @param   interpreter  cat | sh | sudo sh | ...
+    # @example vpn-switch setintp wireguard_list0 cat
+    # @see     getintp
+    # @see     unsetintp
+    # @see     setenv
+    # @env     VPN_SWITCH_INTERPRETER_  the per-function pin prefix
     #@end
 
 - A block is `@command` with `@summary` and `@group`, or `@internal` with
@@ -785,7 +787,10 @@ Every function has a block directly above it.
   every `<placeholder>` has a completion source.
   (`test_help_graph_resolves`)
 - An `@internal` command is absent from the overview. It is a step of the
-  engine, not a way to operate the tool: never give one to a user.
+  engine, not a way to operate the tool: never give one to a user. A
+  block with `@command` and `@internal` is such a step with a full
+  description: `help <command>` shows it, the overview does not.
+  (`test_help_internal_hidden`)
 - `help`, `help <command>`, the shell completion (`complete`) and the
   commands region of the manual are rendered from these blocks:
 
@@ -797,9 +802,11 @@ Every function has a block directly above it.
         name  name to save under (left out: default, the session the rc.d service starts and restores)
       ...
 
-- `gmake manpage` rewrites the generated region of `docs/vpn-switch.1.md`
-  and renders `docs/vpn-switch.1` and the HTML; run it when a public
-  block changed. Grammar and tags:
+- `gmake manpage` writes `docs/vpn-switch.1.md` from `vpn-switch help
+  manual` (the prose parts of `template/manual/`, COMMANDS from the
+  blocks, ENVIRONMENT from the `# @summary` line of each setting) and
+  renders `docs/vpn-switch.1` and the HTML; run it when a public block,
+  a part or a summary changed. None of the four files is edited by hand. Grammar and tags:
   [HELP_TEMPLATE_SPEC.md](HELP_TEMPLATE_SPEC.md).
 
 ## 13 Finding a fault
@@ -807,16 +814,16 @@ Every function has a block directly above it.
 In this order; each step is cheaper than the next. The long form is
 [DEBUGGING_GUIDE.md](DEBUGGING_GUIDE.md).
 
-1. **The environment.** `getenv <VAR>` and `getintp <fn>` name the layer
+1. **The environment.** `getenv <VAR>` and `getintp <function>` name the layer
    that answers; `printenv` lists what a run sees. Most surprises are a
    local override, a stale cache or a default that `sync` has not
    refreshed.
-2. **The command.** `setintp <fn> cat`, type the command, read the
-   emission, `unsetintp <fn>`; or the whole tree at once with
+2. **The command.** `setintp <function> cat`, type the command, read the
+   emission, `unsetintp <function>`; or the whole tree at once with
    `vpn-switch-walkthrough.sh` (chapter 7).
 3. **The trace.** Every call writes
    `<db>/.log/<date>/<time>.<pid>_<function>.trace` (the function's name
-   with its underscores, so `start ch` is `...___start1.trace`) and a
+   with its underscores, so `start ch` is `...__start1.trace`) and a
    `.log` beside it with stderr; nested calls append to the same trace,
    indented by `>  ` per level. The lines that answer nearly everything:
 

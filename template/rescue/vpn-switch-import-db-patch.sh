@@ -30,8 +30,9 @@
 # scripts it builds) is kept for the failure case only; its notes and
 # errors go to stderr as always.
 set -u
-user=${1:-}; res=${2:-}
 me=$(basename "$0")
+test $# -eq 2 || { printf '%s: usage: sh %s <user> <resources>\n' "$me" "$me" >&2; exit 2; }
+user=$1; res=$2
 test -n "$user" && test -n "$res" || { printf '%s: usage: sh %s <user> <resources>\n' "$me" "$me" >&2; exit 2; }
 home=$(getent passwd "$user" 2>/dev/null | cut -d: -f6)
 test -n "$home" || { printf '%s: no such user in the image: %s (stage rescue user mirror first)\n' "$me" "$user" >&2; exit 1; }
@@ -42,9 +43,7 @@ test -r "$res/signer.asc" || { printf '%s: no %s/signer.asc -- the public key of
 test -x /usr/local/bin/vpn-switch || { printf '%s: no /usr/local/bin/vpn-switch in the image (the vpn-switch package installed?)\n' "$me" >&2; exit 1; }
 rm -rf "$home/.vpn-switch"	# the database of the image IS the dump: never a union with a previous build
 printf '%s: vpn-switch import as %s (home %s)\n' "$me" "$user" "$home" >&2
-out=$(mktemp) || exit 1
-su -l "$user" -c "gpg --batch --quiet --import '$res/signer.asc' && vpn-switch import '$res/dump.sh' '$res/bundle.tar.gz'" > "$out"; rc=$?
+out=$(su -l "$user" -c "gpg --batch --quiet --import '$res/signer.asc' && vpn-switch import '$res/dump.sh' '$res/bundle.tar.gz'"); rc=$?
 su -l "$user" -c "gpgconf --kill all" 2>/dev/null
-test "$rc" = 0 || cat "$out" >&2
-rm -f "$out"
+test "$rc" = 0 || printf '%s\n' "$out" >&2
 exit $rc

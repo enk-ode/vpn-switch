@@ -1,3 +1,5 @@
+
+# @summary User the patched OpenVPN config drops privileges to (the user directive); empty: the config's own directive stays
 # VPN_SWITCH_USER_openvpn - Privilege-drop user for OpenVPN configs
 #
 # Optional user name enforced in patched OpenVPN configs via the

@@ -1,0 +1,7 @@
+cat
+#
+# @summary Interpreter for 'help manual commands' -- one part of the manual as text
+# @default cat
+# @see VPN_SWITCH_INTERPRETER_help
+#
+# Display terminal; cat so the text survives an executing terminal default.

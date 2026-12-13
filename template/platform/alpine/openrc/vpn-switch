@@ -27,7 +27,7 @@ description="vpn-switch session manager"
 # the bare 'vpn-switch' service manages the 'default' session.
 _session="${RC_SVCNAME#vpn-switch}"
 _session="${_session#.}"
-: "${_session:=default}"
+[ -n "$_session" ] || _session=default
 
 command="/usr/local/bin/vpn-switch"
 

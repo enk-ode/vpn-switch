@@ -1,0 +1,8 @@
+cat
+#
+# @summary Interpreter for 'profile show' (the database's profile as text)
+# @default cat
+# @see VPN_SWITCH_INTERPRETER_help
+#
+# Display terminal, pinned to cat: the text survives an executing terminal
+# default.

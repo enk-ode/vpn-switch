@@ -323,7 +323,9 @@ print_summary() {
 }
 
 # Main
-case "${1:-}" in
+MODE=""
+[ $# -eq 0 ] || MODE="$1"
+case "$MODE" in
     local)
         run_local_tests
         ;;

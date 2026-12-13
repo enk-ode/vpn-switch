@@ -1,4 +1,5 @@
 keep
+# @summary What the patch does with the IPv6 elements of Address and DNS in a WireGuard config: keep | strip
 # VPN_SWITCH_IPV6_wireguard - the IPv6 elements of a WireGuard config
 #
 # What the patch does with the IPv6 elements of the lists Address and DNS

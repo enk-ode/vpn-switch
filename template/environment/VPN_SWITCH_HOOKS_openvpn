@@ -1,4 +1,5 @@
 strip
+# @summary What the patch does with the directives of an OpenVPN config that start a command: strip | keep
 # VPN_SWITCH_HOOKS_openvpn - command directives in an OpenVPN config
 #
 # What the patch does with the directives that start a command, or widen

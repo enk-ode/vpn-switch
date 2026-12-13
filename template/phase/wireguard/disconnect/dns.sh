@@ -48,8 +48,8 @@ EOF
         cat <<'EOF'
 echo "==> Phase: dns (execute)" >&2
 # Restore DNS via resolvconf helper
-if [ -x /usr/local/sbin/wg-resolvconf-down ]; then
-    /usr/local/sbin/wg-resolvconf-down "$interface"
+if command -v "$resolvconf_down" >/dev/null 2>&1; then
+    $resolvconf_down "$interface"
     verify_dns execute $?
 else
     verify_dns execute 1

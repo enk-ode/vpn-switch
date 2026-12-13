@@ -6,17 +6,23 @@
 
 set -e
 
-INTERFACE="${1:-wg0}"
+if [ $# -lt 1 ]; then
+    logger -t "wg-resolvconf" "UP: called without an interface"
+    echo "usage: wg-resolvconf-up <interface> [--dns <server>]..." >&2
+    exit 64
+fi
+INTERFACE="$1"
 RESOLVCONF="/sbin/resolvconf"
 
 # Log for debugging via syslog
 logger -t "wg-resolvconf" "UP: interface=$INTERFACE, args: $*"
 
 # WireGuard provides DNS via environment or config
-DNS_SERVERS="${DNS:-}"
+DNS_SERVERS=""
+[ "${DNS+set}" != set ] || DNS_SERVERS="$DNS"
 
 # If no DNS provided via environment, try to extract from config
-if [ -z "$DNS_SERVERS" ] && [ -n "$2" ]; then
+if [ -z "$DNS_SERVERS" ] && [ $# -ge 2 ]; then
     # Parse additional arguments for DNS servers
     shift  # Remove interface argument
     while [ $# -gt 0 ]; do

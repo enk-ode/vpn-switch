@@ -38,17 +38,22 @@ name=vpn_switch
 desc="VPN session via vpn-switch, before the time daemons"
 rcvar=vpn_switch_enable
 
-load_rc_config $name
+# The variables of the service, declared to rc.subr(8): load_rc_config sets
+# every one of them that rc.conf leaves out. The two that may be empty
+# (database: the home of the user; session: the one named default) are
+# settled after it: at boot rc.conf is already read into this shell, and an
+# assignment before load_rc_config would erase what rc.conf says.
+set_rcvar vpn_switch_enable NO "Enable the VPN session at boot"
+set_rcvar vpn_switch_user root "Owner of the database"
+set_rcvar vpn_switch_ifname lagg0 "Uplink the service waits for"
+set_rcvar vpn_switch_wait 30 "Seconds to wait for the uplink"
+set_rcvar vpn_switch_command /usr/local/bin/vpn-switch "The vpn-switch program"
+set_rcvar vpn_switch_lock /var/run/vpn_switch.lock "Lock file of start and linkup"
+set_rcvar vpn_switch_started /var/run/vpn_switch.started "Mark of the boot's own start"
 
-: "${vpn_switch_enable:="NO"}"
-: "${vpn_switch_user:="root"}"
-: "${vpn_switch_base:=""}"
-: "${vpn_switch_ifname:="lagg0"}"
-: "${vpn_switch_wait:="30"}"
-: "${vpn_switch_session:=""}"
-: "${vpn_switch_command:="/usr/local/bin/vpn-switch"}"
-: "${vpn_switch_lock:="/var/run/vpn_switch.lock"}"
-: "${vpn_switch_started:="/var/run/vpn_switch.started"}"
+load_rc_config $name
+[ "${vpn_switch_base+set}" = set ] || vpn_switch_base=""
+[ "${vpn_switch_session+set}" = set ] || vpn_switch_session=""
 
 extra_commands="status linkup"
 start_cmd="vpn_switch_start"
@@ -73,7 +78,11 @@ vpn_switch_precheck() {
 	if [ -z "$vpn_switch_base" ]; then
 		local home
 		home=$(pw usershow "$vpn_switch_user" 2>/dev/null | cut -d: -f9)
-		vpn_switch_base="${home:-/root}/.vpn-switch/db"
+		if [ -z "$home" ]; then
+			warn "$name: user $vpn_switch_user has no home (vpn_switch_user, vpn_switch_base in rc.conf)"
+			return 1
+		fi
+		vpn_switch_base="$home/.vpn-switch/db"
 	fi
 	if [ ! -d "$vpn_switch_base" ]; then
 		warn "$name: database $vpn_switch_base not found (vpn_switch_base in rc.conf)"

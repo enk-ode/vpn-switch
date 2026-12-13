@@ -7,15 +7,6 @@
 # validate.sh - Dynamically loaded validate module
 # Source of truth (hand-edited). See docs/HELP_TEMPLATE_SPEC.md for #@help blocks.
 
-#@help
-# @topic Individual validate sub-checks
-# @group diagnostics
-#   Each check of 'validate' is also runnable alone for focused output, e.g.:
-#   install validate, version validate, sudo validate, network validate,
-#   database validate, binaries validate, permissions validate,
-#   environment validate, phases validate.
-#@end
-
 #@help _logs_validate0
 # @command logs validate
 # @summary Check for old log files beyond the retention period
@@ -27,7 +18,7 @@
 #@end
 _logs_validate0() {
   local log_dir="$VPN_SWITCH_BASE/.log"
-  local retention_days=${VPN_SWITCH_RETENTION_DAYS_LOG:-7}
+  local retention_days=$VPN_SWITCH_RETENTION_DAYS_LOG
 
   echo "# === Log Retention Validation ==="
   echo "#"
@@ -97,7 +88,7 @@ _logs_validate0() {
 #@end
 _logs_clean0() {
   local log_dir="$VPN_SWITCH_BASE/.log"
-  local retention_days=${VPN_SWITCH_RETENTION_DAYS_LOG:-7}
+  local retention_days=$VPN_SWITCH_RETENTION_DAYS_LOG
 
   echo "# Clean up old log directories"
   echo "#"
@@ -153,7 +144,16 @@ _logs_clean0() {
 }
 
 #@help _phases_validate0
-# @internal sub-check of 'validate' (runnable alone: phases validate)
+# @command phases validate
+# @summary One check of 'validate': the phase scripts of the database -- the directory .include/phase and its default profile link are there, the scripts of every protocol are executable, no script reads an undefined variable
+# @group   diagnostics
+# @returns validation report
+# @env     VPN_SWITCH_PHASES_CONNECT     the phases whose scripts must be there
+# @env     VPN_SWITCH_PHASES_DISCONNECT  the phases whose scripts must be there
+# @env     VPN_SWITCH_CONTEXT_CONNECT    counts as defined in a phase script, like every VPN_SWITCH_ variable of the environment
+# @example vpn-switch phases validate
+# @see     validate
+# @see     phases sync
 #@end
 _phases_validate0() {
   local errors=0
@@ -238,7 +238,12 @@ _phases_validate0() {
 }
 
 #@help _database_validate0
-# @internal sub-check of 'validate' (runnable alone: database validate)
+# @command database validate
+# @summary One check of 'validate': the database structure -- every directory of the layout is there, and the extension links conf and ovpn
+# @group   diagnostics
+# @returns validation report
+# @example vpn-switch database validate
+# @see     validate
 #@end
 _database_validate0() {
   local errors=0
@@ -286,7 +291,22 @@ EOF
 }
 
 #@help _binaries_validate0
-# @internal sub-check of 'validate' (runnable alone: binaries validate)
+# @command binaries validate
+# @summary One check of 'validate': the programs are found -- sh, cat, grep, sed in PATH; every VPN_SWITCH_BINARY_* program in VPN_SWITCH_PATH, where the generated scripts find it
+# @group   diagnostics
+# @returns validation report
+# @env     VPN_SWITCH_PATH                         where the programs are looked for
+# @env     VPN_SWITCH_BINARY_wireguard             looked for unless empty
+# @env     VPN_SWITCH_BINARY_openvpn               looked for unless empty
+# @env     VPN_SWITCH_BINARY_wg                    looked for unless empty
+# @env     VPN_SWITCH_BINARY_pfctl                 looked for unless empty
+# @env     VPN_SWITCH_BINARY_install               looked for unless empty
+# @env     VPN_SWITCH_BINARY_wg_resolvconf_up      looked for unless empty
+# @env     VPN_SWITCH_BINARY_wg_resolvconf_down    looked for unless empty
+# @env     VPN_SWITCH_BINARY_ovpn_resolvconf_up    looked for unless empty
+# @env     VPN_SWITCH_BINARY_ovpn_resolvconf_down  looked for unless empty
+# @example vpn-switch binaries validate
+# @see     validate
 #@end
 _binaries_validate0() {
   local errors=0
@@ -303,26 +323,16 @@ _binaries_validate0() {
     fi
   done
 
-  # VPN binaries (only checked when configured)
+  # The programs of the generated scripts, looked for where those scripts
+  # find them. The last word of a value is the program ('doas pfctl').
   local var
-  for var in VPN_SWITCH_WG VPN_SWITCH_BINARY_wireguard VPN_SWITCH_BINARY_openvpn VPN_SWITCH_PFCTL; do
-    eval "binary=\${$var:-}"
-    if [ -n "$binary" ] && ! command -v "$binary" >/dev/null 2>&1; then
-      echo "# [WARNING] Binary not found: $binary ($var)"
+  for var in VPN_SWITCH_BINARY_wireguard VPN_SWITCH_BINARY_openvpn VPN_SWITCH_BINARY_wg VPN_SWITCH_BINARY_pfctl VPN_SWITCH_BINARY_install VPN_SWITCH_BINARY_wg_resolvconf_up VPN_SWITCH_BINARY_wg_resolvconf_down VPN_SWITCH_BINARY_ovpn_resolvconf_up VPN_SWITCH_BINARY_ovpn_resolvconf_down; do
+    eval "binary=\$$var"
+    [ -n "$binary" ] || continue
+    if ! (PATH=$VPN_SWITCH_PATH; command -v "${binary##* }") >/dev/null 2>&1; then
+      echo "# [WARNING] Binary not found in VPN_SWITCH_PATH: ${binary##* } ($var)"
       warnings=$((warnings + 1))
     fi
-  done
-
-  # Resolvconf helpers (only checked when configured)
-  local helper suffix
-  for helper in "${VPN_SWITCH_RESOLVCONF_wireguard:-}" "${VPN_SWITCH_RESOLVCONF_openvpn:-}"; do
-    [ -z "$helper" ] && continue
-    for suffix in up down; do
-      if ! command -v "$helper-$suffix" >/dev/null 2>&1; then
-        echo "# [WARNING] Helper not found: $helper-$suffix"
-        warnings=$((warnings + 1))
-      fi
-    done
   done
 
   if [ "$errors" -gt 0 ]; then
@@ -338,7 +348,15 @@ _binaries_validate0() {
 }
 
 #@help _network_validate0
-# @internal sub-check of 'validate' (runnable alone: network validate)
+# @command network validate
+# @summary One check of 'validate': the interfaces -- the external and the two VPN interfaces carry different names, the external one exists, no VPN interface is left over from an earlier session
+# @group   diagnostics
+# @returns validation report
+# @env     VPN_SWITCH_EXT_IF               the external interface
+# @env     VPN_SWITCH_INTERFACE_wireguard  the WireGuard interface
+# @env     VPN_SWITCH_INTERFACE_openvpn    the OpenVPN interface
+# @example vpn-switch network validate
+# @see     validate
 #@end
 _network_validate0() {
   local errors=0
@@ -346,9 +364,9 @@ _network_validate0() {
 
   echo "# === Network Prerequisites Validation ==="
 
-  local ext_if="${VPN_SWITCH_EXT_IF:-}"
-  local wg_if="${VPN_SWITCH_INTERFACE_wireguard:-}"
-  local ovpn_if="${VPN_SWITCH_INTERFACE_openvpn:-}"
+  local ext_if="$VPN_SWITCH_EXT_IF"
+  local wg_if="$VPN_SWITCH_INTERFACE_wireguard"
+  local ovpn_if="$VPN_SWITCH_INTERFACE_openvpn"
 
   # Interface collisions
   if [ -n "$ext_if" ] && [ -n "$wg_if" ] && [ "$ext_if" = "$wg_if" ]; then
@@ -396,7 +414,12 @@ _network_validate0() {
 }
 
 #@help _permissions_validate0
-# @internal sub-check of 'validate' (runnable alone: permissions validate)
+# @command permissions validate
+# @summary One check of 'validate': the modes -- the database 0700, every directory of the layout as the layout says, the configs of the sessions 0640 or stricter, the phase scripts executable
+# @group   diagnostics
+# @returns validation report
+# @example vpn-switch permissions validate
+# @see     validate
 #@end
 _permissions_validate0() {
   local errors=0
@@ -481,7 +504,17 @@ EOF
 }
 
 #@help _environment_validate0
-# @internal sub-check of 'validate' (runnable alone: environment validate)
+# @command environment validate
+# @summary One check of 'validate': the configuration -- the database directory exists, the interface names and the phase lists are not empty, the script is executable, .env/default is there
+# @group   diagnostics
+# @returns validation report
+# @env     VPN_SWITCH_INTERFACE_wireguard  must not be empty
+# @env     VPN_SWITCH_INTERFACE_openvpn    must not be empty
+# @env     VPN_SWITCH_PHASES_CONNECT       must not be empty
+# @env     VPN_SWITCH_PHASES_DISCONNECT    must not be empty
+# @example vpn-switch environment validate
+# @see     validate
+# @see     environment init
 #@end
 _environment_validate0() {
   local errors=0
@@ -545,12 +578,19 @@ _environment_validate0() {
 }
 
 #@help _install_validate0
-# @internal sub-check of 'validate' (runnable alone: install validate)
+# @command install validate
+# @summary One check of 'validate': the installation -- the library directory with include/ and template/, the platform link fits this system, template/VERSION, the resolvconf helper scripts under <prefix>/sbin
+# @group   diagnostics
+# @returns validation report
+# @env     VPN_SWITCH_LIBDIR  the library directory that is checked
+# @env     VPN_SWITCH_PREFIX  the installation prefix; empty in a checkout, where no helper is installed
+# @example vpn-switch install validate
+# @see     validate
 #@end
 _install_validate0() {
   # Validate the system-wide install layout: $LIBDIR contents, platform
   # symlink correctness vs uname -s, template/VERSION presence, and the
-  # resolvconf helpers at the path the phase scripts hardcode.
+  # resolvconf helpers where the installer puts them.
 
   local libdir="$VPN_SWITCH_LIBDIR"
 
@@ -624,17 +664,21 @@ _install_validate0() {
     warnings=$((warnings + 1))
   fi
 
-  # 6. Resolvconf helpers at the hardcoded /usr/local/sbin/ path that
-  # the wireguard/openvpn DNS phase scripts call. This path is a contract
-  # (not the configurable VPN_SWITCH_RESOLVCONF_* variables), so we check
-  # the literal path here.
+  # 6. Resolvconf helpers under <prefix>/sbin, where the installer puts
+  # them ('binaries validate' asks whether the phase scripts find them).
+  # A checkout has no prefix and installs none.
   local helper
-  for helper in wg-resolvconf-up wg-resolvconf-down ovpn-resolvconf-up ovpn-resolvconf-down; do
-    if [ ! -x "/usr/local/sbin/$helper" ]; then
-      echo "# [WARNING] Resolvconf helper missing or not executable: /usr/local/sbin/$helper"
-      warnings=$((warnings + 1))
-    fi
-  done
+  if [ -n "$VPN_SWITCH_PREFIX" ]; then
+    echo "# PREFIX:   $VPN_SWITCH_PREFIX"
+    for helper in wg-resolvconf-up wg-resolvconf-down ovpn-resolvconf-up ovpn-resolvconf-down; do
+      if [ ! -x "$VPN_SWITCH_PREFIX/sbin/$helper" ]; then
+        echo "# [WARNING] Resolvconf helper missing or not executable: $VPN_SWITCH_PREFIX/sbin/$helper"
+        warnings=$((warnings + 1))
+      fi
+    done
+  else
+    echo "# PREFIX:   (none: a checkout, the resolvconf helpers are not installed)"
+  fi
 
   if [ "$errors" -gt 0 ]; then
     echo "# ✗ Found $errors install issue(s)"
@@ -649,7 +693,15 @@ _install_validate0() {
 }
 
 #@help _version_validate0
-# @internal sub-check of 'validate' (runnable alone: version validate)
+# @command version validate
+# @summary One check of 'validate': the version stamp of the database (.version) against the installed source (template/VERSION); a difference means 'sync' is due
+# @group   diagnostics
+# @returns validation report
+# @env     VPN_SWITCH_LIBDIR  where template/VERSION is read
+# @example vpn-switch version validate
+# @see     validate
+# @see     version
+# @see     sync
 #@end
 _version_validate0() {
   # Compare DB .version against source template/VERSION; warn on drift.
@@ -679,7 +731,14 @@ _version_validate0() {
 }
 
 #@help _sudo_validate0
-# @internal sub-check of 'validate' (runnable alone: sudo validate)
+# @command sudo validate
+# @summary One check of 'validate': when an interpreter pin uses sudo, 'sudo -n true' must succeed (sudo without a password); nothing to check otherwise
+# @group   diagnostics
+# @returns validation report
+# @env     VPN_SWITCH_INTERPRETER_<function>  the pins that are searched for sudo
+# @example vpn-switch sudo validate
+# @see     validate
+# @see     setintp
 #@end
 _sudo_validate0() {
   # If any VPN_SWITCH_INTERPRETER_* uses sudo, verify 'sudo -n true' works
@@ -721,11 +780,13 @@ _sudo_validate0() {
 
 #@help ___validate0
 # @command validate
-# @summary Health check: run all sub-checks; non-zero exit on critical issues
+# @summary Health check: run all sub-checks (each is a command of its own: install validate, database validate, ...); non-zero exit on critical issues
 # @group   diagnostics
 # @returns validation report (exit non-zero if any critical issue)
 # @example vpn-switch validate
 # @see     inspect
+# @see     install validate
+# @see     version validate
 #@end
 ___validate0() {
   # Discover protocols and delegate to each (Phase 3.4.1)

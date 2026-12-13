@@ -114,7 +114,7 @@ ___openpgp_dump0() {
                 fi
                 backend_dump_extra_lines openpgp "$(basename "$rec")" keyid gnupghome
         done
-        test "${n:-0}" -gt 0 || printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'no openpgp keys to dump'"
+        test "$n" -gt 0 || printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'no openpgp keys to dump'"
 }
 
 #@help __openpgp_import2
@@ -147,7 +147,7 @@ ___openpgp_collect0() {
                 n=$((n + 1))
                 printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" openpgp collect '$(basename "$r")'"
         done
-        test "${n:-0}" -gt 0 || printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'no openpgp keys to collect'"
+        test "$n" -gt 0 || printf '%s\n' "\"\$VPN_SWITCH_CONTEXT_SCRIPT\" comment 'no openpgp keys to collect'"
 }
 
 #@help __openpgp_collect1

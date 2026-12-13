@@ -230,7 +230,7 @@ Set a terminal interpreter that both logs and executes (opt-in; the default is
 the safer `cat`):
 
 ```bash
-$ vpn-switch setenv VPN_SWITCH_TERMINAL_INTERPRETER "tee /tmp/vpn-commands.log | sh"
+$ vpn-switch setenv VPN_SWITCH_TERMINAL_INTERPRETER "tee $HOME/vpn-commands.log | sh"
 ```
 
 ## Why It Works

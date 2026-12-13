@@ -1,4 +1,5 @@
 head -n1 | xargs sh -c '[ "$0" = "--" ] || set -- "$0" "$@"; eval "p=$1"; shift; exec "$p" "$@"' --
+# @summary Interpreter of combinator functions (two underscores): runs the one vpn-switch command the function wrote
 #
 # Default interpreter for combinator functions (double underscore prefix: __).
 #

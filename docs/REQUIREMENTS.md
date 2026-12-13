@@ -41,7 +41,7 @@ preshared keys). The database hierarchy is private by default.
 ### Permissions
 
 Directory modes are defined by `VPN_SWITCH_INIT_DIR_CONFIG`
-(`vpn-switch.sh:80`) and applied by `_database_init0`:
+(`include/database.sh`) and applied by `_database_init0`:
 
 | Path                  | Mode   |
 |-----------------------|--------|
@@ -56,13 +56,13 @@ Directory modes are defined by `VPN_SWITCH_INIT_DIR_CONFIG`
 File modes set by the management/connect code:
 
 - Imported config files (`.conf`, `.ovpn`): `0400`
-  (`include/wireguard.sh:33`, `include/openvpn.sh`)
+  (`include/wireguard.sh`, `include/openvpn.sh`)
 - Category directories created by `add`: `0755`
   (`include/wireguard.sh`, `_wireguard_add1`)
 - Session directory: `0750`; session metadata files (`pid`, `protocol`,
   `interface`, `started`, `original`) and the patched config: `0640`
-  (`_session_create1` at `vpn-switch.sh:1336`, `_session_populate3` at
-  `vpn-switch.sh:1512`, `_wireguard_patch2` at `include/wireguard.sh:152–169`)
+  (`_session_create1` at `include/session.sh`, `_session_populate3` at
+  `include/session.sh`, `_wireguard_patch2` at `include/wireguard.sh`)
 - Generated `connect.sh` / `disconnect.sh`: `0700`
 
 Ownership: the database is owned by the invoking user; only the connect and
@@ -175,9 +175,9 @@ user-facing CLI exposes protocol-agnostic verbs (`start`, `stop`, `status`,
 #### `start` — resolution + connect
 
 ```bash
-vpn-switch start [<config>]                 # @command start (vpn-switch.sh:3091)
-vpn-switch wireguard start [<category>]     # @command (include/wireguard.sh:27)
-vpn-switch openvpn start [<group>]          # @command (include/openvpn.sh:27)
+vpn-switch start [<config>]                 # @command start (include/session.sh)
+vpn-switch wireguard start [<category>]     # @command (include/wireguard.sh)
+vpn-switch openvpn start [<group>]          # @command (include/openvpn.sh)
 ```
 
 `start` resolves the argument (no arg → defaults; directory → category select;
@@ -192,10 +192,10 @@ session-scoped `_session_connect1`, which replay the cached `connect.sh`.
 ### Disconnection
 
 ```bash
-vpn-switch stop [<interface>]               # @command stop (vpn-switch.sh:1562)
-vpn-switch wireguard stop [<interface>]     # @command (include/wireguard.sh:556)
-vpn-switch openvpn stop [<interface>]       # @command (include/openvpn.sh:405)
-vpn-switch session disconnect <PID>         # @command (include/session.sh:42)
+vpn-switch stop [<interface>]               # @command stop (include/session.sh)
+vpn-switch wireguard stop [<interface>]     # @command (include/wireguard.sh)
+vpn-switch openvpn stop [<interface>]       # @command (include/openvpn.sh)
+vpn-switch session disconnect <PID>         # @command (include/session.sh)
 ```
 
 `stop` with no argument tears down all active sessions; with an interface it
@@ -231,7 +231,7 @@ vpn-switch wireguard clean             → ___wireguard_clean0  (batch combinato
 vpn-switch wireguard clean cat         → ___wireguard_clean1
 vpn-switch list                        → ___list0
 vpn-switch validate                    → ___validate0
-vpn-switch dump                        → ___dump0
+vpn-switch dump                        → __dump0
 vpn-switch batch <file>                → __batch1 → _batch2
 vpn-switch restore <file>              → __restore1
 vpn-switch bootstrap <dir> <profile>   → __bootstrap1 → ___bootstrap2
@@ -326,11 +326,11 @@ vpn-switch <protocol> import <path>
 - `_import1` detects the protocol and delegates to `_<protocol>_import1`.
 - Validates the file exists and has the right extension; copies it into
   `$VPN_SWITCH_BASE/<protocol>/` with mode `0400`; refuses if a config of that
-  name already exists (`include/wireguard.sh:13–33`).
+  name already exists (`include/wireguard.sh`).
 
 ```bash
 vpn-switch import /downloads/wg-RS-43.conf       # → wireguard/wg-RS-43.conf
-vpn-switch openvpn import /tmp/us-456.ovpn       # → openvpn/us-456.ovpn
+vpn-switch openvpn import /downloads/us-456.ovpn # → openvpn/us-456.ovpn
 ```
 
 ### `add` — create category (group)
@@ -362,7 +362,7 @@ vpn-switch link <alias> <protocol>              # _link2 (protocol-level default
 ```
 
 Creates `<protocol>/<alias> -> ./<target>` (relative, same directory); refuses
-on collision (`include/wireguard.sh:23`, `_link2` in `vpn-switch.sh`).
+on collision (`include/database.sh`, `_link2` in `include/database.sh`).
 
 ```bash
 vpn-switch wireguard link serbia1 wg-RS-43.conf  # wireguard/serbia1 -> ./wg-RS-43.conf
@@ -397,7 +397,7 @@ vpn-switch <protocol> info <category>   # _<protocol>_info1
 ```
 
 Shows category contents with per-config expiry status. Expiry comes from
-`get_wireguard_expiry_status` (`include/wireguard.sh:1610`): expired configs
+`get_wireguard_expiry_status` (`include/wireguard.sh`): expired configs
 are flagged `[✗ expired]`, those within 30 days `[⚠ expiring: Nd]`.
 
 ### `validate`
@@ -407,7 +407,7 @@ vpn-switch validate             # ___validate0  — all protocols + system check
 vpn-switch <protocol> validate  # _<protocol>_validate0
 ```
 
-Per-protocol checks (`_wireguard_validate0`, `include/wireguard.sh:991+`):
+Per-protocol checks (`_wireguard_validate0`, `include/wireguard.sh`):
 
 1. Broken symlinks in the protocol directory and in categories
 2. Naming conflicts (file and directory sharing a base name)
@@ -433,11 +433,11 @@ interpreter feeds them back through `vpn-switch batch`.
 ### `dump`
 
 ```bash
-vpn-switch dump             # ___dump0  — whole database
+vpn-switch dump             # __dump0  — whole database
 vpn-switch <protocol> dump  # ___<protocol>_dump0
 ```
 
-`___dump0` (`include/database.sh:689+`) emits a replayable command stream, not
+`__dump0` (`include/database.sh`) emits a replayable command stream, not
 a hand-written script. Its structure:
 
 ```
@@ -493,7 +493,7 @@ There is no `init` command in the user CLI. Create a database with:
 vpn-switch bootstrap <dir> <profile>    # profile: minimal | all | custom
 ```
 
-`bootstrap` (`include/database.sh:6`) sets `VPN_SWITCH_BASE=<dir>` and a minimal
+`bootstrap` (`include/database.sh`) sets `VPN_SWITCH_BASE=<dir>` and a minimal
 cached environment, then runs the internal `init` chain
 (`__bootstrap1 → ___bootstrap2 → ___init1`), which:
 

@@ -153,7 +153,7 @@ With that list, [TUTORIAL_FIREWALL.md](TUTORIAL_FIREWALL.md) is short:
 it starts from the example ruleset that ships with vpn-switch and shows
 where each line of your list goes. It is written for pf (FreeBSD,
 OpenBSD). On Linux the list is the same and the syntax is not;
-`vpn-switch helpenv VPN_SWITCH_PHASES_CONNECT` names the firewall
+`vpn-switch help env VPN_SWITCH_PHASES_CONNECT` names the firewall
 backends your installation has.
 
 ## Build it in pieces

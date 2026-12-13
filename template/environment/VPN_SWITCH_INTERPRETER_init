@@ -4,13 +4,13 @@ sh
 #
 # Default value: "sh"
 #   Executes shell commands to create directory structure
-#   Copies environment templates from .env-templates/ to .env/default/
+#   Copies environment templates from template/environment/ to .env/default/
 #   Sets proper file permissions for security
 #
 # Function behavior:
 #   - Creates VPN_SWITCH_BASE directory structure
 #   - Sets up .session/, .env/, session/, wireguard/ directories
-#   - Copies all .env-templates/* to .env/default/
+#   - Copies all template/environment/* to .env/default/
 #   - Sets secure permissions (0700 for sensitive dirs, 0600 for files)
 #   - Idempotent: safe to run multiple times
 #
@@ -51,5 +51,3 @@ sh
 #   - .session/ uses 0700 (only owner can access)
 #   - Config files use 0600 (secrets protection)
 #   - .env/local/ should NOT be committed to version control
-#
-# See DEPLOYMENT.md for complete deployment workflow

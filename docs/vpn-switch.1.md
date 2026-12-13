@@ -1,25 +1,16 @@
-% vpn-switch(1) | VPN connection manager
+% VPN-SWITCH(1) vpn-switch | General Commands Manual
 % Dr. Johannes Brügmann
-% May 2026
+% December 12, 2026
 
 # NAME
 
-vpn-switch — POSIX-shell VPN connection manager for FreeBSD and Linux
+vpn-switch - POSIX-shell VPN connection manager for FreeBSD and Linux
 
 # SYNOPSIS
 
-**vpn-switch** [*command*] [*arguments*...]
+**vpn-switch** *command* [*arguments*]
 
-**vpn-switch** **help** [*subcommand*]\
-**vpn-switch** **bootstrap** *path* *profile*\
-**vpn-switch** **start** *config*\
-**vpn-switch** **stop**\
-**vpn-switch** **sync**\
-**vpn-switch** **version**\
-**vpn-switch** **validate**\
-**vpn-switch** **inspect**\
-**vpn-switch** **session** *subcommand* [*name* | *PID*]\
-**vpn-switch** **wireguard**|**openvpn** *subcommand* [*arguments*...]
+**vpn-switch help** [*command* | *group* | *topic*]
 
 # DESCRIPTION
 
@@ -31,9 +22,10 @@ and automates firewall and DNS integration via composable phase scripts.
 The tool follows a combinator architecture: every command is one of three
 function types (terminal, combinator, batch combinator), each outputs the
 next rewrite step rather than executing side effects directly, and a small
-set of interpreters controls execution. The result is dry-run-by-default
-behaviour for terminals and a deeply inspectable command pipeline. See
-**ARCHITECTURE.md** for the full design rationale.
+set of interpreters controls execution. A terminal function without a pin of
+its own is shown, not run, until the terminal interpreter is set to **sh**
+(**vpn-switch help environment**), and every step of a command can be
+inspected. See **ARCHITECTURE.md** for the full design rationale.
 
 After installation (see **gmake install**, **INSTALL.md**), initialise a
 per-user database with **vpn-switch bootstrap**, then **import**, **add**,
@@ -68,10 +60,11 @@ and **start** VPN configurations through the commands documented below.
 :   Provider configuration files are typically written for Linux — a WireGuard
     *.conf*, for example, embeds *PostUp*/*PostDown* hooks that call Linux's
     *resolvconf*. vpn-switch never runs the imported file as-is: at **start** it
-    patches a session copy — stripping those Linux-specific DNS hooks (DNS is
-    handled by the *dns* phase instead) and, for OpenVPN, injecting the up/down
-    scripts, daemon mode and interface — so one config works on FreeBSD and
-    Linux alike. Preview the result with **\<proto\> patch** *config*.
+    patches a session copy — taking out the DNS hooks (DNS is handled by the
+    *dns* phase instead) and, for OpenVPN, setting the up/down scripts, daemon
+    mode and interface — so one config works on FreeBSD and Linux alike.
+    Preview the result with **wireguard patch** *config* or **openvpn patch**
+    *config*.
 
 **Session**
 :   A runtime instance of a started VPN — one Unix process plus its metadata
@@ -87,19 +80,21 @@ and **start** VPN configurations through the commands documented below.
     *resolvconf*/*unbound*/*djbdns*/*dnsmasq*/*none*), selected per phase via a
     *phase:backend* syntax in **VPN_SWITCH_PHASES_CONNECT** /
     **VPN_SWITCH_PHASES_DISCONNECT**. Custom backends can be added from a
-    template, so sophisticated setups can trigger whatever extra actions they
-    need. See **vpn-switch help phases**.
+    template. See **vpn-switch help phases**.
 
 **Profile**
-:   A predefined set of environment defaults installed by **bootstrap**.
-    *minimal* covers the essential interpreters and safe display defaults;
-    *all* installs the full interpreter set for broader compatibility.
+:   The list of variables a database carries, installed by **bootstrap** and
+    brought up to date by **environment init**. *minimal* holds the
+    interpreters, the settings and the pins of the commands that display or
+    keep books; *all* holds every shipped variable, among them the pins that
+    let the commands which change the database act when typed. See
+    **vpn-switch help profile**.
 
 ## Command syntax
 
 The canonical form is **vpn-switch** *\<object\>* *\<verb\>* [*args*],
 where *object* is **wireguard**, **openvpn**, **session**, **logs**,
-**phases**, **env**, **environment**, **database**, etc.:
+**phases**, **environment**, **profile**, **database**, etc.:
 
     vpn-switch wireguard import ~/server.conf
     vpn-switch session save work
@@ -110,7 +105,7 @@ common operations. Each delegates to one or more object-verb forms:
 
     vpn-switch start <config>     ->  wireguard start | openvpn start
     vpn-switch stop               ->  wireguard stop + openvpn stop (batch)
-    vpn-switch sync               ->  phases sync + env sync + version sync
+    vpn-switch sync               ->  database init + phases sync + environment init + version sync
     vpn-switch validate           ->  all <object> validate (batch)
     vpn-switch inspect            ->  all <object> inspect (batch)
 
@@ -120,31 +115,46 @@ subsystem-specific control.
 
 # COMMANDS
 
-<!-- @generated commands (from vpn-switch help corpus) - do not edit by hand -->
+Every command, grouped as `vpn-switch help` groups it. `vpn-switch help <command>` shows parameters, environment and examples.
 
 ## Without a database
 
 The only commands that run without an existing database. Start here on a
 fresh install.
 
-**bootstrap \<path\> \<profile\>**
-:   Create a new database at \<path\> with the named profile
+**bootstrap \<path\> [\<profile\>]**
+:   Create a new database at \<path\> with the named profile; without a profile it is minimal
 
-**help [\<subcommand\>]**
-:   Show top-level help, or help for a command group or topic
+**help [\<command\>]**
+:   Show the grouped overview, or detail for a command, a group or a topic
+
+**help environment**
+:   The concept topic: the environment system and the safety-first design (interpreters, pins, where a variable lives, profiles, unset and empty variables) -- template/manual/topic-environment.md
+
+**help profile**
+:   The concept topic: what a profile is, the shipped profiles, how a database gets and keeps one -- template/manual/topic-profile.md
+
+**help phases**
+:   The concept topic: the patch step and the ordered phases of connect and disconnect (firewall, vpn, dns), their backends -- template/manual/topic-phases.md
+
+**help manual**
+:   Emit the complete manual as Pandoc Markdown, part by part: the title block, the prose building blocks from template/manual/, COMMANDS from the help corpus, ENVIRONMENT from the variable templates -- one truth per content kind (gmake manpage renders docs/vpn-switch.1 from it)
+
+**help manual title**
+:   The Pandoc title block of the manual: name, section, author, today's date
+
+**help manual commands**
+:   The COMMANDS section of the manual, generated from the help corpus and grouped as 'vpn-switch help' groups it
+
+**help manual environment**
+:   The ENVIRONMENT section of the manual: one entry per shipped setting, its @summary as the body -- the templates ARE the corpus (help env reads the same files); profiles and interpreter pins are not listed
 
 **complete [\<words\>]**
 :   Print completion candidates for a partially typed command line (bash-completion back-end)
 
 ## Connection
 
-Bring tunnels up and down, and keep the database in sync with the source.
-
-**sync**
-:   Refresh the database from installed source templates: the layout (database init), the phases, the environment defaults, the version stamp
-
-**version**
-:   Report the database and source SHAs (drift means run 'sync')
+Bring tunnels up and down.
 
 **stop**
 :   Stop every active VPN session (idempotent)
@@ -195,53 +205,97 @@ metadata. Save, resume, inspect and reconcile them.
     latest   - system-managed ownership pointer, updated on each start
     default  - user-managed, set via 'session save' with no name
 
-## Protocol-specific (wireguard, openvpn)
+## WireGuard
 
-Manage configurations, groups and tunnels for both **wireguard** and **openvpn**. The two subcommands share the same shape; substitute either where *\<proto\>* appears.
+Manage WireGuard configurations, categories and tunnels.
 
-**\<proto\> start [\<category\>]**
+**wireguard start [\<category\>]**
 :   Start a WireGuard tunnel; with no argument, use the default or a random config
 
-**\<proto\> stop [\<interface\>]**
+**wireguard stop [\<interface\>]**
 :   Stop WireGuard sessions, or one specific interface
 
-**\<proto\> import \<file\>**
+**wireguard import \<file\>**
 :   Import a WireGuard .conf file into the database
 
-**\<proto\> list [\<category\>]**
+**wireguard list [\<category\>]**
 :   List WireGuard configs and categories
 
-**\<proto\> add \<category\> [\<config\> [\<alias\>]]**
+**wireguard add \<category\> [\<config\> [\<alias\>]]**
 :   Create a category, or link a config into one
 
-**\<proto\> link \<alias\> \<target\>**
+**wireguard link \<alias\> \<target\>**
 :   Create a protocol-level alias to a config
 
-**\<proto\> remove \<name\>**
+**wireguard remove \<name\>**
 :   Remove a config, link or category (with safety checks)
 
-**\<proto\> validate**
+**wireguard validate**
 :   Check WireGuard symlink integrity in the database
 
-**\<proto\> clean [\<category\>]**
+**wireguard clean [\<category\>]**
 :   Generate cleanup commands for broken links
 
-**\<proto\> patch \<config\>**
+**wireguard patch \<config\>**
 :   Preview the patched config that would be used to connect
 
-**\<proto\> info \<category\>**
+**wireguard info \<category\>**
 :   Show category details, including config expiry dates
 
-**\<proto\> dump**
+**wireguard dump**
 :   Generate restorable shell commands for all WireGuard configs
 
-**\<proto\> help**
+**wireguard help**
 :   Show WireGuard command help
+
+## OpenVPN
+
+Manage OpenVPN configurations, groups and tunnels.
+
+**openvpn start [\<group\>]**
+:   Start an OpenVPN tunnel; with no argument, use the default or a random config
+
+**openvpn stop [\<interface\>]**
+:   Stop OpenVPN sessions, or one specific interface
+
+**openvpn patch \<config\>**
+:   Preview the patched config that would be used to connect
+
+**openvpn import \<path\>**
+:   Import an OpenVPN .ovpn file into the database
+
+**openvpn list [\<group\>]**
+:   List OpenVPN configs and groups
+
+**openvpn add \<group\> [\<config\> [\<alias\>]]**
+:   Create a group, or link a config into one
+
+**openvpn link \<alias\> \<target\>**
+:   Create a protocol-level alias to a config
+
+**openvpn remove \<name\>**
+:   Remove a config or link (with safety checks)
+
+**openvpn validate**
+:   Check OpenVPN symlink integrity in the database
+
+**openvpn clean**
+:   Generate cleanup commands for broken links
+
+**openvpn info \<group\>**
+:   Show group details and configurations
+
+**openvpn dump**
+:   Generate restorable shell commands for all OpenVPN configs
+
+**openvpn help**
+:   Show OpenVPN command help
 
 ## Database lifecycle
 
-Back up, restore and refresh the database itself; export and import the
-signed pair (dump + bundle) that moves it to another machine.
+Back up, restore and refresh the database itself (sync brings it to the
+installed source); export and import the signed pair (dump + bundle) that
+moves it to another machine.
 
 **export \<strategy\> \<dump\> \<bundle\>**
 :   Write the two artifacts that travel apart, bound and signed: the DUMP to a path of your choosing (commit it), the BUNDLE to its store. The strategy is the first word: redacted (no credentials, for sending) \| full (own machines, disaster recovery) \| minimized (rescue: the configurations and the key, no receipts). Every strategy describes the database completely and governs the payload only
@@ -271,7 +325,7 @@ signed pair (dump + bundle) that moves it to another machine.
 :   Check that the dump's seal line names THIS bundle (sha256 and size): both files readable, the dump sealed, the seal matching -- a mismatch fails the command before anything is extracted
 
 **incoming clear \<directory\>**
-:   Empty one scratch directory under $VPN_SWITCH_ROOT/incoming/ -- import's own unpacking area, cleared before each extract so a re-import never trips over the last one. The path lies below incoming/ and carries no '..': rewrite to 'incoming remove', else an error line (only import's own scratch is cleared here, never a database)
+:   Empty one scratch directory under $VPN_SWITCH_ROOT/incoming/ -- import's own unpacking area, cleared before each extract so a re-import never trips over the last one, and after the restore so the unpacked configurations do not stay behind. The path lies below incoming/ and carries no '..': rewrite to 'incoming remove', else an error line (only import's own scratch is cleared here, never a database)
 
 **extract \<archive\> \<destination\>**
 :   Unpack an archive into a scratch directory with VPN_SWITCH_EXTRACTOR: the archive readable, the extractor set, the destination absolute and empty (or not yet there); then 'extract unpack'
@@ -288,17 +342,29 @@ signed pair (dump + bundle) that moves it to another machine.
 **attest verify \<file\> \<key\>**
 :   Check a detached signature at generation time -- signed by the PINNED key, key neither expired nor revoked: the file exists, the record exists and is complete; then 'attest signer pinned' (a finding fails the command)
 
+**phases lift \<phase\>**
+:   Generate one phase script of the database from one backend template: \<phase\> is written phase:backend (firewall:pf); template/phase/\<profile\>/\<phase\>/\<backend\>.sh, a plain list of shell lines, becomes .include/phase/\<profile\>/\<phase\>/\<backend\>.sh with its verify, prepare, execute and inspect parts -- rewrite to 'lift \<phase\> \<template\> \<script\>', else an error line. 'phases sync' runs it for every backend
+
 **dump**
 :   Export the database as an executable shell script: the export serial read here, then 'dump \<serial\>' -- the header (version, date, serial), the environment prologue, the keys, every protocol, the sessions, the receipts, the environment epilogue. Import lines reference base elements against "$VPN_SWITCH_ARCHIVE_BASE"; 'export' pairs the dump with the bundle that carries them
 
 **batch [\<file\>]**
 :   Execute vpn-switch commands line by line, from a file or, without one, from stdin ('vpn-switch dump \| vpn-switch batch')
 
-**env sync**
-:   Refresh environment defaults in .env/default/ from source templates
+**sync**
+:   Refresh the database from the installed source templates: the layout (database init), the phases (phases sync), the defaults of the database's profile (environment init), the version stamp (version sync). Overrides in .env/local stay
 
 **version sync**
 :   Stamp the database's .version with the source's current SHA
+
+**version**
+:   Report the database and source SHAs (drift means run 'sync')
+
+**link \<alias\> \<protocol\>**
+:   Give a protocol directory of the database a second name: the symlink \<alias\> -\> \<protocol\> at the top of the database; an alias that already exists is an error
+
+**remove \<alias\>**
+:   Remove a name 'link' gave to a protocol directory: the symlink \<alias\> at the top of the database; anything that is not a symlink is refused
 
 **manifest \<collection\> \<manifest\>**
 :   Hash every entry of a collection into a manifest, (LC_ALL=C-sorted 'path sha256=hash', symlinks as 'path symlink=target'): the collection is readable, the manifest is named MANIFEST (import looks for it by name, next to the collection), every entry is hashable; then 'manifest write' -- everything hashed at generation, the emission is one concrete heredoc write
@@ -352,15 +418,24 @@ this database exports and the signer a receiver expects (pinned).
 
 ## Configuration
 
-Read and change vpn-switch environment variables.
+The database's environment: the profile installed and brought to the
+template (environment init), the cache; variables and interpreter pins
+read and changed (setenv, getenv, unsetenv, setintp, getintp), their
+documentation (help env, help intp).
+
+**environment init [\<profile\>]**
+:   Install a profile's template variables into .env/default -- a line of init and of sync, and the step after an update of vpn-switch: a variable new in template/environment reaches a database only this way (the cache is dropped with it). Without an argument the profile is the database's own, read from .env/default/VPN_SWITCH_PROFILE_\<PROFILE\> (profile show): rewrite to 'environment init \<profile\>'; no profile installed, or more than one, is an error
+
+**profile show**
+:   The database's profile: the name from .env/default/VPN_SWITCH_PROFILE_\<PROFILE\>, how many variables that list names, how many of them .env/default holds, and how many the shipped list of the same profile names now -- a shipped count above the installed one says 'environment init' is due
 
 **environment refresh**
-:   The environment as a new call finds it: at generation time VPN_SWITCH_CACHE_ENV_ARGS and VPN_SWITCH_CONTEXT_BOOTSTRAPPED are unset; the lines are 'environment cache off' and 'environment cache on' -- the cache rebuilt from .env/ when they run, the calls after them look their pins up afresh. A dump places it after the setenv lines of its prologue and of its epilogue
+:   The environment as a new call finds it: at generation time VPN_SWITCH_CACHE_ENV_ARGS and VPN_SWITCH_CONTEXT_BOOTSTRAPPED are emptied; the lines are 'environment cache off' and 'environment cache on' -- the cache rebuilt from .env/ when they run, the calls after them look their pins up afresh. A dump places it after the setenv lines of its prologue and of its epilogue
 
 **environment cache [on\|off\|status]**
 :   Manage the cached-environment optimisation
 
-**setenv \<VAR\> \<VALUE\>**
+**setenv \<VAR\> \<value\>**
 :   Set a vpn-switch environment variable (writes to .env/local/)
 
 **getenv \<VAR\>**
@@ -372,27 +447,30 @@ Read and change vpn-switch environment variables.
 **printenv**
 :   Show all effective environment variables, sorted; one variable with its source is 'getenv \<VAR\>'
 
-**helpenv [\<name\> [\<location\>]]**
-:   Show env-var documentation (value + docs); with no argument, list all
-
-**setintp \<fn\> \<value\>**
-:   Pin a function's interpreter: setenv VPN_SWITCH_INTERPRETER_\<fn\> \<value\> -- sugar for the pin's name, nothing more; a class default is set with setenv by its own name
-
-**getintp \<fn\>**
-:   Show a function's pinned interpreter: getenv VPN_SWITCH_INTERPRETER_\<fn\>
-
-**unsetintp \<fn\>**
-:   Drop a function's local interpreter pin: unsetenv VPN_SWITCH_INTERPRETER_\<fn\>; the default of the profile applies again
-
-**helpintp \<fn\> [\<location\>]**
-:   Show the documentation of a function's interpreter pin: helpenv VPN_SWITCH_INTERPRETER_\<fn\>
+**help env [\<name\> [\<location\>]]**
+:   Text terminal: the documented variables (templates, and the copies under .env); show one with 'help env \<name\>' -- the name resolves literal, then VPN_SWITCH_\<name\>, then VPN_SWITCH_INTERPRETER_\<name\>
 
 **environment inspect**
-:   Show the environment resolution chain (default -\> local -\> cache)
+:   Show the environment of a run and the databases: the lines of 'printenv' and 'database enumerate'
+
+**setintp \<function\> \<interpreter\>**
+:   Pin a function's interpreter: rewrite to 'setenv VPN_SWITCH_INTERPRETER_\<function\> \<interpreter\>' -- sugar for the pin's name, nothing more; a class default is set with setenv by its own name
+
+**getintp \<function\>**
+:   Show a function's pinned interpreter: rewrite to 'getenv VPN_SWITCH_INTERPRETER_\<function\>'
+
+**unsetintp \<function\>**
+:   Drop a function's local interpreter pin: rewrite to 'unsetenv VPN_SWITCH_INTERPRETER_\<function\>'; the default of the profile applies again
+
+**help intp \<function\> [\<location\>]**
+:   Show the documentation of a function's interpreter pin, from the layer that holds it (read at generation time; a function without a pin shows as 'no value in location'): rewrite to 'help intp \<function\> \<location\>', which is 'help env VPN_SWITCH_INTERPRETER_\<function\> \<location\>'
 
 ## Diagnostics
 
 Inspect current state and check health.
+
+**list**
+:   List the configurations of every protocol in the database: one '\<protocol\> list' per protocol directory (wireguard list, openvpn list)
 
 **inspect**
 :   Full descriptive state dump (sessions, configs, phases, system)
@@ -409,108 +487,180 @@ Inspect current state and check health.
 **logs clean**
 :   Generate rm commands for old logs (review, then pipe to sh)
 
+**phases validate**
+:   One check of 'validate': the phase scripts of the database -- the directory .include/phase and its default profile link are there, the scripts of every protocol are executable, no script reads an undefined variable
+
+**database validate**
+:   One check of 'validate': the database structure -- every directory of the layout is there, and the extension links conf and ovpn
+
+**binaries validate**
+:   One check of 'validate': the programs are found -- sh, cat, grep, sed in PATH; every VPN_SWITCH_BINARY_* program in VPN_SWITCH_PATH, where the generated scripts find it
+
+**network validate**
+:   One check of 'validate': the interfaces -- the external and the two VPN interfaces carry different names, the external one exists, no VPN interface is left over from an earlier session
+
+**permissions validate**
+:   One check of 'validate': the modes -- the database 0700, every directory of the layout as the layout says, the configs of the sessions 0640 or stricter, the phase scripts executable
+
+**environment validate**
+:   One check of 'validate': the configuration -- the database directory exists, the interface names and the phase lists are not empty, the script is executable, .env/default is there
+
+**install validate**
+:   One check of 'validate': the installation -- the library directory with include/ and template/, the platform link fits this system, template/VERSION, the resolvconf helper scripts under \<prefix\>/sbin
+
+**version validate**
+:   One check of 'validate': the version stamp of the database (.version) against the installed source (template/VERSION); a difference means 'sync' is due
+
+**sudo validate**
+:   One check of 'validate': when an interpreter pin uses sudo, 'sudo -n true' must succeed (sudo without a password); nothing to check otherwise
+
 **validate**
-:   Health check: run all sub-checks; non-zero exit on critical issues
-
-**Individual validate sub-checks**
-:   
-    Each check of 'validate' is also runnable alone for focused output, e.g.:
-    install validate, version validate, sudo validate, network validate,
-    database validate, binaries validate, permissions validate,
-    environment validate, phases validate.
-
-<!-- @end generated commands -->
+:   Health check: run all sub-checks (each is a command of its own: install validate, database validate, ...); non-zero exit on critical issues
 
 # ENVIRONMENT
 
-**VPN_SWITCH_BASE**
-:   Path to the database directory. Default: *$HOME/.vpn-switch/db*. Each
-    user typically has their own database.
+`VPN_SWITCH_BASE` names the database (`$HOME/.vpn-switch/db` when the caller's shell does not set it); it is a variable of the caller, never a value of the database. Everything else is a setting: one file per variable, the value on its first line, layered as `.env/local` (override, written by `setenv`), `.env/default` (the installed profile) and the shipped templates. Interpreter pins `VPN_SWITCH_INTERPRETER_<function>` decide per function whether emitted shell is displayed or executed: arity-specific before arity-agnostic before the class default (`VPN_SWITCH_TERMINAL_INTERPRETER`, default `cat`); `vpn-switch help intp <function>` shows one. Every setting below answers `vpn-switch help env <VAR>`.
 
-**VPN_SWITCH_LIBDIR**
-:   Path to the installed library directory (include/, template/). Set by
-    the installer (sed-patched into the script). Default if unset:
-    */usr/local/lib/vpn-switch*.
+**PATH**
+:   PATH of vpn-switch itself and of the interpreter of each function: where the tools called by bare name are found (sed, grep, stat, ifconfig, pfctl, wg)
 
-**VPN_SWITCH_TERMINAL_INTERPRETER**
-:   How terminal functions' output is processed. Default: **cat** (display
-    without executing — safe by default). Set to **sh** to auto-execute.
+**VPN_SWITCH_ARCHIVER**
+:   The packing command of 'bundle': $a is the archive, $b the base directory, the file list arrives on stdin
 
-**VPN_SWITCH_COMBINATOR_INTERPRETER**, **VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER**
-:   Interpreters for combinator and batch-combinator output. Defaults
-    recurse through the dispatcher; rarely need overriding.
+**VPN_SWITCH_ARCHIVE_ATTEST_KEY**
+:   The openpgp record that signs what this database exports -- and the signer a receiver expects
 
-**VPN_SWITCH_INTERPRETER_***\<function\>*
-:   Per-function interpreter overrides. Highest priority in the resolution
-    chain. Used for dry-run inspection (set to **cat**), logging, or
-    privilege escalation (set to **sudo sh**). See **TUTORIAL_SUDO.md**.
+**VPN_SWITCH_BATCH_COMBINATOR_INTERPRETER**
+:   Interpreter of batch functions (three underscores): the lines go to a file under .tmp and 'batch' runs them one by one
 
-**VPN_SWITCH_PHASES_CONNECT**, **VPN_SWITCH_PHASES_DISCONNECT**
-:   Ordered list of phases to run on connect/disconnect. Defaults:
-    "firewall vpn dns" and "dns vpn firewall" respectively. Set to omit
-    phases (e.g. "vpn" alone skips firewall and DNS integration).
+**VPN_SWITCH_BINARY_install**
+:   The install utility the connect script writes the firewall files with
 
-**VPN_SWITCH_INTERFACE_wireguard**, **VPN_SWITCH_INTERFACE_openvpn**
-:   Interface names for each protocol. Defaults: **wg0** and **tun0**.
+**VPN_SWITCH_BINARY_openvpn**
+:   Name of the OpenVPN program: how running sessions are recognised and what the vpn phase starts
+
+**VPN_SWITCH_BINARY_ovpn_resolvconf_down**
+:   The resolvconf helper script of OpenVPN for 'down' (ovpn-resolvconf-down), installed under \<prefix\>/sbin
+
+**VPN_SWITCH_BINARY_ovpn_resolvconf_up**
+:   The resolvconf helper script of OpenVPN for 'up' (ovpn-resolvconf-up), installed under \<prefix\>/sbin
+
+**VPN_SWITCH_BINARY_pfctl**
+:   The pf control utility: the firewall phase reloads the rules with it, validate and inspect look for it
+
+**VPN_SWITCH_BINARY_wg**
+:   The WireGuard control utility (wg): the handshake phase and inspect ask it for the state of the interface, validate looks for it
+
+**VPN_SWITCH_BINARY_wg_resolvconf_down**
+:   The resolvconf helper script of WireGuard for 'down' (wg-resolvconf-down), installed under \<prefix\>/sbin
+
+**VPN_SWITCH_BINARY_wg_resolvconf_up**
+:   The resolvconf helper script of WireGuard for 'up' (wg-resolvconf-up), installed under \<prefix\>/sbin
+
+**VPN_SWITCH_BINARY_wireguard**
+:   Name of the WireGuard program (wg-quick): how running sessions are recognised and what the vpn phase starts
+
+**VPN_SWITCH_COMBINATOR_INTERPRETER**
+:   Interpreter of combinator functions (two underscores): runs the one vpn-switch command the function wrote
 
 **VPN_SWITCH_CREDENTIALS_openvpn**
-:   Absolute path of a file with two lines, username then password, mode
-    0600, kept outside the database (vpn-switch never writes it, and no
-    export carries it). At connect time a bare **auth-user-pass** line in an
-    OpenVPN config is patched to name this file; a line that already names
-    a file is left alone. Unset, **openvpn** prompts on the terminal, which
-    an rc service or a timer cannot answer. A session keeps only the path,
-    so when the provider's VPN credentials change (they are usually not the
-    account password: Proton issues a separate OpenVPN/IKEv2 username and
-    password), rewrite the file and reconnect. Default: (empty).
-    See **TUTORIAL_OPENVPN.md**.
+:   Absolute path of a file with username and password (two lines, mode 0600, outside the database) that a bare auth-user-pass line is patched to name; empty: openvpn prompts
+
+**VPN_SWITCH_DISPLAY_ANSI**
+:   1 colours the output; any other value, the empty one included, is plain text
+
+**VPN_SWITCH_DNS_UPDOWN_openvpn**
+:   Value of the dns-updown directive in patched OpenVPN configs; empty: no directive is added
+
+**VPN_SWITCH_DNS_openvpn**
+:   DNS server of an OpenVPN session whose config names none
+
+**VPN_SWITCH_DNS_wireguard**
+:   DNS server of a WireGuard session whose config names none
+
+**VPN_SWITCH_EXTRACTOR**
+:   The unpacking command of 'extract': $a is the archive, $d the destination
+
+**VPN_SWITCH_EXT_IF**
+:   External network interface, written into the pf macros by the firewall phase
+
+**VPN_SWITCH_GROUP_openvpn**
+:   Group the patched OpenVPN config drops privileges to (the group directive); empty: the config's own directive stays
 
 **VPN_SWITCH_HANDSHAKE_TIMEOUT**
-:   Seconds the connect phase **handshake** waits for the peer's answer
-    (WireGuard: the first handshake; OpenVPN: the address on the tunnel
-    device) before it runs the session's disconnect script and fails.
-    Read only when **handshake** is in **VPN_SWITCH_PHASES_CONNECT**
-    (e.g. "firewall vpn handshake dns"); the default list does not name
-    it. Default: **20**.
+:   Seconds the connect phase handshake waits for the peer's answer before it takes the connection down and fails
 
 **VPN_SWITCH_HOOKS_openvpn**
-:   What the patch does with the directives of an OpenVPN config that
-    start a command or widen what may be started (**route-up**,
-    **route-pre-down**, **ipchange**, **tls-verify**,
-    **tls-crypt-v2-verify**, **auth-user-pass-verify**,
-    **client-connect**, **client-crresponse**, **client-disconnect**,
-    **learn-address**, **iproute**, **plugin**, **script-security**,
-    **config**, and **dns-updown** with a command of its own): **strip**
-    takes them out of the session copy and names each one on stderr,
-    **keep** passes them through. **up** and **down** go in either case
-    (DNS and routes belong to the phases). Default: **strip**. Any other
-    value is an error.
+:   What the patch does with the directives of an OpenVPN config that start a command: strip \| keep
 
 **VPN_SWITCH_HOOKS_wireguard**
-:   What the patch does with the **PreUp**, **PostUp**, **PreDown** and
-    **PostDown** lines of a WireGuard config, which **wg-quick** runs as
-    root: **strip** takes them out of the session copy and names each one
-    on stderr, **keep** passes them through. Lines that call resolvconf
-    go in either case (DNS belongs to the DNS phase). Default: **strip**.
-    Any other value is an error.
+:   What the patch does with the PreUp, PostUp, PreDown and PostDown lines of a WireGuard config: strip \| keep
+
+**VPN_SWITCH_INCLUDES**
+:   Modules vpn-switch.sh preloads at startup, in this order (engine.sh is always loaded first, never lazy)
+
+**VPN_SWITCH_INTERFACES_MACRO**
+:   The pf macros file the firewall phase writes the interfaces to
+
+**VPN_SWITCH_INTERFACE_openvpn**
+:   Interface name of OpenVPN sessions
+
+**VPN_SWITCH_INTERFACE_wireguard**
+:   Interface name of WireGuard sessions
 
 **VPN_SWITCH_IPV6_wireguard**
-:   What the patch does with the IPv6 elements of **Address** and **DNS**
-    in a WireGuard config: **keep** passes them through, **strip** takes
-    them out of the session copy and names each one on stderr (a host
-    without IPv6 cannot bring up an interface with an IPv6 address).
-    **AllowedIPs** is never changed. The imported file stays the
-    provider's. Default: **keep**. Any other value is an error.
+:   What the patch does with the IPv6 elements of Address and DNS in a WireGuard config: keep \| strip
 
 **VPN_SWITCH_KEEPALIVE_wireguard**
-:   PersistentKeepalive (seconds) injected into patched WireGuard configs
-    that do not set one themselves; an explicit value in the config always
-    wins. Keeps tunnels alive across NAT rebinds and link flaps.
-    Default: **25**. Set to **0** to disable injection.
+:   PersistentKeepalive in seconds, put into a patched WireGuard config that sets none; 0: nothing is put in
 
-**VPN_SWITCH_RETENTION_DAYS_LOG**, **VPN_SWITCH_RETENTION_DAYS_TRACE**
-:   Days to retain log/trace files. Default: 1. Set to 0 to disable logging.
-    Higher values useful during debugging.
+**VPN_SWITCH_LIBDIR**
+:   The directory of the program files (include/, template/): \<prefix\>/lib/vpn-switch when installed, beside the script in a checkout -- not a setting of a database
+
+**VPN_SWITCH_PATH**
+:   PATH of the generated connect and disconnect scripts: where every VPN_SWITCH_BINARY_* program is found; validate looks there too
+
+**VPN_SWITCH_PF_CONF**
+:   Path of the pf configuration the firewall phase loads (pfctl -f)
+
+**VPN_SWITCH_PHASES_CONNECT**
+:   The phases of connect, in order: phase[:backend][@profile] separated by blanks
+
+**VPN_SWITCH_PHASES_DISCONNECT**
+:   The phases of disconnect, in order: phase[:backend][@profile] separated by blanks
+
+**VPN_SWITCH_PHASES_INSPECT**
+:   The phases 'inspect' shows per protocol, in order
+
+**VPN_SWITCH_PREFIX**
+:   The installation prefix; written by the installer, empty in a checkout -- not a setting of a database
+
+**VPN_SWITCH_PSEUDO_PROTOCOL**
+:   Directories at the top of a database that are not VPN protocols (the commands that walk the protocols pass them over)
+
+**VPN_SWITCH_RETENTION_DAYS_LOG**
+:   Days the log files under .log/ are kept; 0 writes none
+
+**VPN_SWITCH_RETENTION_DAYS_TRACE**
+:   Days the trace files under .log/ are kept; 0 writes none
+
+**VPN_SWITCH_SCRIPT_SHELL**
+:   The shell of the generated connect and disconnect scripts (their first line)
+
+**VPN_SWITCH_TERMINAL_INTERPRETER**
+:   Interpreter of terminal functions without a pin (one underscore): cat shows their shell lines, sh runs them
+
+**VPN_SWITCH_TRACE_FILE**
+:   A trace file named by the caller's shell for one call; a variable of the caller, a file of this name in .env is passed over
+
+**VPN_SWITCH_USER_openvpn**
+:   User the patched OpenVPN config drops privileges to (the user directive); empty: the config's own directive stays
+
+**VPN_SWITCH_VPN_DNS_TABLE**
+:   The pf table file the firewall phase writes the DNS servers of the config to
+
+**VPN_SWITCH_VPN_REMOTES_TABLE**
+:   The pf table file the firewall phase writes the addresses of the VPN servers to
 
 # FILES
 
@@ -525,7 +675,7 @@ Inspect current state and check health.
 
 **/usr/local/lib/vpn-switch/template/**
 :   Templates: environment defaults, phase scripts, platform variables,
-    *VERSION* marker.
+    the texts of the manual, the *VERSION* marker.
 
 **/usr/local/share/doc/vpn-switch/**
 :   Installed documentation (*README.md*, *LICENSE*, *QUICK_REFERENCE.md*).
@@ -533,6 +683,9 @@ Inspect current state and check health.
 **$VPN_SWITCH_BASE/**
 :   Per-user database (sessions, configurations, environment overrides, logs).
     Default: *$HOME/.vpn-switch/db*.
+
+**$VPN_SWITCH_BASE/.env/default/**
+:   What the profile installed (**bootstrap**, **environment init**).
 
 **$VPN_SWITCH_BASE/.env/local/**
 :   Per-user environment overrides. Highest priority. Edit via **setenv**
@@ -554,6 +707,12 @@ Inspect current state and check health.
 **0**
 :   Success, no findings.
 
+**70**
+:   A variable the program reads is not set. The run stops before anything
+    is assumed in its place and names the variable; for a database that
+    lacks a setting of its profile, **vpn-switch environment init** installs
+    it.
+
 **non-zero**
 :   For **validate**: critical findings detected (count of issues, capped).
     For other commands: command-specific failure.
@@ -565,11 +724,17 @@ Bootstrap a per-user database and verify the install:
     vpn-switch bootstrap ~/.vpn-switch/db minimal
     vpn-switch validate
 
-Import a config, group it, and connect:
+As shipped, a command that would change the system or the database shows
+its shell lines instead of running them. To let the commands act when typed:
+
+    vpn-switch setenv VPN_SWITCH_TERMINAL_INTERPRETER sh
+
+Import a config, put it into a category, and connect to the category:
 
     vpn-switch wireguard import ~/Downloads/wg-CH-12.conf
-    vpn-switch wireguard add privacy wg-CH-12 switzerland
-    vpn-switch start switzerland
+    vpn-switch wireguard add privacy
+    vpn-switch wireguard add privacy wg-CH-12.conf switzerland
+    vpn-switch start privacy
 
 Connect with OpenVPN to a provider that asks for a username and password:
 
@@ -577,8 +742,8 @@ Connect with OpenVPN to a provider that asks for a username and password:
     chmod 0600 ~/.vpn-switch/credentials.txt
     vpn-switch setenv VPN_SWITCH_CREDENTIALS_openvpn ~/.vpn-switch/credentials.txt
     vpn-switch openvpn import ~/Downloads/provider-ch-12.ovpn
-    vpn-switch openvpn patch provider-ch-12     # auth-user-pass now names the file
-    vpn-switch openvpn start provider-ch-12
+    vpn-switch openvpn patch provider-ch-12.ovpn     # auth-user-pass now names the file
+    vpn-switch openvpn start provider-ch-12.ovpn
 
 Save the live session by name, then resume later:
 
@@ -588,11 +753,17 @@ Save the live session by name, then resume later:
 
 Inspect what a command would do, without executing:
 
-    vpn-switch setenv VPN_SWITCH_INTERPRETER_start cat
-    vpn-switch start switzerland
-    # Output: the next-rewrite-step command, not its result.
+    vpn-switch setintp start cat
+    vpn-switch start privacy
+    # Output: the next rewrite step ("$VPN_SWITCH_CONTEXT_SCRIPT" wireguard start privacy), not its result.
+    vpn-switch unsetintp start
 
-After upgrading vpn-switch source, refresh the database:
+Read about a variable and about the pin of a function:
+
+    vpn-switch help env EXT_IF
+    vpn-switch help intp wireguard_list0
+
+After upgrading vpn-switch, bring the database to the installed source:
 
     sudo gmake install
     vpn-switch sync
@@ -615,6 +786,7 @@ Source, issues and releases: <https://github.com/enk-ode/vpn-switch>
 
 BSD 2-Clause License. See **LICENSE** in the source distribution.
 
-# AUTHOR
+# AUTHORS
 
 Dr. Johannes Brügmann, with assistance from Claude (Anthropic), 2024–2026.
+

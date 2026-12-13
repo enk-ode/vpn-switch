@@ -66,7 +66,7 @@ Look at **install validate**. Common findings:
 - `✓ Install layout OK` — script + libs + helpers are where they should be, platform symlink matches your OS.
 - `[ERROR] VPN_SWITCH_LIBDIR not found: <path>` — install didn't run, used the wrong PREFIX, or `$VPN_SWITCH_LIBDIR` is overridden incorrectly. Re-run `sudo gmake install` and verify with `which vpn-switch`.
 - `[WARNING] Platform symlink → freebsd.sh but detected platform is linux` — the FreeBSD platform plugin is linked on a Linux box. Re-run `sudo gmake install` (the installer detects the platform from `uname -s` and sets the symlink).
-- `[WARNING] Resolvconf helper missing or not executable: /usr/local/sbin/<helper>` — the DNS helper scripts the phase scripts call by absolute path aren't installed there. Re-install fixes it: `gmake uninstall && sudo gmake install`.
+- `[WARNING] Resolvconf helper missing or not executable: <prefix>/sbin/<helper>` — the DNS helper scripts aren't installed under the prefix of this installation. Re-install fixes it: `gmake uninstall && sudo gmake install`.
 
 ### "VPN starts but DNS doesn't work"
 
@@ -165,16 +165,16 @@ End-to-end:
 
 ```sh
 vpn-switch stop                                  # close any active session
-vpn-switch dump > /tmp/db-migrate.sh             # capture configs + saved sessions
+vpn-switch dump > ~/db-migrate.sh                # capture configs + saved sessions
 
 # Option A — replace in place
 mv ~/.vpn-switch/db ~/.vpn-switch/db.old   # keep old DB as a safety net
 vpn-switch bootstrap ~/.vpn-switch/db minimal  # fresh DB at the same path
-sh /tmp/db-migrate.sh                              # re-imports configs, regenerates sessions
+sh ~/db-migrate.sh                                 # re-imports configs, regenerates sessions
 
 # Option B — side by side
 vpn-switch bootstrap ~/.vpn-switch/db.new minimal
-VPN_SWITCH_BASE=~/.vpn-switch/db.new sh /tmp/db-migrate.sh
+VPN_SWITCH_BASE=~/.vpn-switch/db.new sh ~/db-migrate.sh
 # Try the new DB; if happy, swap the symlink/env to point at it
 ```
 
@@ -186,7 +186,7 @@ What you get after restore:
 
 `vpn-switch dump` also captures your `.env/local/` overrides: the prologue
 emits the profile subset and the epilogue emits the complete set, both as
-`setenv` commands (see `___dump0` / `___dumpenv1`). What you *don't* get is
+`setenv` commands (see `__dump0` / `___dumpenv1`). What you *don't* get is
 the active session state — you stopped before dumping, by design.
 
 See [TUTORIAL_MIGRATION.md](TUTORIAL_MIGRATION.md) for the full dump/restore
